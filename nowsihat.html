@@ -185,6 +185,7 @@
       </div>
       <div class="kolum">
         <div class="kad" id="kadAir"></div>
+        <div class="kad" id="kadManis"></div>
         <div class="kad">
           <div class="baris" style="margin-bottom:4px"><h2 style="margin:0"><i class="fa-solid fa-utensils"></i> Makanan hari ini</h2><span class="kecil" id="bilImbas">0/6 imbasan</span></div>
           <div id="senaraiHari" class="kecil">Belum ada makanan dicatat hari ini.</div>
@@ -583,7 +584,7 @@ function paparHari() {
           <button class="btn btn-kelabu btn-kecil" onclick="simpanKerap('${r.id}')"><i class="fa-regular fa-star"></i> Kerap</button>
           ${S.pautan && (S.pautan.kongsi || {}).makan !== false ? `<button class="btn btn-kelabu btn-kecil" style="color:#6d28d9" onclick="bukaTanya('${r.id}')"><i class="fa-solid fa-circle-question"></i> Tanya coach</button>` : ''}
           <button class="btn btn-kelabu btn-kecil" onclick="padamRekod('${r.id}')"><i class="fa-regular fa-trash-can"></i></button></div></div></div>`).join('') : 'Belum ada makanan dicatat hari ini.';
-  paparAir();
+  paparAir(); paparManis();
   paparSeterusnya(s, j, dewasa); paparSenaman(); paparKeadaan(); paparPuasa(); if (!$('t-kitaran').classList.contains('hidden')) paparKitaran();
   const [t, b] = panduanUmur(s.umur);
   $('kadPanduan').innerHTML = `<h2><i class="fa-solid fa-seedling"></i> Panduan ikut umur: ${esc(t)}</h2><p style="font-size:14px;line-height:1.6;margin:0">${esc(b)}</p>`;
@@ -616,7 +617,38 @@ window.tukarGelas = async (v) => {
 }
 window.tambahAir = async (ml) => {
   S.air = Math.max(0, (S.air || 0) + ml); paparAir();
-  try { await setDoc(doc(db, 'nowsihat_air', `${PID()}_${tarikhMY()}`), { uid: S.uid, per: S.per, tarikh: tarikhMY(), ml: S.air, masa: Date.now() }); } catch (e) { console.warn('Air:', e.message); }
+  try { await setDoc(doc(db, 'nowsihat_air', `${PID()}_${tarikhMY()}`), { uid: S.uid, per: S.per, tarikh: tarikhMY(), ml: S.air, masa: Date.now() }, { merge: true }); } catch (e) { console.warn('Air:', e.message); }
+};
+
+// ---------- Minuman manis (gelas sehari): disimpan bersama rekod air; purata 7 hari dihantar ke myHEALTH ----------
+function paparManis() {
+  const n = S.manis || 0, p = S.manisPurata;
+  const [warna, teks] = n === 0 ? ['#16a34a', 'Bagus! Tiada minuman manis setakat ini. Teruskan dengan air kosong.']
+    : n === 1 ? ['#d97706', 'Cukup untuk hari ini. Elak tambah lagi; pilih air kosong atau teh/kopi tanpa gula.']
+    : ['#dc2626', `${n} gelas hari ini. Lebih 1 gelas minuman manis sehari meningkatkan risiko diabetes dan berat badan.`];
+  $('kadManis').innerHTML = `<div class="baris"><h2 style="margin:0"><i class="fa-solid fa-mug-hot" style="color:#d97706"></i> Minuman manis</h2><span style="font-size:14px;font-weight:800;color:${warna}">${n} gelas</span></div>
+    <p class="kecil" style="margin:4px 0 8px">Teh tarik, kopi bergula, sirap, air kotak, minuman berkarbonat dan seumpamanya.</p>
+    <div class="grid2"><button class="btn btn-kelabu" onclick="tambahManis(-1)"><i class="fa-solid fa-minus"></i> 1 gelas</button><button class="btn btn-hijau" style="background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 3px 10px rgba(217,119,6,.3)" onclick="tambahManis(1)"><i class="fa-solid fa-plus"></i> 1 gelas</button></div>
+    <p class="kecil" style="margin:8px 0 0;color:${warna}">${teks}</p>
+    ${p != null ? `<p class="kecil" style="margin:4px 0 0">Purata 7 hari: <b>${p}</b> gelas sehari · dikemas kini ke myHEALTH</p>` : ''}`;
+}
+// Purata 7 hari terakhir (termasuk hari ini) -> mynasab_users.[pasangan_]myhealth_manis (kebiasaan dalam myHEALTH)
+async function segerakManis() {
+  try {
+    const hari = Array.from({ length: 7 }, (_, i) => tarikhOff(-i));
+    const nilai = await Promise.all(hari.map(async t => t === tarikhMY() ? (S.manis || 0)
+      : getDoc(doc(db, 'nowsihat_air', `${PID()}_${t}`)).then(d => d.exists() && d.data().manis != null ? +d.data().manis : null).catch(() => null)));
+    const ada = nilai.filter(v => v != null);
+    S.manisPurata = ada.length ? Math.round(ada.reduce((a, b) => a + b, 0) / ada.length * 10) / 10 : null;
+    paparManis();
+    const kunci = (S.per === 'pasangan' ? 'pasangan_' : '') + 'myhealth_manis', v = S.manisPurata != null ? Math.round(S.manisPurata) : null;
+    if (v != null && S.user && +S.user[kunci] !== v) { await updateDoc(doc(db, 'mynasab_users', S.uid), { [kunci]: v }); S.user[kunci] = v; }
+  } catch (e) { console.warn('Manis:', e.message); }
+}
+window.tambahManis = async (n) => {
+  S.manis = Math.max(0, (S.manis || 0) + n); paparManis();
+  try { await setDoc(doc(db, 'nowsihat_air', `${PID()}_${tarikhMY()}`), { uid: S.uid, per: S.per, tarikh: tarikhMY(), manis: S.manis, masa: Date.now() }, { merge: true }); } catch (e) { console.warn('Manis:', e.message); }
+  segerakManis();
 };
 
 // ---------- Laras saiz & betulkan item ----------
@@ -732,6 +764,7 @@ function paparLaporan(r) {
     <p style="margin:0 0 10px;line-height:1.55">${esc(a.ringkasan || '')}</p>
     ${bar('Konsisten catat', k.catat || 0)}${bar('Kalori', k.kalori || 0)}${bar('Gula', k.gula || 0)}${bar('Garam', k.natrium || 0)}${bar('Senaman', k.senaman || 0)}${bar('Air', k.air || 0)}
     <div class="statistik" style="margin-top:10px"><div><b>${s.purata.kalori}</b>purata kcal${s.sasaran.kalori ? ' / ' + s.sasaran.kalori : ''}</div><div><b>${s.purata.gula} g</b>purata gula</div><div><b>${s.senaman.minit}</b>minit senaman</div></div>
+    ${s.minumanManis && s.minumanManis.purataGelas != null ? `<p class="kecil" style="margin:8px 0 0">Minuman manis: purata ${s.minumanManis.purataGelas} gelas sehari · ${s.minumanManis.hariLebih1} hari melebihi 1 gelas</p>` : ''}
     ${s.berat ? `<p class="kecil" style="margin:8px 0 0">Berat: ${s.berat.awal} → ${s.berat.akhir} kg (${s.berat.beza > 0 ? '+' : ''}${s.berat.beza} kg)</p>` : ''}
     ${(a.kekuatan || []).length ? `<h3 style="margin:14px 0 6px;font-size:15px">✅ Sudah baik</h3><ul style="margin:0;padding-left:20px;line-height:1.55">${a.kekuatan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${(a.perlu_baiki || []).length ? `<h3 style="margin:14px 0 6px;font-size:15px">🎯 Perlu ditambah baik</h3>${a.perlu_baiki.map(x => `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 11px;margin-bottom:6px"><b>${esc(x.isu)}</b><div style="font-size:13.5px;margin-top:2px">${esc(x.cadangan)}</div></div>`).join('')}` : ''}
@@ -785,7 +818,8 @@ async function muatHari() {
   } catch (e) { console.warn('Log:', e.message); }
   try { const h = await getDoc(doc(db, 'nowsihat_harian', `${PID()}_${hari}`)); S.harian = h.exists() ? h.data() : { bil: 0, tambahan: 0 }; } catch (e) {}
   try { const x = await getDoc(doc(db, 'nowsihat_senaman', `${PID()}_${hari}`)); S.senamanHari = x.exists() ? x.data() : null; } catch (e) {}
-  try { const a = await getDoc(doc(db, 'nowsihat_air', `${PID()}_${hari}`)); S.air = a.exists() ? (a.data().ml || 0) : 0; } catch (e) {}
+  try { const a = await getDoc(doc(db, 'nowsihat_air', `${PID()}_${hari}`)); S.air = a.exists() ? (a.data().ml || 0) : 0; S.manis = a.exists() ? (a.data().manis || 0) : 0; } catch (e) {}
+  S.manisPurata = null; segerakManis();
   paparHari();
 }
 
@@ -1574,7 +1608,7 @@ async function muatOrang() {
   }
   const nm = String(namaOrang() || (S.email || '').split('@')[0]).trim().split(/\s+/)[0], j = jamMY();
   $('salam').innerHTML = `${j < 12 ? 'Selamat pagi' : j < 15 ? 'Selamat tengah hari' : j < 19 ? 'Selamat petang' : 'Selamat malam'},<br><b>${esc(nm)}</b>`;
-  S.senamanHari = null; S.air = 0; S.terakhir = null; $('kadHasil').classList.add('hidden');
+  S.senamanHari = null; S.air = 0; S.manis = 0; S.manisPurata = null; S.terakhir = null; $('kadHasil').classList.add('hidden');
   isiBorang(); isiSenamanBorang(); await muatHari();
   await muatCoachSaya();
 }
@@ -1597,6 +1631,6 @@ onAuthStateChanged(auth, async (u) => {
   if (!adaLanggan()) { tukarTab('profil'); bukaKunci(); }
 });
 </script>
-<script src="cara-guna.js?v=11" data-app="nowsihat" defer></script>
+<script src="cara-guna.js?v=12" data-app="nowsihat" defer></script>
 </body>
 </html>

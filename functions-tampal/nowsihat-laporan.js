@@ -116,6 +116,10 @@ exports.laporanNowSihat = functions
         // Air
         const airAda = air.filter(d => d.exists && (Number(d.data().ml) || 0) > 0).map(d => Number(d.data().ml));
         s.air = { hariDicatat: airAda.length, purataMl: airAda.length ? Math.round(airAda.reduce((a, b) => a + b, 0) / airAda.length) : 0, sasaranMl: Number(pr.sasaran_air) || 2000 };
+        // Minuman manis (gelas sehari, dicatat di bawah kad Air): sasaran 0-1 gelas sehari
+        const manisAda = air.filter(d => d.exists && d.data().manis != null).map(d => Number(d.data().manis) || 0);
+        s.minumanManis = { hariDicatat: manisAda.length, purataGelas: manisAda.length ? Math.round(manisAda.reduce((a, b) => a + b, 0) / manisAda.length * 10) / 10 : null,
+                           hariLebih1: manisAda.filter(x => x > 1).length, hariTiada: manisAda.filter(x => x === 0).length };
         // Berat
         const bl = Object.entries(pr.berat_log || {}).filter(([t]) => t >= mula && t <= tamat).sort((a, b) => a[0] < b[0] ? -1 : 1);
         s.berat = bl.length ? { awal: Number(bl[0][1]), akhir: Number(bl[bl.length - 1][1]), beza: +(Number(bl[bl.length - 1][1]) - Number(bl[0][1])).toFixed(1) } : null;
@@ -149,7 +153,7 @@ Pengguna: umur ${umur ?? 'tidak diketahui'}, jantina ${jantina === 'P' ? 'peremp
 Statistik (JSON): ${JSON.stringify(s)}
 Peraturan:
 - Bahasa Melayu santai, mesra dan memberi semangat. Jangan memalukan. Jangan beri diagnosis atau nasihat perubatan; jika berkaitan keadaan kesihatan, cadangkan rujuk doktor.
-- Bagi setiap aspek (pemakanan, gula, garam, senaman, air, konsistensi mencatat): jika SUDAH CUKUP/BAIK, puji dan galakkan ISTIQAMAH (teruskan secara konsisten). Jika KURANG, beri cadangan khusus dan praktikal dengan nombor (cth. "kurangkan teh tarik petang, penyumbang gula terbesar anda").
+- Bagi setiap aspek (pemakanan, gula, garam, minuman manis, senaman, air, konsistensi mencatat): jika SUDAH CUKUP/BAIK, puji dan galakkan ISTIQAMAH (teruskan secara konsisten). Jika KURANG, beri cadangan khusus dan praktikal dengan nombor (cth. "kurangkan teh tarik petang, penyumbang gula terbesar anda").
 - Rujuk makanan penyumbang sebenar daripada statistik bila memberi cadangan.
 - JANGAN memetik teks ayat al-Quran atau hadis. Boleh sebut konsep istiqamah secara umum.
 ${umur !== null && umur < 18 ? '- Pengguna bawah 18 tahun: JANGAN fokus pada kiraan kalori atau diet; fokus pada pinggan seimbang, aktiviti dan tumbesaran.' : ''}

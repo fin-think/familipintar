@@ -109,6 +109,7 @@
         ['Air', 'Tekan <b>+250 ml</b> setiap kali minum. Sasaran air dikira ikut berat badan.'],
         ['Senaman', 'Tetapkan rutin brisk walk atau jogging di Profil (hari, minit, masa peringatan). Kad merah <b>Belum buat</b> jadi hijau bila anda tekan dan isi minit. Kalori terbakar tambah baki kalori hari itu.'],
         ['Puasa sunat', 'Pada hari Isnin, Khamis dan Hari Putih (13–15 Hijrah), tanda <b>Saya berpuasa hari ini</b> untuk panduan berbuka & sahur. Sehari sebelum, ada peringatan sediakan sahur.'],
+        ['Minuman manis', 'Di bawah kad Air, tekan <b>+ 1 gelas</b> setiap kali minum minuman manis (teh tarik, sirap, air kotak). Sasaran 0 hingga 1 gelas sehari. Purata 7 hari dikemas kini ke myHEALTH secara automatik.'],
         ['Trend', 'Tab <b>Trend</b>: graf kalori 7 hari berbanding sasaran, dan log berat badan. Timbang seminggu sekali untuk lihat kemajuan.'],
         ['Laporan & nasihat', 'Dalam tab <b>Trend</b>, tekan <b>Minggu lepas</b> (1 kredit) atau <b>Bulan lepas</b> (2 kredit) untuk analisis makan, senaman, air dan berat, dengan skor dan nasihat peribadi. Perlu sekurang-kurangnya 3 hari (minggu) atau 10 hari (bulan) makanan dicatat; jika tidak cukup, tiada kredit ditolak. Laporan disimpan dan boleh dibuka semula secara percuma.'],
         ['Coach (pilihan)', 'Ada coach diet? Masukkan kod coach di Profil → <b>Coach saya</b> dan pilih apa yang dikongsi. Coach nampak rekod anda secara automatik; boleh putuskan bila-bila masa.'],
