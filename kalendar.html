@@ -38,7 +38,7 @@
   <div class="px-4 md:px-8 pt-5 pb-6">
     <a href="index.html" class="fp-kembali gelap"><span aria-hidden="true">←</span> Kembali</a>
     <h1 class="text-2xl font-extrabold mt-2"><i class="fa-regular fa-calendar-days"></i> Kalendar Famili Pintar</h1>
-    <p class="text-teal-100 text-sm mt-1">Semua jadual keluarga dalam satu tempat: weCare, goTravel, hari jadi, nowSihat, cuti dan hari kebesaran Islam.</p>
+    <p class="text-teal-100 text-sm mt-1">Semua jadual keluarga dalam satu tempat: weCare, goTravel, hari jadi, cuti dan hari kebesaran Islam.</p>
   </div>
 </header>
 
@@ -97,7 +97,6 @@ const SUMBER = {
   wecare:   { n: 'weCare',      w: '#0d9488', ik: 'fa-hand-holding-heart' },
   gotravel: { n: 'goTravel',    w: '#2563eb', ik: 'fa-plane' },
   harijadi: { n: 'Hari jadi',   w: '#db2777', ik: 'fa-cake-candles' },
-  nowsihat: { n: 'nowSihat',    w: '#16a34a', ik: 'fa-heart-pulse' },
   peribadi: { n: 'Peribadi',    w: '#f472b6', ik: 'fa-lock' },
   islam:    { n: 'Hari Islam',  w: '#d97706', ik: 'fa-star-and-crescent' },
   cuti:     { n: 'Cuti',        w: '#dc2626', ik: 'fa-flag' }
@@ -140,7 +139,6 @@ function eventPada(k) {
     ev.push({ s: 'wecare', t: tajuk || 'Tugasan', sub: [t.time, t.shift_siapa && t.shift_siapa !== 'Umum' && t.jenis !== 'balik' ? 'Bertugas: ' + t.shift_siapa : '', untuk].filter(Boolean).join(' · '), url: 'wecare.html?tugas=' + t.id });
   });
   if (hidup('peribadi') && (K.haid.has(k) || K.jangka.has(k))) ev.push({ s: 'peribadi', t: (K.haid.has(k) ? 'Catatan peribadi' : 'Jangkaan peribadi') + (K.haidMilik === 'pasangan' ? ' pasangan' : ''), sub: K.haidMilik === 'pasangan' ? 'Dikongsi oleh pasangan · lihat di nowSihat' : 'Lihat di nowSihat', url: 'nowsihat.html' });
-  if (hidup('nowsihat')) K.rutin.filter(r => (r.hari || []).includes(dow)).forEach(r => ev.push({ s: 'nowsihat', t: r.nama + ' ' + r.minit + ' minit' + (r.siapa ? ' (' + r.siapa + ')' : ''), sub: 'Rutin senaman' + (r.masa ? ' · ' + r.masa : ''), url: 'nowsihat.html' }));
   return ev;
 }
 
@@ -233,8 +231,8 @@ function muatHariJadi(nod) {
     return m && d ? { nama: String(n.name).trim().split(/\s+/).slice(0, 2).join(' '), mmdd: `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, lahir: y || 0, kunci: String(n.name).toLowerCase() + n.dob } : null;
   }).filter(x => x && !lihat.has(x.kunci) && lihat.add(x.kunci));
 }
-// nowSihat: rutin senaman KEDUA-DUA suami isteri (berlabel). Kitaran (meTime): milik pemilik telefon; kitaran pasangan
-// hanya dipapar jika pasangan menanda "Benarkan suami lihat" (haid.kongsi), sama seperti dalam meTime.
+// meTime (nowSihat): kitaran milik pemilik telefon; kitaran pasangan (isteri) hanya dipapar jika dia menanda
+// "Benarkan suami lihat" (haid.kongsi). Rutin senaman tidak dipapar dalam Kalendar FP.
 async function muatRutin(uid) {
   let per = 'induk', adaPasangan = false;
   try { const inf = await Peranan.muat(db, uid, { collection, query, where, getDocs }); per = Peranan.mod === 'pasangan' ? 'pasangan' : 'induk'; adaPasangan = !!(inf && inf.ada); } catch (e) {}
@@ -259,9 +257,6 @@ async function muatRutin(uid) {
     try {
       const d = await getDoc(doc(db, 'nowsihat_profil', p === 'pasangan' ? uid + '_pasangan' : uid));
       const x = d.exists() ? d.data() : {};
-      const list = Array.isArray(x.senaman_rutin) ? x.senaman_rutin : (x.senaman ? [x.senaman] : []);
-      const siapa = adaPasangan ? (saya ? 'Anda' : 'Pasangan') : '';
-      list.forEach(r => K.rutin.push({ ...r, nama: JENIS[r.jenis] || 'Brisk walk', siapa }));
       if (saya) { if (isiKitaran(x)) K.haidMilik = 'diri'; }
       else if (!K.haidMilik && x.haid && x.haid.kongsi) { if (isiKitaran(x)) K.haidMilik = 'pasangan'; }
     } catch (e) {}
@@ -286,7 +281,7 @@ onAuthStateChanged(auth, async (u) => {
     cuba('Hari Islam', async () => { let laras = 0; const t = await getDoc(doc(db, 'tetapan_awam', 'hijrah')); if (t.exists()) laras = Math.max(-1, Math.min(1, parseInt(t.data().laras, 10) || 0)); muatIslam(laras); }),
     cuba('Hari jadi', async () => { nodSaya = await bacaNod(u.uid); const akar = nodSaya.find(n => n.is_root); K.negeriMyNasab = (akar && akar.state) || ''; muatHariJadi(nodSaya); pilihanCuti(); }),
     cuba('goTravel', () => muatTrips(u.uid)),
-    cuba('nowSihat', () => muatRutin(u.uid))
+    cuba('meTime', () => muatRutin(u.uid))
   ]);
   await Promise.all([cuba('weCare', () => muatWeCare(u.uid, nodSaya)), cuba('Hari jadi keluarga', () => muatHariJadiBesar(u.uid, nodSaya))]);
   $('status').innerHTML = gagal.length ? `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Tidak dapat memuatkan: ${gagal.join(', ')}. Cuba muat semula halaman.` : 'Tekan tarikh untuk lihat butiran. Tekan label di atas untuk tapis.';
