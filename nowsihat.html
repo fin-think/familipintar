@@ -235,6 +235,16 @@
         <div id="grafBerat" style="margin-top:10px"></div>
       </div>
     </div>
+    <div class="kad" style="margin-top:14px">
+      <h2><i class="fa-solid fa-file-waveform"></i> Laporan &amp; nasihat</h2>
+      <p class="kecil" style="margin:0 0 10px">Analisis keseluruhan makan, senaman, air dan berat, dengan nasihat peribadi. Laporan yang sudah dijana boleh dibuka semula secara percuma.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn btn-hijau" id="btnLapMinggu" onclick="bukaLaporan('minggu')">📊 Minggu lepas</button>
+        <button class="btn btn-hijau" id="btnLapBulan" onclick="bukaLaporan('bulan')">📊 Bulan lepas</button>
+      </div>
+      <p class="kecil" id="lapInfo" style="margin:8px 0 0"></p>
+      <div id="lapIsi" style="margin-top:12px"></div>
+    </div>
   </section>
 
   <!-- KERAP -->
@@ -668,6 +678,70 @@ window.catatKerap = async (id) => {
 };
 window.padamKerap = async (id) => { if (!confirm('Buang dari Makanan kerap?')) return; try { await deleteDoc(doc(db, 'nowsihat_kerap', id)); muatKerap(); } catch (e) { alert('Gagal: ' + e.message); } };
 
+// ---------- Laporan mingguan & bulanan (Cloud Function laporanNowSihat; minggu 1 kredit, bulan 2 kredit) ----------
+const LAP = {};
+// Tempoh sama seperti server: minggu lepas (Isnin–Ahad) / bulan lepas, waktu Malaysia
+function tempohLaporan(jenis) {
+  const kini = new Date(Date.now() + 8 * 3600000), ymd = d => d.toISOString().slice(0, 10);
+  if (jenis === 'bulan') return { mula: ymd(new Date(Date.UTC(kini.getUTCFullYear(), kini.getUTCMonth() - 1, 1))), tamat: ymd(new Date(Date.UTC(kini.getUTCFullYear(), kini.getUTCMonth(), 0))) };
+  const dow = (kini.getUTCDay() + 6) % 7, isnin = Date.UTC(kini.getUTCFullYear(), kini.getUTCMonth(), kini.getUTCDate() - dow);
+  return { mula: ymd(new Date(isnin - 7 * 86400000)), tamat: ymd(new Date(isnin - 86400000)) };
+}
+// Semak laporan sedia ada terus dari Firestore (murah); data & kredit hanya disemak oleh server bila butang ditekan
+async function semakLaporan() {
+  for (const j of ['minggu', 'bulan']) {
+    const t = tempohLaporan(j), b = $(j === 'minggu' ? 'btnLapMinggu' : 'btnLapBulan'), nama = j === 'minggu' ? 'Minggu lepas' : 'Bulan lepas';
+    let ada = null; try { const d = await getDoc(doc(db, 'nowsihat_laporan', `${PID()}_${j}_${t.mula}`)); if (d.exists()) ada = d.data(); } catch (e) {}
+    LAP[j] = ada;
+    if (b) b.textContent = ada ? `📄 Lihat laporan ${nama.toLowerCase()}` : `📊 ${nama} (${j === 'bulan' ? 2 : 1} kredit)`;
+  }
+}
+const tarikhPendek = (t) => { const [y, m, d] = t.split('-').map(Number); return `${d} ${['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'][m - 1]} ${y}`; };
+window.bukaLaporan = async (jenis) => {
+  if (LAP[jenis]) { paparLaporan(LAP[jenis]); return; }
+  $('lapInfo').textContent = 'Menyemak data...';
+  let x = null; try { x = (await httpsCallable(fns, 'laporanNowSihat')({ jenis, per: S.per, semak: true })).data; } catch (e) { $('lapInfo').textContent = ''; alert(e.message || 'Gagal menyemak. Cuba lagi.'); return; }
+  $('lapInfo').textContent = '';
+  if (x && x.statistik) { LAP[jenis] = x; paparLaporan(x); semakLaporan(); return; }
+  if (x && x.dataKurang) { alert(`Data belum cukup untuk laporan ${jenis === 'minggu' ? 'minggu lepas' : 'bulan lepas'} (${tarikhPendek(x.mula)} – ${tarikhPendek(x.tamat)}).\n\nMakanan dicatat ${x.dicatat} hari; perlu sekurang-kurangnya ${x.minHari} hari. Tiada kredit ditolak.`); return; }
+  const kos = x ? x.kos : (jenis === 'bulan' ? 2 : 1);
+  const tempoh = x ? ` (${tarikhPendek(x.mula)} – ${tarikhPendek(x.tamat)})` : '';
+  if (!confirm(`Jana laporan ${jenis === 'minggu' ? 'minggu lepas' : 'bulan lepas'}${tempoh}?\n\n${kos} kredit akan ditolak. Laporan disimpan dan boleh dibuka semula secara percuma.`)) return;
+  $('lapInfo').textContent = 'Menjana laporan... (10–20 saat)';
+  try {
+    const r = (await httpsCallable(fns, 'laporanNowSihat')({ jenis, per: S.per })).data;
+    LAP[jenis] = r; $('lapInfo').textContent = '';
+    if (!r.sedia && S.user) { S.user.credit_balance = (parseInt(S.user.credit_balance) || 0) - (r.kos || 0); $('kredit').textContent = 'Kredit: ' + S.user.credit_balance; }
+    paparLaporan(r); semakLaporan();
+  } catch (e) {
+    $('lapInfo').textContent = '';
+    const m = String(e.message || '');
+    if (m.startsWith('DATA_KURANG')) { const [, a, b] = m.split(':'); alert(`Data belum cukup: makanan dicatat ${a} hari, perlu sekurang-kurangnya ${b} hari. Tiada kredit ditolak.`); }
+    else if (m.startsWith('KREDIT_KURANG')) { const [, a, b] = m.split(':'); if (confirm(`Kredit tidak mencukupi (baki ${a}, perlu ${b}). Top-up sekarang?`)) location.href = 'topup.html'; }
+    else alert(m || 'Laporan gagal dijana. Tiada kredit ditolak.');
+  }
+};
+function paparLaporan(r) {
+  const s = r.statistik, a = r.ai || {}, warna = s.skor >= 75 ? '#16a34a' : s.skor >= 50 ? '#d97706' : '#dc2626';
+  const banding = s.skorSebelum != null ? ` <span class="kecil" style="color:${s.skor >= s.skorSebelum ? '#16a34a' : '#dc2626'}">${s.skor >= s.skorSebelum ? '▲' : '▼'} ${Math.abs(s.skor - s.skorSebelum)} berbanding sebelumnya</span>` : '';
+  const bar = (n, v) => `<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0"><span style="width:92px">${n}</span><div style="flex:1;height:7px;background:#e2e8f0;border-radius:9px;overflow:hidden"><i style="display:block;height:100%;width:${v}%;background:${v >= 75 ? '#16a34a' : v >= 50 ? '#f59e0b' : '#ef4444'}"></i></div><b style="width:34px;text-align:right">${v}%</b></div>`;
+  const k = s.komponen || {};
+  $('lapIsi').innerHTML = `<div style="border:1px solid #e2e8f0;border-radius:14px;padding:14px">
+    <div class="kecil" style="margin:0">${r.jenis === 'bulan' ? 'Laporan bulanan' : 'Laporan mingguan'} · ${tarikhPendek(r.mula)} – ${tarikhPendek(r.tamat)}</div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 8px"><b style="font-size:34px;color:${warna}">${s.skor}</b><span class="kecil">/ 100</span>${banding}</div>
+    <p style="margin:0 0 10px;line-height:1.55">${esc(a.ringkasan || '')}</p>
+    ${bar('Konsisten catat', k.catat || 0)}${bar('Kalori', k.kalori || 0)}${bar('Gula', k.gula || 0)}${bar('Garam', k.natrium || 0)}${bar('Senaman', k.senaman || 0)}${bar('Air', k.air || 0)}
+    <div class="statistik" style="margin-top:10px"><div><b>${s.purata.kalori}</b>purata kcal${s.sasaran.kalori ? ' / ' + s.sasaran.kalori : ''}</div><div><b>${s.purata.gula} g</b>purata gula</div><div><b>${s.senaman.minit}</b>minit senaman</div></div>
+    ${s.berat ? `<p class="kecil" style="margin:8px 0 0">Berat: ${s.berat.awal} → ${s.berat.akhir} kg (${s.berat.beza > 0 ? '+' : ''}${s.berat.beza} kg)</p>` : ''}
+    ${(a.kekuatan || []).length ? `<h3 style="margin:14px 0 6px;font-size:15px">✅ Sudah baik</h3><ul style="margin:0;padding-left:20px;line-height:1.55">${a.kekuatan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(a.perlu_baiki || []).length ? `<h3 style="margin:14px 0 6px;font-size:15px">🎯 Perlu ditambah baik</h3>${a.perlu_baiki.map(x => `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 11px;margin-bottom:6px"><b>${esc(x.isu)}</b><div style="font-size:13.5px;margin-top:2px">${esc(x.cadangan)}</div></div>`).join('')}` : ''}
+    ${a.matlamat ? `<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:10px"><b>Matlamat ${r.jenis === 'bulan' ? 'bulan' : 'minggu'} depan:</b> ${esc(a.matlamat)}</div>` : ''}
+    ${a.istiqamah ? `<p style="margin:10px 0 0;font-style:italic;color:#0f766e">${esc(a.istiqamah)}</p>` : ''}
+    <p class="kecil" style="margin:10px 0 0">Laporan ini panduan umum berdasarkan data yang anda catat, bukan nasihat perubatan.</p>
+  </div>`;
+  $('lapIsi').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 // ---------- Trend: kalori 7 hari & berat ----------
 async function muatTrend() {
   const s = kiraSasaran(S.profil), hari = Array.from({ length: 7 }, (_, i) => tarikhOff(i - 6));
@@ -682,6 +756,7 @@ async function muatTrend() {
     <div class="statistik"><div><b>${purata}</b>purata kcal</div><div><b>${s.kalori || '-'}</b>sasaran</div><div><b>${ada.length}/7</b>hari dicatat</div></div>
     ${s.kalori ? '<p class="kecil" style="margin:8px 0 0">Garis putus-putus ialah sasaran harian. Bar merah melebihi sasaran.</p>' : ''}`;
   paparBerat();
+  semakLaporan();
 }
 function paparBerat() {
   const log = Object.entries(S.profil.berat_log || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-30);
@@ -1522,6 +1597,6 @@ onAuthStateChanged(auth, async (u) => {
   if (!adaLanggan()) { tukarTab('profil'); bukaKunci(); }
 });
 </script>
-<script src="cara-guna.js?v=10" data-app="nowsihat" defer></script>
+<script src="cara-guna.js?v=11" data-app="nowsihat" defer></script>
 </body>
 </html>
