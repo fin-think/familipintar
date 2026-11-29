@@ -1117,6 +1117,7 @@ if ('Notification' in window) {
     // --------------------------------------------------
     window.tukarPaparanAuth = (mod) => {
         if (mod === 'daftar') {
+            try { if (window.fbq && !window._fbBukaDaftar) { window._fbBukaDaftar = true; fbq('trackCustom', 'BukaBorangDaftar'); } } catch (e) {}
             document.getElementById('paparanLogin').classList.add('hidden');
             document.getElementById('paparanLogin').classList.remove('block');
             document.getElementById('paparanDaftar').classList.remove('hidden');
@@ -1202,6 +1203,7 @@ if ('Notification' in window) {
 
     // PROSES DAFTAR BARU (HADIAH 20 KREDIT)
     window.prosesDaftarAsing = async () => {
+        try { if (window.fbq) fbq('trackCustom', 'CubaDaftar'); } catch (e) {}
         const nama = document.getElementById('daftarNama').value;
         const emel = document.getElementById('daftarEmel').value;
         const pass = document.getElementById('daftarKatalaluan').value;
