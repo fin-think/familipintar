@@ -190,7 +190,7 @@
           <div class="baris" style="margin-bottom:4px"><h2 style="margin:0"><i class="fa-solid fa-utensils"></i> Makanan hari ini</h2><span class="kecil" id="bilImbas">0/6 imbasan</span></div>
           <div id="senaraiHari" class="kecil">Belum ada makanan dicatat hari ini.</div>
           <div class="grid2" style="margin-top:10px">
-            <button class="btn btn-hijau" onclick="tukarTab('imbas')"><i class="fa-solid fa-camera"></i> Imbas</button>
+            <button class="btn btn-hijau" onclick="imbasTerus()"><i class="fa-solid fa-camera"></i> Imbas</button>
             <button class="btn btn-garis" onclick="tukarTab('kerap')"><i class="fa-solid fa-star"></i> Kerap</button>
           </div>
         </div>
@@ -338,7 +338,7 @@
 <nav class="navBawah">
   <button data-t="hari" class="aktif" onclick="tukarTab('hari')"><i class="fa-solid fa-house"></i>Utama</button>
   <button data-t="trend" onclick="tukarTab('trend')"><i class="fa-solid fa-chart-column"></i>Trend</button>
-  <button data-t="imbas" class="fab" onclick="tukarTab('imbas')"><span class="bulat"><i class="fa-solid fa-camera"></i></span></button>
+  <button data-t="imbas" class="fab" onclick="imbasTerus()"><span class="bulat"><i class="fa-solid fa-camera"></i></span></button>
   <button data-t="kitaran" onclick="tukarTab('kitaran')"><i class="fa-solid fa-spa"></i>meTime</button>
   <button data-t="profil" onclick="tukarTab('profil')"><i class="fa-solid fa-user"></i>Profil</button>
 </nav>
@@ -1360,7 +1360,18 @@ async function pilihGambar(e) {
   try { const d = await kecilkan(f); S.gambar = d.split(',')[1]; $('pratonton').src = d; $('pratonton').style.display = 'block'; $('btnAnalisis').disabled = false; $('kadHasil').classList.add('hidden'); }
   catch (er) { alert(er.message); }
 }
-$('fKamera').onchange = pilihGambar; $('fGaleri').onchange = pilihGambar;
+$('fKamera').onchange = async (e) => {
+  await pilihGambar(e);
+  // Dibuka melalui butang kamera (imbasTerus): terus analisis tanpa perlu tekan butang lagi
+  if (S.imbasTerus) { S.imbasTerus = false; if (S.gambar) analisis(); }
+};
+$('fGaleri').onchange = pilihGambar;
+// Butang kamera (bawah & kad Makanan hari ini): terus buka kamera, kemudian analisis automatik
+window.imbasTerus = () => {
+  S.imbasTerus = true;
+  tukarTab('imbas');
+  $('fKamera').click();
+};
 
 window.analisis = async (bayarTambahan = false) => {
   if (!S.gambar) return;
