@@ -1360,9 +1360,15 @@ async function pilihGambar(e) {
   try { const d = await kecilkan(f); S.gambar = d.split(',')[1]; $('pratonton').src = d; $('pratonton').style.display = 'block'; $('btnAnalisis').disabled = false; $('kadHasil').classList.add('hidden'); }
   catch (er) { alert(er.message); }
 }
-$('fKamera').onchange = pilihGambar; $('fGaleri').onchange = pilihGambar;
-// Butang kamera bawah: terus buka kamera; selepas ambil gambar, pengguna di kad Imbas untuk isi keterangan & tekan Analisis
-window.imbasTerus = () => { tukarTab('imbas'); $('fKamera').click(); };
+$('fGaleri').onchange = pilihGambar;
+$('fKamera').onchange = (e) => {
+  // Dari butang kamera bawah: pindah ke kad Imbas hanya SELEPAS gambar diambil (batal = kekal di skrin semasa)
+  if (S.keImbas && e.target.files && e.target.files[0]) tukarTab('imbas');
+  S.keImbas = false;
+  pilihGambar(e);
+};
+// Butang kamera bawah: buka kamera serta-merta (tanpa tunggu tab bertukar); kemudian isi keterangan & tekan Analisis
+window.imbasTerus = () => { S.keImbas = true; $('fKamera').click(); };
 
 window.analisis = async (bayarTambahan = false) => {
   if (!S.gambar) return;
