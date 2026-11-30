@@ -102,6 +102,10 @@
   .air-cawan { display: flex; gap: 2px; flex-wrap: nowrap; margin: 8px 0; justify-content: space-between; }
   .air-cawan i { flex: 1 1 0; min-width: 0; text-align: center; font-size: min(22px, 5.2vw); color: #0ea5e9; }   /* gelas penuh = belum minum */
   .air-cawan i.kosong { color: #fff; -webkit-text-stroke: 1.5px #7dd3fc; }   /* sudah diminum */
+  .manis-cawan { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .manis-cawan i { font-size: 26px; color: #fff; -webkit-text-stroke: 1.5px #fcd34d; }   /* belum diminum (had) */
+  .manis-cawan i.ok { color: #f59e0b; -webkit-text-stroke: 0; }                          /* gelas pertama */
+  .manis-cawan i.lebih { color: #ef4444; -webkit-text-stroke: 0; }                       /* melebihi 1 gelas */
   .item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #f1f5f9; }
   .item:first-child { border-top: none; }
   .ikonMakan { flex: none; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg,#dcfce7,#ecfccb); color: var(--hijau); display: flex; align-items: center; justify-content: center; font-size: 18px; }
@@ -627,7 +631,8 @@ function paparManis() {
     : n === 1 ? ['#d97706', 'Cukup untuk hari ini. Elak tambah lagi; pilih air kosong atau teh/kopi tanpa gula.']
     : ['#dc2626', `${n} gelas hari ini. Lebih 1 gelas minuman manis sehari meningkatkan risiko diabetes dan berat badan.`];
   $('kadManis').innerHTML = `<div class="baris"><h2 style="margin:0"><i class="fa-solid fa-mug-hot" style="color:#d97706"></i> Minuman manis</h2><span style="font-size:14px;font-weight:800;color:${warna}">${n} gelas</span></div>
-    <p class="kecil" style="margin:4px 0 8px">Teh tarik, kopi bergula, sirap, air kotak, minuman berkarbonat dan seumpamanya.</p>
+    <div class="manis-cawan">${Array.from({ length: Math.max(3, n) }, (_, i) => `<i class="fa-solid fa-mug-hot ${i < n ? (i === 0 ? 'ok' : 'lebih') : ''}"></i>`).join('')}</div>
+    <p class="kecil" style="margin:4px 0 8px">Teh tarik, kopi bergula, sirap, air kotak, minuman berkarbonat dan seumpamanya. Had: 1 gelas sehari.</p>
     <div class="grid2"><button class="btn btn-kelabu" onclick="tambahManis(-1)"><i class="fa-solid fa-minus"></i> 1 gelas</button><button class="btn btn-hijau" style="background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 3px 10px rgba(217,119,6,.3)" onclick="tambahManis(1)"><i class="fa-solid fa-plus"></i> 1 gelas</button></div>
     <p class="kecil" style="margin:8px 0 0;color:${warna}">${teks}</p>
     ${p != null ? `<p class="kecil" style="margin:4px 0 0">Purata 7 hari: <b>${p}</b> gelas sehari · dikemas kini ke myHEALTH</p>` : ''}`;
