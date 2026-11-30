@@ -146,7 +146,8 @@
                     <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 leading-snug"></h3>
                 </div>
 
-                <div id="options-container" class="space-y-3 mb-8"></div>
+                <div id="options-container" class="space-y-3 mb-4"></div>
+                <div id="feedback-panel" class="hidden mb-6 rounded-xl p-4 border-l-8"></div>
 
                 <div class="flex justify-between mt-6">
                     <button onclick="quitQuiz()" class="text-gray-400 hover:text-gray-600 font-semibold px-4">
@@ -276,15 +277,90 @@
 
             { subject: "Pelajaran Jawi", question: "Ejaan 'Puasa' dalam Jawi ialah...", options: ["ڤواسه", "ڤواسا", "ڤوسا", "ڤواس"], answer: 1 },
             { subject: "Pelajaran Jawi", question: "Ejaan 'Solat' mengikut istilah asal...", options: ["سولت", "صولت", "صلاة", "صلة"], answer: 2 },
-            { subject: "Pelajaran Jawi", question: "Ejaan 'Rumah' ialah...", options: ["رومه", "روما", "رomحه", "روماه"], answer: 0 },
-            { subject: "Pelajaran Jawi", question: "Ejaan 'Ilmu' ialah...", options: ["عليمو", "عليم", "علمو", "علم"], answer: 3 },
+            { subject: "Pelajaran Jawi", question: "Ejaan 'Rumah' ialah...", options: ["رومه", "روما", "رومح", "روماه"], answer: 0 },
+            { subject: "Pelajaran Jawi", question: "Ejaan 'Ilmu' ialah...", options: ["عليمو", "عليم", "علمو", "علم"], answer: 2 },
             { subject: "Pelajaran Jawi", question: "Ejaan 'Sembahyang' ialah...", options: ["سمبهيڠ", "سمبهيڠن", "سمبهي", "سمباي"], answer: 0 },
-            { subject: "Pelajaran Jawi", question: "Ejaan 'Buku' ialah...", options: ["بوكو", "بوکو", "بوقu", "بوك"], answer: 0 },
+            { subject: "Pelajaran Jawi", question: "Ejaan 'Buku' ialah...", options: ["بوكو", "بوقو", "بكو", "بوك"], answer: 0 },
             { subject: "Pelajaran Jawi", question: "Ejaan 'Masjid' ialah...", options: ["مسجيد", "مسجد", "مستجد", "ميسجد"], answer: 1 },
             { subject: "Pelajaran Jawi", question: "Ejaan 'Zakat' ialah...", options: ["زاكت", "زكات", "زكاة", "ذكات"], answer: 2 },
-            { subject: "Pelajaran Jawi", question: "Ejaan 'Kucing' ialah...", options: ["كوچيڠ", "كوچيڠ", "كوجيڠ", "قوچيڠ"], answer: 0 },
-            { subject: "Pelajaran Jawi", question: "Ejaan 'Makan' ialah...", options: ["ماكن", "ماکن", "مکن", "ماکان"], answer: 0 }
+            { subject: "Pelajaran Jawi", question: "Ejaan 'Kucing' ialah...", options: ["كوچيڠ", "كوچڠ", "كوجيڠ", "قوچيڠ"], answer: 0 },
+            { subject: "Pelajaran Jawi", question: "Ejaan 'Makan' ialah...", options: ["ماكن", "مكن", "ماكان", "مقن"], answer: 0 }
         ];
+
+        // Penjelasan ikut susunan allQuestions (10 setiap subjek)
+        const PENJELASAN = [
+"Rukun Iman ada 6: beriman kepada Allah, malaikat, kitab, rasul, Hari Akhirat, serta qada' dan qadar.",
+"Wujud bermaksud Allah itu ada. Lawannya ialah 'Adam, iaitu tiada. Mustahil Allah tiada.",
+"Rukun Islam: (1) Syahadah, (2) Solat, (3) Zakat, (4) Puasa, (5) Haji. Jadi yang ketiga ialah Zakat.",
+"Malaikat Israfil bertugas meniup sangkakala pada hari kiamat.",
+"Taurat kepada Nabi Musa AS, Zabur kepada Nabi Daud AS, Injil kepada Nabi Isa AS dan al-Quran kepada Nabi Muhammad SAW.",
+"Hari kebangkitan ialah sebahagian daripada Hari Akhirat (Hari Kiamat), iaitu Rukun Iman yang kelima.",
+"Fathonah bermaksud bijaksana. Siddiq = benar, Amanah = boleh dipercayai, Tabligh = menyampaikan.",
+"Syirik ialah menyekutukan Allah. Hukumnya haram dan ia dosa yang paling besar.",
+"Rasul yang wajib diketahui ada 25 orang, iaitu yang disebut namanya dalam al-Quran.",
+"Al-Khaliq bermaksud Allah Maha Pencipta, yang menjadikan semua makhluk.",
+"Tidur yang tidak tetap punggung (contohnya berbaring) membatalkan wuduk. Makan, bercakap dan potong kuku tidak membatalkan wuduk.",
+"Solat sunat Rawatib dilakukan sebelum (qabliyah) atau selepas (ba'diyah) solat fardu.",
+"Subuh 2 + Zohor 4 + Asar 4 + Maghrib 3 + Isyak 4 = 17 rakaat.",
+"Niat ialah rukun solat yang pertama, dilakukan dalam hati ketika takbiratul ihram.",
+"Darah dan muntah ialah najis mutawassitah (pertengahan). Mughallazah = anjing dan babi. Mukhaffafah = air kencing bayi lelaki bawah 2 tahun yang hanya minum susu ibu.",
+"Tayammum menggunakan debu tanah yang suci, sebagai ganti wuduk atau mandi apabila tiada air atau tidak boleh menggunakan air.",
+"Waktu Zohor bermula apabila matahari tergelincir (condong ke barat) selepas tengah hari.",
+"Puasa Ramadan ialah Rukun Islam keempat dan wajib (fardu ain) ke atas setiap Muslim yang mukalaf.",
+"Zakat fitrah wajib dibayar dalam bulan Ramadan, sebelum solat Hari Raya Aidilfitri.",
+"Selepas suci daripada haid atau nifas, wanita wajib mandi wajib sebelum boleh solat.",
+"Wahyu pertama (surah al-'Alaq ayat 1-5) diturunkan di Gua Hira'. Gua Thur pula tempat Nabi bersembunyi semasa hijrah.",
+"Saidina Abu Bakar as-Siddiq ialah Khalifah pertama, diikuti Umar, Uthman dan Ali.",
+"Nabi SAW lahir pada Tahun Gajah, tahun tentera bergajah Abrahah cuba memusnahkan Kaabah.",
+"Bapa Nabi ialah Abdullah bin Abdul Muttalib. Abdul Muttalib ialah datuk Nabi; Abu Talib dan Hamzah ialah bapa saudara.",
+"Saidatina Khadijah binti Khuwailid ialah isteri pertama Nabi SAW.",
+"Hijrah ialah perpindahan Nabi SAW dari Makkah ke Madinah. Peristiwa ini menjadi permulaan kalendar Hijrah.",
+"Halimatus Saadiah ialah ibu susuan Nabi SAW. Aminah ialah ibu kandung Baginda.",
+"Masjid Quba' ialah masjid pertama yang dibina oleh Nabi SAW, semasa dalam perjalanan hijrah ke Madinah.",
+"Abu Lahab ialah bapa saudara Nabi yang menentang Islam. Kisahnya disebut dalam surah al-Masad (al-Lahab).",
+"Perang Badar (tahun 2 Hijrah) ialah perang besar pertama umat Islam. Islam menang walaupun bilangan tentera sedikit.",
+"Masuk tandas dengan kaki kiri sambil membaca doa, dan keluar dengan kaki kanan.",
+"Makan dan minum dengan tangan kanan seperti sunnah Nabi SAW, dan mulakan dengan Bismillah.",
+"Birrul Walidain bermaksud berbuat baik kepada kedua ibu bapa.",
+"Menziarahi orang sakit ialah sunnah. Kita mendoakan kesembuhannya dan menggembirakan hatinya.",
+"Pakaian Muslim mesti menutup aurat, bersih dan sopan.",
+"Selepas bersin, ucap 'Alhamdulillah'. Orang yang mendengar menjawab 'Yarhamukallah'.",
+"Masuk masjid dengan kaki kanan sambil membaca doa, dan keluar dengan kaki kiri.",
+"Sebelum tidur, sunat berwuduk dan membaca doa tidur.",
+"Memberi salam hukumnya sunat, manakala menjawab salam hukumnya wajib.",
+"Menghormati guru: dengar dengan tekun semasa guru mengajar.",
+"Nun mati atau tanwin bertemu huruf Ba (ب) dibaca Iqlab: bunyi nun ditukar kepada mim dengan dengung.",
+"Mim dan Nun bersabdu dibaca Wajibul Ghunnah, iaitu wajib berdengung 2 harakat.",
+"Huruf Idgham Maal Ghunnah ada 4: ي ن م و (dihimpunkan dalam perkataan يَنْمُو).",
+"Izhar bermaksud jelas dan terang, dibaca tanpa dengung.",
+"Qalqalah dibaca dengan lantunan (memantul). Hurufnya ada 5: ق ط ب ج د (قُطْبُ جَدٍّ).",
+"Mad Asli (Mad Tabi'i) dibaca panjang 2 harakat.",
+"Alif Lam Qamariah dibaca jelas (Izhar), contohnya اَلْقَمَرُ. Alif Lam Syamsiah pula dimasukkan (Idgham).",
+"Mim kecil (م) ialah tanda Waqaf Lazim, iaitu wajib berhenti di situ.",
+"Huruf Ikhfa' Hakiki ada 15 huruf.",
+"Idgham Bila Ghunnah (tanpa dengung) ada 2 huruf: Lam (ل) dan Ra (ر).",
+"تِسْعَةٌ ialah 9 (sembilan).",
+"سَبُّورَةٌ bermaksud papan hitam (papan tulis).",
+"مِرْوَحَةٌ bermaksud kipas.",
+"أَنَا bermaksud saya.",
+"مُدَرِّسَةٌ ialah guru perempuan. Huruf ة di hujung menunjukkan perempuan; guru lelaki ialah مُدَرِّسٌ.",
+"أَبٌ bermaksud bapa. Ibu pula ialah أُمٌّ.",
+"يَوْمُ الأَحَدِ ialah hari Ahad. Hari Isnin ialah يَوْمُ الاِثْنَيْنِ.",
+"مَاءٌ bermaksud air.",
+"عَيْنٌ bermaksud mata. Telinga pula ialah أُذُنٌ.",
+"أَرْبَعَةٌ ialah 4 (empat).",
+"Puasa dieja ڤواسا. Bunyi 'p' ditulis dengan pa (ڤ) dan bunyi 'a' di hujung perkataan ditulis dengan alif.",
+"Solat ialah istilah agama daripada bahasa Arab, jadi dieja ikut ejaan asal: صلاة.",
+"Rumah dieja رومه. Bunyi 'ah' di hujung perkataan Melayu ditulis dengan ha (ه).",
+"Ilmu dieja علمو: kata asal Arab علم ditambah wau (و) untuk bunyi 'u' di hujung.",
+"Sembahyang dieja سمبهيڠ. Bunyi 'ng' ditulis dengan huruf nga (ڠ).",
+"Buku dieja بوكو. Bunyi 'k' dalam perkataan Melayu ditulis dengan kaf (ك), bukan qaf (ق).",
+"Masjid ialah perkataan Arab, jadi dieja ikut ejaan asal: مسجد.",
+"Zakat ialah istilah agama daripada bahasa Arab, jadi dikekalkan ejaan asal dengan ta marbutah: زكاة.",
+"Kucing dieja كوچيڠ. Bunyi 'c' ditulis dengan ca (چ) dan bunyi 'ng' dengan nga (ڠ).",
+"Makan dieja ماكن. Suku kata 'kan' di hujung cukup ditulis dengan kaf dan nun (كن)."
+];
+        allQuestions.forEach((q, i) => { q.exp = PENJELASAN[i] || ''; });
 
         let currentSubject = null;
         let currentSubjectQuestions = [];
@@ -354,6 +430,7 @@
             document.getElementById('progress-bar').style.width = progress + '%';
             
             document.getElementById('question-text').innerHTML = q.question;
+            document.getElementById('feedback-panel').classList.add('hidden');
             
             if (currentQuestionIndex === currentSubjectQuestions.length - 1) {
                 nextBtn.innerHTML = 'Hantar <i class="fas fa-paper-plane ml-2"></i>';
@@ -373,10 +450,21 @@
         }
 
         function selectOption(idx, btn) {
+            if (selectedOptionIndex !== null) return;   // jawapan dikunci selepas pilih
             selectedOptionIndex = idx;
+            const q = currentSubjectQuestions[currentQuestionIndex], betul = idx === q.answer;
             const container = document.getElementById('options-container');
-            Array.from(container.children).forEach(b => b.classList.remove('selected-option'));
-            btn.classList.add('selected-option');
+            Array.from(container.children).forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.answer) b.style.cssText = 'background:#dcfce7;border-color:#22c55e;color:#166534';
+                else if (i === idx) b.style.cssText = 'background:#fee2e2;border-color:#ef4444;color:#991b1b';
+                else b.style.opacity = '.55';
+            });
+            const fp = document.getElementById('feedback-panel');
+            fp.className = `mb-6 rounded-xl p-4 border-l-8 ${betul ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
+            fp.innerHTML = `<div class="font-bold text-lg ${betul ? 'text-green-700' : 'text-red-700'}">${betul ? '✅ Betul!' : '❌ Kurang tepat'}</div>
+                <div class="text-gray-800 mt-1">Jawapan: <b class="text-green-700">${q.options[q.answer]}</b></div>
+                ${q.exp ? `<div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><span class="font-bold text-green-800"><i class="fas fa-lightbulb mr-1"></i> Penjelasan:</span> ${q.exp}</div>` : ''}`;
             
             const nextBtn = document.getElementById('next-btn');
             nextBtn.disabled = false;
@@ -442,6 +530,7 @@
                         <p class="font-bold mb-2 text-gray-800">${i+1}. ${q.question}</p>
                         <p class="text-sm">Pilihan: <span class="${isCorrect ? 'text-green-600' : 'text-red-600'} font-bold">${q.options[userAnswers[i]] || 'Tiada'}</span></p>
                         ${!isCorrect ? `<p class="text-sm">Jawapan: <span class="text-green-600 font-bold">${q.options[q.answer]}</span></p>` : ''}
+                        ${q.exp ? `<p class="text-xs text-gray-600 mt-2 italic">${q.exp}</p>` : ''}
                     </div>
                 `;
             });

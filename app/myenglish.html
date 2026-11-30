@@ -105,6 +105,7 @@
                 <div id="options-container" class="space-y-3">
                     <!-- Options injected here -->
                 </div>
+                <div id="feedback-panel" class="hidden mt-5 rounded-xl p-4 border-l-8"></div>
             </div>
             
             <div class="mt-8 flex justify-end">
@@ -354,6 +355,8 @@
 
             qText.innerText = `${currentQuestionIndex + 1}. ${q.q}`;
             optContainer.innerHTML = '';
+            document.getElementById('feedback-panel').classList.add('hidden');
+            nextBtn.innerHTML = currentQuestionIndex < currentQuiz.length - 1 ? 'Next Question <i class="fas fa-chevron-right ml-2"></i>' : 'See Results <i class="fas fa-flag-checkered ml-2"></i>';
 
             q.a.forEach((opt, index) => {
                 const btn = document.createElement('button');
@@ -365,12 +368,24 @@
         }
 
         function selectOption(index, btn) {
+            if (userAnswers[currentQuestionIndex] !== undefined) return;   // jawapan dikunci selepas pilih
+            const q = currentQuiz[currentQuestionIndex], betul = index === q.c;
             const buttons = document.querySelectorAll('.option-btn');
-            buttons.forEach(b => b.classList.remove('selected', 'bg-indigo-50', 'border-indigo-500'));
-            
-            btn.classList.add('selected', 'bg-indigo-50', 'border-indigo-500');
-            
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.c) b.style.cssText = 'background:#dcfce7;border-color:#22c55e;color:#166534';
+                else if (i === index) b.style.cssText = 'background:#fee2e2;border-color:#ef4444;color:#991b1b';
+                else b.style.opacity = '.55';
+            });
+            btn.innerText = (betul ? '✓ ' : '✗ ') + btn.innerText;
+            if (!betul) buttons[q.c].innerText = '✓ ' + buttons[q.c].innerText;
+
             userAnswers[currentQuestionIndex] = index;
+            const fp = document.getElementById('feedback-panel');
+            fp.className = `mt-5 rounded-xl p-4 border-l-8 ${betul ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
+            fp.innerHTML = `<div class="font-bold text-lg ${betul ? 'text-green-700' : 'text-red-700'}">${betul ? '✅ Correct!' : '❌ Not quite'}</div>
+                <div class="text-gray-800 mt-1">Correct answer: <b class="text-green-700">${q.a[q.c]}</b></div>
+                <div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><span class="font-bold text-indigo-700"><i class="fas fa-lightbulb mr-1"></i> Explanation:</span> ${q.r}</div>`;
             
             const nextBtn = document.getElementById('next-btn');
             nextBtn.disabled = false;
