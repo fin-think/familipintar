@@ -38,7 +38,7 @@
   <div class="px-4 md:px-8 pt-5 pb-6">
     <a href="index.html" class="fp-kembali gelap"><span aria-hidden="true">←</span> Kembali</a>
     <h1 class="text-2xl font-extrabold mt-2"><i class="fa-regular fa-calendar-days"></i> Kalendar Famili Pintar</h1>
-    <p class="text-teal-100 text-sm mt-1">Semua jadual keluarga dalam satu tempat: weCare, goTravel, hari jadi, cuti dan hari kebesaran Islam.</p>
+    <p class="text-teal-100 text-sm mt-1">Semua jadual keluarga dalam satu tempat: weCare, goTravel, hari jadi, skor anak, cuti dan hari kebesaran Islam.</p>
   </div>
 </header>
 
@@ -98,6 +98,7 @@ const SUMBER = {
   gotravel: { n: 'goTravel',    w: '#2563eb', ik: 'fa-plane' },
   harijadi: { n: 'Hari jadi',   w: '#db2777', ik: 'fa-cake-candles' },
   peribadi: { n: 'Peribadi',    w: '#f472b6', ik: 'fa-lock' },
+  skor:     { n: 'Skor anak',   w: '#7c3aed', ik: 'fa-graduation-cap' },
   islam:    { n: 'Hari Islam',  w: '#d97706', ik: 'fa-star-and-crescent' },
   cuti:     { n: 'Cuti',        w: '#dc2626', ik: 'fa-flag' }
 };
@@ -105,7 +106,7 @@ const KUNCI_TAPIS = 'fp_kalendar_tapis';
 let tapis = {}; try { tapis = JSON.parse(bacaLS(KUNCI_TAPIS) || '{}'); } catch (e) {}
 const hidup = (s) => tapis[s] !== false;
 
-const K = { y: g0.y, m: g0.m, pilih: HARI_INI, wecare: [], trips: [], dob: [], rutin: [], haid: new Set(), jangka: new Set(), islam: [], cuti: { umum: [], sekolah: {}, kumpulanA: ['Kedah', 'Kelantan', 'Terengganu'] }, negeriMyNasab: '' };
+const K = { y: g0.y, m: g0.m, pilih: HARI_INI, wecare: [], trips: [], dob: [], rutin: [], haid: new Set(), jangka: new Set(), islam: [], skor: new Map(), skorBulan: new Set(), uid: null, cuti: { umum: [], sekolah: {}, kumpulanA: ['Kedah', 'Kelantan', 'Terengganu'] }, negeriMyNasab: '' };
 
 // ---------- Cuti (data & pilihan negeri dikongsi dengan weCare / goTravel) ----------
 const NEGERI = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya'];
@@ -138,6 +139,12 @@ function eventPada(k) {
     const tajuk = t.jenis === 'balik' ? `${t.shift_siapa || 'Ahli keluarga'} ${t.balik_jenis === 'hari' ? 'balik hari' : 'balik bermalam'}` : t.title;
     ev.push({ s: 'wecare', t: tajuk || 'Tugasan', sub: [t.time, t.shift_siapa && t.shift_siapa !== 'Umum' && t.jenis !== 'balik' ? 'Bertugas: ' + t.shift_siapa : '', untuk].filter(Boolean).join(' · '), url: 'wecare.html?tugas=' + t.id });
   });
+  if (hidup('skor')) [...K.skor.values()].filter(x => x.tarikh === k).sort((a, b) => String(a.anak_nama).localeCompare(String(b.anak_nama))).forEach(x => {
+    const g = Object.values(x.game || {}).filter(v => v && (v.sesi || []).length);
+    if (!g.length) return;
+    const ringkas = g.map(v => { const b = v.sesi.reduce((p, q) => (q.j ? q.s / q.j : 0) > (p.j ? p.s / p.j : 0) ? q : p, v.sesi[0]); return `${v.nama} ${b.s}/${b.j}` + (v.sesi.length > 1 ? ` (${v.sesi.length}x)` : '') + (v.dihantar ? '' : ' · belum hantar'); });
+    ev.push({ s: 'skor', t: `${String(x.anak_nama || 'Anak').trim().split(/\s+/).slice(0, 2).join(' ')} main ${g.length} game`, sub: ringkas.join(' · ') });
+  });
   if (hidup('peribadi') && (K.haid.has(k) || K.jangka.has(k))) ev.push({ s: 'peribadi', t: (K.haid.has(k) ? 'Catatan peribadi' : 'Jangkaan peribadi') + (K.haidMilik === 'pasangan' ? ' pasangan' : ''), sub: K.haidMilik === 'pasangan' ? 'Dikongsi oleh pasangan · lihat di nowSihat' : 'Lihat di nowSihat', url: 'nowsihat.html' });
   return ev;
 }
@@ -169,8 +176,8 @@ function lukisSenarai() {
     return e.url ? `<a class="ev" href="${e.url}">${isi}<i class="fa-solid fa-chevron-right text-slate-300 self-center"></i></a>` : `<div class="ev">${isi}</div>`;
   }).join('') : '<p class="text-sm text-slate-500 py-2">Tiada jadual pada hari ini.</p>';
 }
-$('sebelum').onclick = () => { K.m--; if (K.m < 1) { K.m = 12; K.y--; } lukis(); };
-$('selepas').onclick = () => { K.m++; if (K.m > 12) { K.m = 1; K.y++; } lukis(); };
+$('sebelum').onclick = () => { K.m--; if (K.m < 1) { K.m = 12; K.y--; } lukis(); muatSkor(); };
+$('selepas').onclick = () => { K.m++; if (K.m > 12) { K.m = 1; K.y++; } lukis(); muatSkor(); };
 $('keHariIni').onclick = () => { K.y = g0.y; K.m = g0.m; K.pilih = HARI_INI; lukis(); };
 
 // ---------- Muat data ----------
@@ -262,6 +269,14 @@ async function muatRutin(uid) {
     } catch (e) {}
   }
 }
+// Skor game anak (Math, English, Sains, KAFA): skor_anak/{uid}_{anakId}_{tarikh}, dimuat ikut bulan
+async function muatSkor() {
+  const b = `${K.y}-${String(K.m).padStart(2, '0')}`;
+  if (!K.uid || K.skorBulan.has(b)) return;
+  K.skorBulan.add(b);
+  try { (await getDocs(query(collection(db, 'skor_anak'), where('uid', '==', K.uid), where('bulan', '==', b)))).docs.forEach(d => K.skor.set(d.id, d.data())); lukis(); }
+  catch (e) { K.skorBulan.delete(b); console.warn('[Kalendar] Skor anak', e.message); }
+}
 function muatIslam(laras) {
   K.islam = hitungMundur(g0, laras, 20).map(e => ({ k: kunci(e.g.y, e.g.m, e.g.d), n: e.n, h: `${e.h.d}/${e.h.m}/${e.h.y} H · anggaran` }));
 }
@@ -281,7 +296,8 @@ onAuthStateChanged(auth, async (u) => {
     cuba('Hari Islam', async () => { let laras = 0; const t = await getDoc(doc(db, 'tetapan_awam', 'hijrah')); if (t.exists()) laras = Math.max(-1, Math.min(1, parseInt(t.data().laras, 10) || 0)); muatIslam(laras); }),
     cuba('Hari jadi', async () => { nodSaya = await bacaNod(u.uid); const akar = nodSaya.find(n => n.is_root); K.negeriMyNasab = (akar && akar.state) || ''; muatHariJadi(nodSaya); pilihanCuti(); }),
     cuba('goTravel', () => muatTrips(u.uid)),
-    cuba('meTime', () => muatRutin(u.uid))
+    cuba('meTime', () => muatRutin(u.uid)),
+    cuba('Skor anak', () => { K.uid = u.uid; return muatSkor(); })
   ]);
   await Promise.all([cuba('weCare', () => muatWeCare(u.uid, nodSaya)), cuba('Hari jadi keluarga', () => muatHariJadiBesar(u.uid, nodSaya))]);
   $('status').innerHTML = gagal.length ? `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Tidak dapat memuatkan: ${gagal.join(', ')}. Cuba muat semula halaman.` : 'Tekan tarikh untuk lihat butiran. Tekan label di atas untuk tapis.';

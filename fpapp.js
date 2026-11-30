@@ -256,6 +256,7 @@
       if (!FP.rekod.tahap) FP.rekod.tahap = {};
     }
     paparRekod();
+    if (FP.opt.hantar) butangHantar();
     if (FP.opt.pilihAnak) { try { FP.opt.pilihAnak(a, FP); } catch (e) { console.error('FP pilihAnak', e); } }
   }
 
@@ -283,7 +284,71 @@
       console.warn('FP.catat', err);
       if (st) st.innerHTML = '<span style="color:#b91c1c">Rekod gagal disimpan. Semak sambungan internet.</span>';
     }
+    if (FP.opt.hantar && typeof e.skor === 'number') { try { await catatHarian(a, e); } catch (err) { console.warn('FP skor harian', err); } }
   };
+
+  // ---- Skor harian -> Kalendar FP (pilihan: FP.sediaAnak({ ..., hantar: 'Math' })) ----
+  // skor_anak/{uid}_{anakId}_{YYYY-MM-DD} = { uid, anak_id, anak_nama, tarikh, bulan, kemaskini,
+  //   game: { <kunci>: { nama, sesi:[{l,s,j,w}], dihantar, dihantar_pada } } }
+  // Setiap sesi disimpan automatik sebagai draf (dihantar:false). Butang "Hantar skor" menanda dihantar:true.
+  function hariIni() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function jam() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  var HARI = null; // { id, a, g }
+  async function catatHarian(a, e) {
+    var t = hariIni(), id = FP.user.uid + '_' + a.id + '_' + t, k = FP.opt.kunci;
+    if (!HARI || HARI.id !== id) {
+      var lama = await FP.baca('skor_anak', id);
+      HARI = { id: id, a: a, g: (lama && lama.game && lama.game[k]) || { nama: FP.opt.hantar, sesi: [] } };
+    }
+    var g = HARI.g;
+    g.nama = FP.opt.hantar;
+    g.sesi = (g.sesi || []).concat([{ l: String(e.label || e.tahap || '').slice(0, 60), s: e.skor, j: e.jumlah || 0, w: jam() }]).slice(-20);
+    g.dihantar = false; g.dihantar_pada = null;
+    await tulisHarian(t);
+    butangHantar();
+  }
+  async function tulisHarian(t) {
+    var a = HARI.a, d = { uid: FP.user.uid, anak_id: a.id, anak_nama: a.nama || '', tarikh: t, bulan: t.slice(0, 7), kemaskini: new Date().toISOString(), game: {} };
+    d.game[FP.opt.kunci] = JSON.parse(JSON.stringify(HARI.g));
+    await FP.fs.setDoc(FP.fs.doc(FP.db, 'skor_anak', HARI.id), d, { merge: true });
+  }
+  function butangHantar() {
+    var b = document.getElementById('fp-hantar');
+    if (!HARI || HARI.g.dihantar || !FP.anakDipilih || HARI.a.id !== FP.anakDipilih.id) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('button'); b.id = 'fp-hantar'; b.type = 'button';
+      b.style.cssText = 'position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:800 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(124,58,237,.4);cursor:pointer;max-width:calc(100vw - 140px)';
+      b.onclick = hantarSkor;
+      document.body.appendChild(b);
+    }
+    var n = HARI.g.sesi.length;
+    b.disabled = false;
+    b.textContent = '📤 Hantar skor ' + (n1Nama(HARI.a.nama) || 'anak') + (n > 1 ? ' (' + n + ' sesi)' : '');
+  }
+  function n1Nama(n) { return String(n || '').trim().split(/\s+/)[0]; }
+  async function hantarSkor() {
+    var b = document.getElementById('fp-hantar');
+    if (!HARI || !FP.user) return;
+    if (b) { b.disabled = true; b.textContent = 'Menghantar…'; }
+    HARI.g.dihantar = true; HARI.g.dihantar_pada = new Date().toISOString();
+    try {
+      await tulisHarian(HARI.id.slice(-10));
+      if (b) b.remove();
+      var st = document.getElementById('fp-status');
+      if (st) st.innerHTML = '<span style="color:#7c3aed">✅ Skor ' + esc(HARI.a.nama) + ' dihantar ke Kalendar FP.</span>';
+      togol('✅ Skor dihantar. Ibu bapa boleh lihat di Kalendar FP.');
+    } catch (err) {
+      console.warn('FP hantar', err);
+      HARI.g.dihantar = false;
+      if (b) { b.disabled = false; b.textContent = '⚠️ Gagal. Tekan untuk cuba lagi'; }
+    }
+  }
+  function togol(t) {
+    var e = document.createElement('div');
+    e.textContent = t;
+    e.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#5b21b6;color:#fff;padding:10px 18px;border-radius:999px;font:700 13px system-ui,sans-serif;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center';
+    document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3000);
+  }
 
   function paparPemilihAnak() {
     var s = document.getElementById('fp-pilih');
