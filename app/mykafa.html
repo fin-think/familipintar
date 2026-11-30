@@ -405,7 +405,9 @@
 
         function startQuiz(subId) {
             currentSubject = subjects.find(s => s.id === subId);
-            currentSubjectQuestions = allQuestions.filter(q => q.subject === currentSubject.name);
+            const dipilih = SetSoalan.pilih('kafa_' + subId, [allQuestions.filter(q => q.subject === currentSubject.name)].concat((window.SET_KAFA || {})[subId] || []));
+            currentSubjectQuestions = SetSoalan.rawakPilihan(dipilih.soalan, 'options', 'answer');
+            currentSubject = Object.assign({}, currentSubject, { set: dipilih.no });
             
             document.getElementById('home-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
@@ -424,7 +426,7 @@
 
             const q = currentSubjectQuestions[currentQuestionIndex];
             document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
-            document.getElementById('subject-badge').innerText = currentSubject.label;
+            document.getElementById('subject-badge').innerText = currentSubject.label + ' · Set ' + currentSubject.set;
             
             const progress = ((currentQuestionIndex + 1) / currentSubjectQuestions.length) * 100;
             document.getElementById('progress-bar').style.width = progress + '%';
@@ -564,6 +566,7 @@
 
         window.onload = renderHome;
     </script>
+<script src="../set-soalan.js?v=1"></script><script src="soalan-kafa.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'mykafa', hantar: 'KAFA', letak: 'body', umurMaks: 12 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>

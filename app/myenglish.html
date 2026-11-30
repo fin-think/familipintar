@@ -323,8 +323,9 @@
         }
 
         function startQuiz(cat, lvl, label) {
-            currentQuiz = quizData[cat][lvl];
-            currentLevelLabel = label;
+            const dipilih = SetSoalan.pilih('en_' + cat + '_' + lvl, [quizData[cat][lvl]].concat(((window.SET_EN || {})[cat] || {})[lvl] || []));
+            currentQuiz = SetSoalan.rawakPilihan(dipilih.soalan, 'a', 'c');
+            currentLevelLabel = label + ' · Set ' + dipilih.no;
             window._engKunci = cat + '_' + lvl;
             currentQuestionIndex = 0;
             score = 0;
@@ -413,7 +414,7 @@
             document.getElementById('result-screen').classList.remove('hidden');
             
             document.getElementById('final-score').innerText = `${score}/${currentQuiz.length}`;
-            FP.catat({ tahap: window._engKunci || currentLevelLabel, label: (/^primary/.test(window._engKunci || '') ? 'Primary ' : 'Secondary ') + currentLevelLabel, skor: score, jumlah: currentQuiz.length });
+            FP.catat({ tahap: window._engKunci || currentLevelLabel, label: (/^primary/.test(window._engKunci || '') ? 'Primary ' : 'Secondary ') + currentLevelLabel.split(' · ')[0], skor: score, jumlah: currentQuiz.length });
             
             const feedback = document.getElementById('feedback-msg');
             if (score === 10) feedback.innerText = "Excellent! Perfect Score!";
@@ -440,6 +441,7 @@
             });
         }
     </script>
+<script src="../set-soalan.js?v=1"></script><script src="soalan-english.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'myenglish', hantar: 'English', letak: 'body', umurMaks: 18 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>

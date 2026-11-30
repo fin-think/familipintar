@@ -209,7 +209,7 @@
                     { q: "Bantuan awal kegagalan jantung:", opts: ["Heimlich", "CPR", "Pembalutan", "Ubat"], ans: 1, exp: "Cardiopulmonary Resuscitation." },
                     { q: "Kelenjar Master:", opts: ["Tiroid", "Pituitari", "Adrenal", "Pankreas"], ans: 1, exp: "Mengawal kelenjar endokrin lain." },
                     { q: "Kromosom perempuan:", opts: ["44 + XY", "44 + XX", "22 + X", "44 + YY"], ans: 1, exp: "XX menentukan jantina perempuan." },
-                    { q: "Kekurangan kromosom ke-21:", opts: ["Sindrom Turner", "Sindrom Down", "Sindrom Klinefelter", "Buta warna"], ans: 1, exp: "Sebenarnya kelebihan (Trisomi 21)." },
+                    { q: "Lebihan satu kromosom ke-21 (Trisomi 21) menyebabkan:", opts: ["Sindrom Turner", "Sindrom Down", "Sindrom Klinefelter", "Buta warna"], ans: 1, exp: "Sindrom Down berlaku apabila terdapat tiga salinan kromosom ke-21, iaitu lebih satu daripada biasa." },
                     { q: "Logam + Bukan logam:", opts: ["Aloi", "Polimer", "Seramik", "Komposit"], ans: 2, exp: "Seramik tahan haba tinggi." },
                     { q: "Sifat getah tervulkan:", opts: ["Lembut", "Keras & Kenyal", "Mudah lebur", "Rapuh"], ans: 1, exp: "Mempunyai rangkai silang sulfur." },
                     { q: "Hukum Newton Pertama berkaitan:", opts: ["Pecutan", "Inersia", "Tindakan-reaksi", "Graviti"], ans: 1, exp: "Kecenderungan objek mengekalkan keadaan asal." },
@@ -251,7 +251,9 @@
         }
 
         function startLevel(levelId) {
-            const level = quizData.find(l => l.id === levelId);
+            const asal = quizData.find(l => l.id === levelId);
+            const dipilih = SetSoalan.pilih('sains_' + levelId, [asal.questions].concat((window.SET_SAINS || {})[levelId] || []));
+            const level = Object.assign({}, asal, { questions: SetSoalan.rawakPilihan(dipilih.soalan, 'opts', 'ans'), set: dipilih.no });
             state.currentLevel = level;
             state.currentQuestionIndex = 0;
             state.score = 0;
@@ -345,7 +347,7 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                                 Menu
                             </button>
-                            <div class="text-lg font-bold text-slate-700 bg-slate-100 py-1 px-4 rounded-full">${state.currentLevel.name}</div>
+                            <div class="text-lg font-bold text-slate-700 bg-slate-100 py-1 px-4 rounded-full">${state.currentLevel.name} · Set ${state.currentLevel.set}</div>
                             <div class="text-md font-semibold text-blue-600">${state.currentQuestionIndex + 1} / ${total}</div>
                         </div>
 
@@ -416,6 +418,7 @@
 
         window.onload = render;
     </script>
+<script src="../set-soalan.js?v=1"></script><script src="soalan-sains.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'mysains', hantar: 'Sains', letak: 'body', umurMaks: 18 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
