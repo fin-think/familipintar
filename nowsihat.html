@@ -776,9 +776,101 @@ function paparLaporan(r) {
     ${a.matlamat ? `<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;margin-top:10px"><b>Matlamat ${r.jenis === 'bulan' ? 'bulan' : 'minggu'} depan:</b> ${esc(a.matlamat)}</div>` : ''}
     ${a.istiqamah ? `<p style="margin:10px 0 0;font-style:italic;color:#0f766e">${esc(a.istiqamah)}</p>` : ''}
     <p class="kecil" style="margin:10px 0 0">Laporan ini panduan umum berdasarkan data yang anda catat, bukan nasihat perubatan.</p>
+    <button class="btn btn-hijau penuh" style="margin-top:12px" onclick="pdfLaporan()"><i class="fa-solid fa-file-pdf"></i> Muat turun PDF (dengan carta)</button>
   </div>`;
+  window._lapSemasa = r;
   $('lapIsi').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+// ---------- PDF laporan: cetak / simpan sebagai PDF (A4), carta SVG ----------
+const NB = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'], NH = ['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+const tPdk = t => { const d = new Date(t + 'T00:00:00Z'); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
+// Carta bar menegak: data [{l, v}], had = garis sasaran (bar melebihi = merah)
+function svgBar(data, had, warna, unit) {
+  const W = 340, H = 150, kiri = 30, bawah = 22, n = data.length || 1, maks = Math.max(had || 0, ...data.map(d => d.v || 0), 1) * 1.12;
+  const lb = (W - kiri - 4) / n, y = v => H - bawah - (v / maks) * (H - bawah - 8);
+  const tunjuk = n <= 10 ? 1 : n <= 16 ? 2 : 4;
+  let g = `<line x1="${kiri}" y1="${H - bawah}" x2="${W}" y2="${H - bawah}" stroke="#cbd5e1"/>`;
+  [0, .5, 1].forEach(f => { const v = Math.round(maks / 1.12 * f); g += `<text x="${kiri - 4}" y="${y(v) + 3}" font-size="8" text-anchor="end" fill="#94a3b8">${v}</text>`; });
+  data.forEach((d, i) => {
+    const x = kiri + i * lb + lb * .15, w = lb * .7, v = d.v || 0, merah = had && v > had;
+    g += `<rect x="${x}" y="${y(v)}" width="${w}" height="${Math.max(0, H - bawah - y(v))}" rx="2" fill="${v ? (merah ? '#ef4444' : warna) : '#e2e8f0'}"/>`;
+    if (i % tunjuk === 0) g += `<text x="${x + w / 2}" y="${H - 8}" font-size="8" text-anchor="middle" fill="#64748b">${d.l}</text>`;
+  });
+  if (had) g += `<line x1="${kiri}" y1="${y(had)}" x2="${W}" y2="${y(had)}" stroke="#0f172a" stroke-dasharray="4 3"/><text x="${W}" y="${y(had) - 3}" font-size="8" text-anchor="end" fill="#0f172a">had ${had}${unit || ''}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+// Bar melintang: [{nama, v}]
+function svgHbar(list, warna, unit) {
+  if (!list.length) return '<p class="pk">Tiada data.</p>';
+  const maks = Math.max(...list.map(x => x.v), 1);
+  return list.map(x => `<div style="display:flex;align-items:center;gap:6px;font-size:10.5px;margin:3px 0"><span style="width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.nama)}</span><div style="flex:1;height:9px;background:#f1f5f9;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${x.v / maks * 100}%;background:${warna}"></i></div><b style="width:52px;text-align:right">${x.v}${unit}</b></div>`).join('');
+}
+// Donut: [{l, v, w}]
+function svgDonut(seg) {
+  const jum = seg.reduce((a, b) => a + b.v, 0) || 1, r = 38, c = 2 * Math.PI * r; let mula = 0;
+  const lk = seg.map(x => { const p = x.v / jum, s = `<circle r="${r}" cx="50" cy="50" fill="none" stroke="${x.w}" stroke-width="16" stroke-dasharray="${p * c} ${c}" stroke-dashoffset="${-mula * c}" transform="rotate(-90 50 50)"/>`; mula += p; return s; }).join('');
+  const leg = seg.map(x => `<div style="font-size:10px;margin:2px 0"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${x.w};margin-right:5px"></i>${x.l} <b>${Math.round(x.v / jum * 100)}%</b></div>`).join('');
+  return `<div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 100 100" width="110">${lk}</svg><div>${leg}</div></div>`;
+}
+function svgSkor(skor) {
+  const r = 42, c = 2 * Math.PI * r, w = skor >= 75 ? '#16a34a' : skor >= 50 ? '#f59e0b' : '#ef4444';
+  return `<svg viewBox="0 0 100 100" width="120"><circle r="${r}" cx="50" cy="50" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle r="${r}" cx="50" cy="50" fill="none" stroke="${w}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${skor / 100 * c} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="52" text-anchor="middle" font-size="26" font-weight="900" fill="#0f172a">${skor}</text><text x="50" y="68" text-anchor="middle" font-size="9" fill="#64748b">/ 100</text></svg>`;
+}
+window.pdfLaporan = () => {
+  const r = window._lapSemasa; if (!r) return;
+  const s = r.statistik, a = r.ai || {}, h = Array.isArray(r.harian) ? r.harian : [], k = s.komponen || {};
+  const nama = (($('salam').querySelector('b') || {}).textContent || '').trim();
+  const lbl = t => r.jenis === 'minggu' ? NH[new Date(t + 'T00:00:00Z').getUTCDay()] : String(new Date(t + 'T00:00:00Z').getUTCDate());
+  const komp = [['Konsisten catat', k.catat], ['Kalori', k.kalori], ['Gula', k.gula], ['Garam', k.natrium], ['Senaman', k.senaman], ['Air', k.air]]
+    .map(([n, v]) => `<div style="display:flex;align-items:center;gap:6px;font-size:10.5px;margin:3px 0"><span style="width:90px">${n}</span><div style="flex:1;height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${v || 0}%;background:${(v || 0) >= 75 ? '#16a34a' : (v || 0) >= 50 ? '#f59e0b' : '#ef4444'}"></i></div><b style="width:30px;text-align:right">${v || 0}%</b></div>`).join('');
+  const w = s.kaloriIkutWaktu || {}, st = s.statusHidangan || {};
+  const kad = (t, isi) => `<div class="pk-kad"><h4>${t}</h4>${isi}</div>`;
+  const ada = h.length > 0;
+  let el = document.getElementById('cetakNS'); if (!el) { el = document.createElement('div'); el.id = 'cetakNS'; document.body.appendChild(el); }
+  el.innerHTML = `<style>
+    #cetakNS{display:none}
+    @media print{@page{size:A4 portrait;margin:12mm}body>*:not(#cetakNS){display:none!important}#cetakNS{display:block;font-family:Nunito,Arial,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    #cetakNS h4{margin:0 0 6px;font-size:12px;color:#065f46}
+    #cetakNS .pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    #cetakNS .pk-kad{border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;break-inside:avoid}
+    #cetakNS .pk{font-size:10.5px;color:#64748b;margin:0}
+    #cetakNS ul{margin:0;padding-left:16px;font-size:11px;line-height:1.5}
+  </style>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #059669;padding-bottom:8px">
+    <div><div style="font-size:10px;font-weight:800;color:#059669;letter-spacing:.08em">NOWSIHAT · FAMILI PINTAR</div>
+      <div style="font-size:20px;font-weight:900">${r.jenis === 'bulan' ? 'Laporan Bulanan' : 'Laporan Mingguan'}</div>
+      <div class="pk">${tarikhPendek(r.mula)} – ${tarikhPendek(r.tamat)}${nama ? ' · ' + esc(nama) : ''} · Dijana ${new Date(r.dijana_pada || Date.now()).toLocaleDateString('ms-MY')}</div></div>
+    <img src="familipintar.png" style="height:38px" alt="">
+  </div>
+  <div class="pk-grid" style="grid-template-columns:150px 1fr">
+    <div class="pk-kad" style="text-align:center">${svgSkor(s.skor)}${s.skorSebelum != null ? `<div class="pk" style="color:${s.skor >= s.skorSebelum ? '#16a34a' : '#dc2626'};font-weight:800">${s.skor >= s.skorSebelum ? '▲' : '▼'} ${Math.abs(s.skor - s.skorSebelum)} berbanding sebelumnya</div>` : ''}</div>
+    <div class="pk-kad"><h4>Ringkasan</h4><p style="font-size:11.5px;line-height:1.55;margin:0 0 6px">${esc(a.ringkasan || '')}</p>${komp}</div>
+  </div>
+  <div class="pk-grid" style="grid-template-columns:repeat(4,1fr)">
+    ${[[s.purata.kalori + (s.sasaran.kalori ? ' / ' + s.sasaran.kalori : ''), 'purata kcal sehari'], [s.purata.gula + ' g', 'purata gula sehari'], [s.senaman.minit + ' min', `senaman (sasaran ${s.senaman.sasaranMinit})`], [s.tempoh.hariDicatat + ' / ' + s.tempoh.hari, 'hari dicatat']]
+      .map(([v, l]) => `<div class="pk-kad" style="text-align:center"><div style="font-size:17px;font-weight:900">${v}</div><div class="pk">${l}</div></div>`).join('')}
+  </div>
+  <div class="pk-grid">
+    ${kad('Kalori harian', ada ? svgBar(h.map(x => ({ l: lbl(x.t), v: x.kal })), s.sasaran.kalori, '#10b981', '') : '<p class="pk">Carta harian tersedia untuk laporan baharu.</p>')}
+    ${kad('Gula harian (g)', ada ? svgBar(h.map(x => ({ l: lbl(x.t), v: x.gula })), s.sasaran.gula, '#f59e0b', 'g') : '<p class="pk">—</p>')}
+    ${kad('Senaman (minit)', ada ? svgBar(h.map(x => ({ l: lbl(x.t), v: x.min })), 0, '#6366f1', '') : `<p class="pk">${s.senaman.minit} minit, ${s.senaman.hariAktif} hari aktif</p>`)}
+    ${kad('Air & minuman manis', ada ? svgBar(h.map(x => ({ l: lbl(x.t), v: Math.round((x.air || 0) / 100) / 10 })), Math.round(s.air.sasaranMl / 100) / 10, '#0ea5e9', 'L') + (s.minumanManis && s.minumanManis.purataGelas != null ? `<p class="pk">Minuman manis: purata ${s.minumanManis.purataGelas} gelas sehari · ${s.minumanManis.hariLebih1} hari melebihi 1 gelas</p>` : '') : `<p class="pk">Purata ${s.air.purataMl} ml sehari</p>`)}
+    ${kad('Kalori ikut waktu makan', svgDonut([{ l: 'Sarapan', v: w.sarapan || 0, w: '#fbbf24' }, { l: 'Tengah hari', v: w.tengahari || 0, w: '#10b981' }, { l: 'Petang', v: w.petang || 0, w: '#38bdf8' }, { l: 'Malam', v: w.malam || 0, w: '#6366f1' }, { l: 'Lewat malam', v: w.lewat || 0, w: '#ef4444' }].filter(x => x.v > 0)))}
+    ${kad('Status hidangan', svgDonut([{ l: 'Baik', v: st.baik || 0, w: '#16a34a' }, { l: 'Sederhana', v: st.sederhana || 0, w: '#f59e0b' }, { l: 'Kurangkan', v: st.kurangkan || 0, w: '#ef4444' }].filter(x => x.v > 0)))}
+    ${kad('Penyumbang kalori terbesar', svgHbar((s.penyumbangKalori || []).map(x => ({ nama: x.nama, v: x.kalori })), '#10b981', ' kcal'))}
+    ${kad('Penyumbang gula terbesar', svgHbar((s.penyumbangGula || []).map(x => ({ nama: x.nama, v: x.gula })), '#f59e0b', ' g'))}
+  </div>
+  <div class="pk-grid">
+    ${kad('✅ Sudah baik', (a.kekuatan || []).length ? `<ul>${a.kekuatan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="pk">—</p>')}
+    ${kad('🎯 Perlu ditambah baik', (a.perlu_baiki || []).length ? `<ul>${a.perlu_baiki.map(x => `<li><b>${esc(x.isu)}</b>: ${esc(x.cadangan)}</li>`).join('')}</ul>` : '<p class="pk">Tiada. Teruskan!</p>')}
+  </div>
+  ${a.matlamat ? `<div class="pk-kad" style="margin-top:10px;background:#ecfdf5;border-color:#a7f3d0"><h4>Matlamat ${r.jenis === 'bulan' ? 'bulan' : 'minggu'} depan</h4><p style="font-size:11.5px;margin:0">${esc(a.matlamat)}</p></div>` : ''}
+  ${s.berat ? `<p class="pk" style="margin-top:8px">Berat: ${s.berat.awal} → ${s.berat.akhir} kg (${s.berat.beza > 0 ? '+' : ''}${s.berat.beza} kg)</p>` : ''}
+  ${a.istiqamah ? `<p style="font-size:12px;font-style:italic;color:#0f766e;margin:10px 0 0;text-align:center">${esc(a.istiqamah)}</p>` : ''}
+  <p class="pk" style="margin-top:10px;text-align:center">Panduan umum berdasarkan data yang dicatat dalam nowSihat, bukan nasihat perubatan. · familipintar.com</p>`;
+  setTimeout(() => window.print(), 150);
+};
 
 // ---------- Trend: kalori 7 hari & berat ----------
 async function muatTrend() {
