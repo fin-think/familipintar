@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo weCare - Cuba tanpa daftar</title>
+<meta name="description" content="Cuba weCare tanpa daftar: kalendar jagaan, ubat, giliran dan papan nota untuk adik-beradik. Data contoh sahaja.">
+<meta property="og:title" content="Demo weCare - Cuba tanpa daftar">
+<meta property="og:description" content="Tekan, tambah dan cuba sendiri. Data contoh sahaja, tiada akaun diperlukan.">
+<meta property="og:image" content="https://familipintar.com/og-wecare.jpg">
+<link rel="icon" href="/favicon.ico">
+<meta name="robots" content="noindex">
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '4247872288775367');
+fbq('track', 'PageView');
+fbq('trackCustom', 'BukaDemo', { content_name: 'wecare' });
+</script>
+<!-- End Meta Pixel -->
+
+<script src="sumber.js?v=4"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+:root{--bg:#f8fafc;--card:#fff;--ink:#1e293b;--primary:#27ae60;--secondary:#3b82f6;--line:#e2e8f0;--muted:#64748b;--r:12px;--ayah:#3b82f6;--ibu:#ec4899;--umum:#10b981}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+/* Banner demo */
+.demo-bar{position:sticky;top:0;z-index:200;background:#0f172a;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.demo-bar b{color:#fde68a}
+.demo-bar a{background:var(--primary);color:#fff;text-decoration:none;font-weight:800;padding:9px 14px;border-radius:999px;white-space:nowrap;font-size:13px}
+.demo-bar a:hover{opacity:.9}
+
+.app{max-width:1200px;margin:0 auto;padding-bottom:90px}
+.topbar{padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:22px;font-weight:800}
+.brand .we{color:var(--secondary)}.brand .care{color:var(--primary)}
+.siapa{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+.siapa select{padding:7px 10px;border-radius:8px;border:1px solid #c7d2fe;background:#eef2ff;color:#4f46e5;font-weight:800;font-size:13px;font-family:inherit;outline:none}
+
+.content{padding:20px}
+.tajuk{font-size:18px;font-weight:800;margin:0 0 4px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 2px 5px rgba(0,0,0,.02)}
+.grid-2{display:grid;grid-template-columns:1fr;gap:15px;margin-bottom:26px}
+@media(min-width:768px){.grid-2{grid-template-columns:1fr 1fr}}
+
+.profil-atas{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.profil-atas h3{margin:0;font-size:16px}
+.profil-atas p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;display:inline-block;margin:2px 4px 2px 0}
+.ubat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.ubat small{display:block;color:var(--muted);font-size:11.5px}
+.ubat button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.ubat button.dah{background:#dcfce7;border-color:#86efac;color:#166534}
+
+.layout{display:flex;flex-direction:column;gap:28px}
+@media(min-width:992px){.layout{flex-direction:row;align-items:flex-start}.kol-kal{flex:1 1 0;min-width:0}.kol-kanan{flex:0 0 380px}}
+
+.hari-ini{background:#f0fdf4;border-color:#bbf7d0;margin-bottom:14px;font-size:13.5px}
+.hari-ini b{display:block;margin-bottom:6px}
+.hari-ini div{padding:3px 0}
+
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;background:#fff;padding:10px 14px;border-radius:8px;border:1px solid var(--line)}
+.cal-head button{background:none;border:none;font-size:18px;cursor:pointer;color:var(--secondary);font-weight:800}
+.cal-head h3{margin:0;font-size:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-nama{text-align:center;font-weight:800;font-size:11px;color:var(--muted);padding-bottom:5px;text-transform:uppercase}
+.cal-hari{background:#fff;border:1px solid var(--line);border-radius:6px;min-height:80px;min-width:0;padding:5px;cursor:pointer;display:flex;flex-direction:column;transition:.15s}
+.cal-hari:hover{border-color:var(--secondary);background:#f8fafc}
+.cal-hari.kosong{background:transparent;border:none;cursor:default}
+.cal-hari.hari-ni{border-color:var(--primary);background:#f0fdf4}
+.dt{font-weight:800;font-size:13px;text-align:right;margin-bottom:3px}
+.evt{font-size:10px;padding:3px 5px;border-radius:4px;color:#fff;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;cursor:pointer}
+.evt.ayah{background:var(--ayah)}.evt.ibu{background:var(--ibu)}.evt.umum{background:var(--umum)}
+.evt.baru{outline:2px solid #fbbf24;outline-offset:1px}
+
+.nota{background:#fef3c7;border-color:#fde68a;margin-bottom:14px}
+.nota textarea{width:100%;min-height:70px;padding:10px;border:1px solid #fcd34d;border-radius:8px;font-family:inherit;font-size:14px;outline:none;margin-bottom:10px;resize:vertical}
+.btn{background:var(--primary);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;width:100%}
+.btn.kuning{background:#d97706}
+.btn:hover{opacity:.92}
+.senarai-nota .card{margin-top:10px;font-size:13.5px}
+.senarai-nota .meta{font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:700}
+
+.penjaga .card{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px}
+.penjaga .av{width:40px;height:40px;border-radius:50%;background:#e0f2fe;color:#0369a1;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.penjaga .nm{font-weight:800;font-size:14px}
+.penjaga .ket{font-size:12px;color:var(--muted)}
+.penjaga .saya{background:#dcfce7;color:#166534}
+
+/* Modal */
+.lapis{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:300}
+.lapis.buka{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:17px}
+.modal label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+.modal input,.modal select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:12px;outline:none}
+.modal .baris{display:flex;gap:8px;margin-top:4px}
+.modal .baris button{flex:1}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.merah{background:#fff;color:#dc2626;border:1px solid #fecaca}
+
+/* Ajakan daftar */
+.ajak{text-align:center}
+.ajak .ikon{font-size:40px;margin-bottom:6px}
+.ajak p{color:var(--muted);font-size:14px;margin:0 0 16px}
+.ajak a.btn{display:block;text-decoration:none;margin-bottom:8px}
+
+/* Bar bawah (mobile) */
+.cta-bawah{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:150;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.cta-bawah span{font-size:12.5px;color:var(--muted);flex:1;line-height:1.3}
+.cta-bawah a{background:var(--primary);color:#fff;text-decoration:none;font-weight:800;padding:11px 16px;border-radius:999px;white-space:nowrap;font-size:14px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:400;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.nampak{opacity:1}
+
+@media(max-width:767px){
+.demo-bar{font-size:12px;padding:9px 12px}
+.demo-bar a{display:none}
+.topbar{padding:10px 14px}.brand{font-size:19px}
+.content{padding:14px}
+.cal-grid{gap:3px}.cal-hari{min-height:56px;padding:3px;border-radius:8px}
+.dt{font-size:11px}.evt{font-size:8.5px;padding:1px 3px}
+}
+@media(min-width:768px){.cta-bawah{display:none}.app{padding-bottom:40px}}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <div>👀 <b>Mod demo</b> · Ini data contoh. Apa yang anda tambah tidak disimpan.</div>
+  <a href="#" class="ke-daftar" data-dari="bar-atas">Daftar percuma</a>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="we">we</span><span class="care">Care</span></div>
+    <div class="siapa">Anda sebagai:
+      <select id="pilihSaya" onchange="tukarSaya(this.value)"></select>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2 class="tajuk">Profil & Kesihatan Ibu Bapa</h2>
+    <p class="sub">Semua adik-beradik nampak maklumat yang sama. Cuba tekan "Dah makan".</p>
+    <div class="grid-2" id="ruangProfil"></div>
+
+    <div class="layout">
+      <div class="kol-kal">
+        <h2 class="tajuk">Kalendar Jagaan & Ubat</h2>
+        <p class="sub">
+          <span style="color:var(--ayah);font-weight:800">🔵 Abah</span> ·
+          <span style="color:var(--ibu);font-weight:800">🔴 Mak</span> ·
+          <span style="color:var(--umum);font-weight:800">🟢 Urusan rumah</span>
+          <br>Tekan tarikh untuk tambah · tekan tugasan untuk lihat
+        </p>
+        <div class="card hari-ini" id="hariIni"></div>
+        <div class="cal-head">
+          <button onclick="tukarBulan(-1)" aria-label="Bulan sebelum">❮</button>
+          <h3 id="tajukBulan"></h3>
+          <button onclick="tukarBulan(1)" aria-label="Bulan seterusnya">❯</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-nama">Aha</div><div class="cal-nama">Isn</div><div class="cal-nama">Sel</div>
+          <div class="cal-nama">Rab</div><div class="cal-nama">Kha</div><div class="cal-nama">Jum</div><div class="cal-nama">Sab</div>
+        </div>
+        <div class="cal-grid" id="gridKal"></div>
+      </div>
+
+      <div class="kol-kanan">
+        <h2 class="tajuk">Papan Nota Keluarga</h2>
+        <p class="sub">Pesanan untuk adik-beradik. Dalam app sebenar, mereka dapat notifikasi.</p>
+        <div class="card nota">
+          <textarea id="notaBaru" placeholder="Contoh: Abah batuk sikit hari ni, dah bagi ubat batuk."></textarea>
+          <button class="btn kuning" onclick="hantarNota()">Hantar Pesanan</button>
+        </div>
+        <div class="senarai-nota" id="senaraiNota"></div>
+
+        <h2 class="tajuk" style="margin-top:26px">Adik-beradik & Giliran</h2>
+        <p class="sub">Siapa bertugas minggu ini, nampak jelas tanpa bertanya.</p>
+        <div class="penjaga" id="senaraiPenjaga"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cta-bawah">
+  <span>Suka? Guna untuk keluarga anda sendiri.<br><b style="color:var(--ink)">Daftar percuma, dapat 20 kredit.</b></span>
+  <a href="#" class="ke-daftar" data-dari="bar-bawah">Daftar</a>
+</div>
+
+<!-- Modal tambah / lihat tugasan -->
+<div class="lapis" id="lapisTugas" onclick="if(event.target===this)tutup('lapisTugas')">
+  <div class="modal" id="isiTugas"></div>
+</div>
+
+<!-- Modal ajakan daftar -->
+<div class="lapis" id="lapisAjak" onclick="if(event.target===this)tutup('lapisAjak')">
+  <div class="modal ajak">
+    <div class="ikon">🤝</div>
+    <h3>Nampak senang, kan?</h3>
+    <p>Bayangkan semua adik-beradik anda nampak jadual ini. Daftar percuma, masukkan nama Abah dan Mak, dan jemput adik-beradik.</p>
+    <a href="#" class="btn ke-daftar" data-dari="ajakan">Daftar percuma & dapat 20 kredit</a>
+    <button class="btn ghost" onclick="tutup('lapisAjak')">Teruskan cuba demo</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  /* ---------- Pautan daftar: kekalkan UTM asal ---------- */
+  var q = new URLSearchParams(location.search);
+  var p = new URLSearchParams();
+  p.set('utm_source', q.get('utm_source') || 'wecare-demo');
+  p.set('utm_medium', q.get('utm_medium') || 'demo');
+  p.set('utm_campaign', 'wecare');
+  if (q.get('utm_content')) p.set('utm_content', q.get('utm_content'));
+  if (q.get('ref')) p.set('ref', q.get('ref'));
+  p.set('daftar', '1');
+  var URL_DAFTAR = 'https://familipintar.com/?' + p.toString();
+  document.querySelectorAll('.ke-daftar').forEach(function (a) {
+    a.href = URL_DAFTAR;
+    a.addEventListener('click', function () {
+      try { if (window.fbq) fbq('trackCustom', 'DemoKeDaftar', { content_name: 'wecare', dari: a.dataset.dari || '' }); } catch (e) {}
+    });
+  });
+
+  /* ---------- Data contoh ---------- */
+  var ADIK = [
+    { id: 'along', nama: 'Along (Hafiz)', ringkas: 'AH', ket: 'Shah Alam · 20 minit' },
+    { id: 'angah', nama: 'Angah (Nurul)', ringkas: 'NU', ket: 'Johor Bahru · 4 jam' },
+    { id: 'adik',  nama: 'Adik (Faris)',  ringkas: 'FA', ket: 'Kuala Lumpur · 40 minit' }
+  ];
+  var saya = 'along';
+
+  var UBAT = [
+    { siapa: 'ayah', nama: 'Metformin 500mg', masa: 'Lepas sarapan & makan malam', dah: false },
+    { siapa: 'ayah', nama: 'Amlodipine 5mg', masa: 'Pagi', dah: true },
+    { siapa: 'ibu',  nama: 'Kalsium + Vit D', masa: 'Lepas makan tengah hari', dah: false },
+    { siapa: 'ibu',  nama: 'Ubat titis mata', masa: 'Pagi & malam', dah: false }
+  ];
+
+  var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+  function tarikh(offset) { var d = new Date(hariIni); d.setDate(d.getDate() + offset); return d; }
+  function kunci(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+  var TUGAS = [
+    { t: tarikh(0),  untuk: 'ayah', tajuk: 'Ambil ubat di Klinik Kesihatan', penjaga: 'along', masa: '10:00 pagi' },
+    { t: tarikh(2),  untuk: 'ibu',  tajuk: 'Temu janji mata, Hospital Selayang', penjaga: 'adik', masa: '9:30 pagi' },
+    { t: tarikh(4),  untuk: 'umum', tajuk: 'Beli barang dapur untuk Mak Abah', penjaga: 'along', masa: 'Petang' },
+    { t: tarikh(6),  untuk: 'ayah', tajuk: 'Check gula darah (HbA1c)', penjaga: 'angah', masa: '8:00 pagi' },
+    { t: tarikh(9),  untuk: 'umum', tajuk: 'Balik kampung, giliran Angah', penjaga: 'angah', masa: 'Sepanjang hari' },
+    { t: tarikh(13), untuk: 'ibu',  tajuk: 'Fisioterapi lutut', penjaga: 'adik', masa: '3:00 petang' },
+    { t: tarikh(-3), untuk: 'ayah', tajuk: 'Temu janji doktor pakar jantung', penjaga: 'along', masa: '11:00 pagi' }
+  ];
+
+  var NOTA = [
+    { dari: 'angah', masa: 'Semalam, 9:14 malam', isi: 'Mak cakap lutut sakit sikit lepas hujan. Adik, nanti tanya fisio boleh tambah sesi tak?' },
+    { dari: 'adik',  masa: 'Semalam, 6:02 petang', isi: 'Ubat gula Abah tinggal untuk 5 hari. Along tolong ambil masa ke klinik nanti ya.' }
+  ];
+
+  var bulanPapar = new Date(hariIni.getFullYear(), hariIni.getMonth(), 1);
+  var BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  var LABEL = { ayah: 'Abah', ibu: 'Mak', umum: 'Urusan rumah' };
+  var interaksi = 0, ajakanDitunjuk = false;
+
+  function namaAdik(id) { var a = ADIK.find(function (x) { return x.id === id; }); return a ? a.nama : id; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('nampak'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('nampak'); }, 1800); }
+
+  function kira(jenis) {
+    interaksi++;
+    try { if (interaksi === 1 && window.fbq) fbq('trackCustom', 'DemoInteraksi', { content_name: 'wecare', jenis: jenis }); } catch (e) {}
+    if (interaksi === 3 && !ajakanDitunjuk) { ajakanDitunjuk = true; setTimeout(function () { buka('lapisAjak'); }, 700); }
+  }
+  window.buka = function (id) { document.getElementById(id).classList.add('buka'); };
+  window.tutup = function (id) { document.getElementById(id).classList.remove('buka'); };
+
+  /* ---------- Pilih "anda sebagai" ---------- */
+  var sel = document.getElementById('pilihSaya');
+  sel.innerHTML = ADIK.map(function (a) { return '<option value="' + a.id + '">' + esc(a.nama) + '</option>'; }).join('');
+  window.tukarSaya = function (v) { saya = v; renderSemua(); toast('Kini anda sebagai ' + namaAdik(v)); kira('tukar-saya'); };
+
+  /* ---------- Profil ---------- */
+  function renderProfil() {
+    var org = [
+      { k: 'ayah', nama: 'Abah (Pak Ali)', umur: '72 tahun', ikon: '👴', warna: '#dbeafe', darah: 'B+', sakit: ['Diabetes', 'Darah tinggi'], hosp: 'Hospital Selayang' },
+      { k: 'ibu',  nama: 'Mak (Mak Som)',  umur: '68 tahun', ikon: '👵', warna: '#fce7f3', darah: 'O+', sakit: ['Sakit lutut', 'Katarak'], hosp: 'Hospital Selayang' }
+    ];
+    document.getElementById('ruangProfil').innerHTML = org.map(function (o) {
+      var ub = UBAT.map(function (u, i) { return { u: u, i: i }; }).filter(function (x) { return x.u.siapa === o.k; });
+      return '<div class="card"><div class="profil-atas"><div class="avatar" style="background:' + o.warna + '">' + o.ikon + '</div><div><h3>' + o.nama + '</h3><p>' + o.umur + ' · Darah ' + o.darah + ' · ' + o.hosp + '</p></div></div>' +
+        o.sakit.map(function (s) { return '<span class="badge" style="background:#fef2f2;color:#b91c1c">' + s + '</span>'; }).join('') +
+        '<div style="margin-top:10px">' + ub.map(function (x) {
+          return '<div class="ubat"><div>💊 ' + esc(x.u.nama) + '<small>' + esc(x.u.masa) + '</small></div>' +
+            '<button class="' + (x.u.dah ? 'dah' : '') + '" onclick="togolUbat(' + x.i + ')">' + (x.u.dah ? '✓ Dah makan' : 'Dah makan?') + '</button></div>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+  window.togolUbat = function (i) {
+    UBAT[i].dah = !UBAT[i].dah; renderProfil();
+    toast(UBAT[i].dah ? '✓ Ditanda oleh ' + namaAdik(saya) + '. Semua adik-beradik nampak.' : 'Tanda dibatalkan');
+    kira('ubat');
+  };
+
+  /* ---------- Hari ini ---------- */
+  function renderHariIni() {
+    var t = TUGAS.filter(function (x) { return kunci(x.t) === kunci(hariIni); });
+    var belum = UBAT.filter(function (u) { return !u.dah; }).length;
+    document.getElementById('hariIni').innerHTML = '<b>📋 Hari ini</b>' +
+      (t.length ? t.map(function (x) { return '<div>• ' + esc(x.tajuk) + ' (' + LABEL[x.untuk] + ') · <b style="display:inline">' + esc(namaAdik(x.penjaga)) + '</b>' + (x.penjaga === saya ? ' 👈 anda' : '') + '</div>'; }).join('') : '<div>Tiada temu janji hari ini.</div>') +
+      '<div>• 💊 ' + (belum ? belum + ' ubat belum ditanda' : 'Semua ubat dah ditanda ✓') + '</div>';
+  }
+
+  /* ---------- Kalendar ---------- */
+  window.tukarBulan = function (n) { bulanPapar.setMonth(bulanPapar.getMonth() + n); renderKal(); };
+  function renderKal() {
+    var y = bulanPapar.getFullYear(), m = bulanPapar.getMonth();
+    document.getElementById('tajukBulan').textContent = BULAN[m] + ' ' + y;
+    var mula = new Date(y, m, 1).getDay(), bil = new Date(y, m + 1, 0).getDate(), h = '';
+    for (var i = 0; i < mula; i++) h += '<div class="cal-hari kosong"></div>';
+    for (var d = 1; d <= bil; d++) {
+      var tt = new Date(y, m, d), k = kunci(tt);
+      var ev = TUGAS.map(function (x, idx) { return { x: x, idx: idx }; }).filter(function (o) { return kunci(o.x.t) === k; });
+      h += '<div class="cal-hari' + (k === kunci(hariIni) ? ' hari-ni' : '') + '" onclick="bukaTambah(' + y + ',' + m + ',' + d + ')"><div class="dt">' + d + '</div>' +
+        ev.map(function (o) { return '<div class="evt ' + o.x.untuk + (o.x.baru ? ' baru' : '') + '" onclick="event.stopPropagation();lihatTugas(' + o.idx + ')">' + esc(o.x.tajuk) + '</div>'; }).join('') + '</div>';
+    }
+    document.getElementById('gridKal').innerHTML = h;
+  }
+
+  window.bukaTambah = function (y, m, d) {
+    var opsi = ADIK.map(function (a) { return '<option value="' + a.id + '"' + (a.id === saya ? ' selected' : '') + '>' + esc(a.nama) + '</option>'; }).join('');
+    document.getElementById('isiTugas').innerHTML =
+      '<h3>➕ Tambah tugasan · ' + d + ' ' + BULAN[m] + '</h3>' +
+      '<label>Apa perlu dibuat?</label><input id="inTajuk" placeholder="Contoh: Bawa Abah check darah">' +
+      '<label>Untuk siapa?</label><select id="inUntuk"><option value="ayah">Abah</option><option value="ibu">Mak</option><option value="umum">Urusan rumah</option></select>' +
+      '<label>Siapa bertugas?</label><select id="inPenjaga">' + opsi + '</select>' +
+      '<label>Masa</label><input id="inMasa" placeholder="Contoh: 9:00 pagi">' +
+      '<div class="baris"><button class="btn ghost" onclick="tutup(\'lapisTugas\')">Batal</button><button class="btn" onclick="simpanTugas(' + y + ',' + m + ',' + d + ')">Simpan</button></div>';
+    buka('lapisTugas');
+    setTimeout(function () { var i = document.getElementById('inTajuk'); if (i) i.focus(); }, 50);
+  };
+  window.simpanTugas = function (y, m, d) {
+    var tajuk = document.getElementById('inTajuk').value.trim();
+    if (!tajuk) { document.getElementById('inTajuk').focus(); return; }
+    TUGAS.push({ t: new Date(y, m, d), untuk: document.getElementById('inUntuk').value, tajuk: tajuk, penjaga: document.getElementById('inPenjaga').value, masa: document.getElementById('inMasa').value.trim() || '-', baru: true });
+    tutup('lapisTugas'); renderSemua();
+    toast('✓ Ditambah. Dalam app sebenar, adik-beradik dapat notifikasi.');
+    kira('tambah-tugas');
+  };
+  window.lihatTugas = function (i) {
+    var x = TUGAS[i];
+    document.getElementById('isiTugas').innerHTML =
+      '<h3>' + esc(x.tajuk) + '</h3>' +
+      '<p style="font-size:14px;margin:0 0 6px">📅 ' + x.t.getDate() + ' ' + BULAN[x.t.getMonth()] + ' · ' + esc(x.masa) + '</p>' +
+      '<p style="font-size:14px;margin:0 0 6px">👤 Untuk: <b>' + LABEL[x.untuk] + '</b></p>' +
+      '<p style="font-size:14px;margin:0 0 16px">🙋 Bertugas: <b>' + esc(namaAdik(x.penjaga)) + '</b>' + (x.penjaga === saya ? ' (anda)' : '') + '</p>' +
+      '<div class="baris">' + (x.penjaga !== saya ? '<button class="btn" onclick="ambilAlih(' + i + ')">Saya ambil alih</button>' : '') +
+      '<button class="btn merah" onclick="padamTugas(' + i + ')">Padam</button></div>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="tutup(\'lapisTugas\')">Tutup</button>';
+    buka('lapisTugas'); kira('lihat-tugas');
+  };
+  window.ambilAlih = function (i) { TUGAS[i].penjaga = saya; tutup('lapisTugas'); renderSemua(); toast('✓ Anda kini bertugas. Yang lain dimaklumkan.'); kira('ambil-alih'); };
+  window.padamTugas = function (i) { TUGAS.splice(i, 1); tutup('lapisTugas'); renderSemua(); toast('Tugasan dipadam'); };
+
+  /* ---------- Nota ---------- */
+  function renderNota() {
+    document.getElementById('senaraiNota').innerHTML = NOTA.map(function (n) {
+      return '<div class="card"><div class="meta">' + esc(namaAdik(n.dari)) + ' · ' + esc(n.masa) + '</div>' + esc(n.isi) + '</div>';
+    }).join('');
+  }
+  window.hantarNota = function () {
+    var el = document.getElementById('notaBaru'), v = el.value.trim();
+    if (!v) { el.focus(); return; }
+    NOTA.unshift({ dari: saya, masa: 'Baru sahaja', isi: v }); el.value = '';
+    renderNota(); toast('✓ Dihantar. Adik-beradik dapat notifikasi.'); kira('nota');
+  };
+
+  /* ---------- Penjaga ---------- */
+  function renderPenjaga() {
+    var mula = tarikh(0), akhir = tarikh(7);
+    document.getElementById('senaraiPenjaga').innerHTML = ADIK.map(function (a) {
+      var n = TUGAS.filter(function (x) { return x.penjaga === a.id && x.t >= mula && x.t < akhir; }).length;
+      return '<div class="card"><div class="av' + (a.id === saya ? ' saya' : '') + '">' + a.ringkas + '</div><div style="flex:1"><div class="nm">' + esc(a.nama) + (a.id === saya ? ' (anda)' : '') + '</div><div class="ket">' + esc(a.ket) + '</div></div>' +
+        '<span class="badge" style="background:' + (n ? '#e0f2fe;color:#0369a1' : '#f1f5f9;color:#64748b') + '">' + n + ' tugasan minggu ini</span></div>';
+    }).join('');
+  }
+
+  function renderSemua() { renderProfil(); renderHariIni(); renderKal(); renderNota(); renderPenjaga(); }
+  renderSemua();
+})();
+</script>
+</body>
+</html>
