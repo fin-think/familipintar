@@ -20,6 +20,19 @@
   if (sudahPasang) return;
   try { if (localStorage.getItem('fp_pwa_tutup') === '1') return; } catch (e) {}
 
+  // Jangan ganggu pelawat yang belum log masuk (contoh dari iklan): tiada banner bila datang untuk daftar,
+  // di landing page, atau di laman utama selagi belum log masuk.
+  if (/[?&]daftar=/.test(location.search) || /-lp\.html$/.test(location.pathname)) return;
+  function bolehPapar(cb) {
+    if (!d.getElementById('authModal')) { cb(); return; } // laman lain: kekal macam biasa
+    var n = 0;
+    (function semak() {
+      if (window.penggunaSemasa) { cb(); return; }          // sudah log masuk
+      if (window.penggunaSemasa === null && n > 2) return;  // pasti belum log masuk
+      if (++n < 15) setTimeout(semak, 700);
+    })();
+  }
+
   var tunda = null, bar = null;
   function papar(teks, butang, fn, tip) {
     if (bar || !d.body) return;
@@ -46,7 +59,8 @@
     var tunggu = function () { papar(mobil ? 'Install Famili Pintar di skrin utama' : 'Install Famili Pintar sebagai app di komputer', 'Install', function () {
       tunda.prompt(); tunda.userChoice.finally(function () { if (bar) { bar.remove(); bar = null; } tunda = null; });
     }, mobil ? 'Tip: paparan terbaik guna desktop / laptop' : 'Boleh buka terus dari desktop tanpa pelayar'); };
-    if (d.body) tunggu(); else d.addEventListener('DOMContentLoaded', tunggu);
+    var gerbang = function () { bolehPapar(tunggu); };
+    if (d.body) gerbang(); else d.addEventListener('DOMContentLoaded', gerbang);
   });
   window.addEventListener('appinstalled', function () { if (bar) bar.remove(); });
 
@@ -57,7 +71,7 @@
   var safari = /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
   if (ios && safari) {
     window.addEventListener('load', function () {
-      setTimeout(function () { papar('Pasang di iPhone: tekan Kongsi (Share) \u2B06\uFE0F, kemudian "Tambah ke Skrin Utama" (Add to Home Screen).', null, null, 'Wajib untuk terima notifikasi peringatan di iPhone. Tak nampak Kongsi? Tekan \u2022\u2022\u2022 dahulu.'); }, 2500);
+      setTimeout(function () { bolehPapar(function () { papar('Pasang di iPhone: tekan Kongsi (Share) \u2B06\uFE0F, kemudian "Tambah ke Skrin Utama" (Add to Home Screen).', null, null, 'Wajib untuk terima notifikasi peringatan di iPhone. Tak nampak Kongsi? Tekan \u2022\u2022\u2022 dahulu.'); }); }, 2500);
     });
   }
 })();
