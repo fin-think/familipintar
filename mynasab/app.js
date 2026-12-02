@@ -4215,6 +4215,15 @@ window.hantarBalasanMesej = async (idMesej, uidPenerima) => {
 window.tutupPetiMesej = () => { document.getElementById('modalPetiMesej').style.display = 'none'; };
 
 // --- FUNGSI 3: KELULUSAN (THE MAGIC HANDSHAKE) ---
+// Tulis pautan pada nod akar ORANG LAIN. Sertakan id permohonan (pautan_req) sebagai bukti untuk rules;
+// jika rules lama menolak medan itu, cuba semula tanpanya.
+async function tulisPautanLain(idNod, medan, reqId) {
+    if (reqId) {
+        try { await updateDoc(doc(db, "mynasab_nodes", idNod), { ...medan, pautan_req: reqId }); return; }
+        catch (e) { console.warn("Pautan dengan bukti ditolak, cuba tanpa bukti:", e.message); }
+    }
+    await updateDoc(doc(db, "mynasab_nodes", idNod), medan);
+}
 const cariNodInduk = async (uid) => {
     const s = await getDocs(query(collection(db, "mynasab_nodes"), where("owner_uid", "==", uid), where("is_root", "==", true)));
     return s.empty ? null : s.docs[0];
@@ -4248,7 +4257,7 @@ window.baikiPautanLulus = async () => {
         const rootPemohon = await cariNodInduk(pUid);
         if (!rootPemohon) continue;
         await updateDoc(doc(db, "mynasab_nodes", rootSaya.id), { linked_uids: arrayUnion(pUid) });
-        await updateDoc(doc(db, "mynasab_nodes", rootPemohon.id), { linked_uids: arrayUnion(penggunaSemasa.uid) });
+        await tulisPautanLain(rootPemohon.id, { linked_uids: arrayUnion(penggunaSemasa.uid) }, d.id);
         bilangan++;
     }
 alert(bilangan + " pautan dibaiki. Buka semula Preview.");
@@ -4488,7 +4497,7 @@ window.sahkanTerimaPautan = async () => {
         const adik = hub === 'Adik-beradik';
         const medan = (u) => adik ? { linked_uids: arrayUnion(u), linked_adik: arrayUnion(u) } : { linked_uids: arrayUnion(u) };
         await updateDoc(doc(db, "mynasab_nodes", rootSaya.id), medan(lain));
-        await updateDoc(doc(db, "mynasab_nodes", rootLain.id), medan(saya));
+        await tulisPautanLain(rootLain.id, medan(saya), pend.id);
         if (adik) tandaPokokDikemas();   // anak saudara akaun saya akan dapat pop-up Kemas Kini Pokok
         logAktiviti('salam_paut', `Terima pautan ${(rootLain.data().name || '')} sebagai ${hub}`);
         const namaSaya = rootSaya.data().name || '', namaLain = rootLain.data().name || '';
