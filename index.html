@@ -1580,8 +1580,17 @@ window.pantauLencanaWeCareUtama = async (user) => {
   window.tutupPanduanFP = function () { var el = document.getElementById('panduanFP'); if (el) el.classList.remove('buka'); document.body.style.overflow = ''; };
   window.sembunyiPanduanFP = function () { try { localStorage.setItem(KUNCI, '1'); } catch (e) {} window.tutupPanduanFP(); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') window.tutupPanduanFP(); });
-  // Papar sendiri setiap kali buka laman, sehingga pengguna pilih "Jangan papar lagi"
-  window.addEventListener('load', function () { if (!baca()) setTimeout(window.bukaPanduanFP, 900); });
+  // Papar sendiri setiap kali buka laman, sehingga pengguna pilih "Jangan papar lagi".
+  // Hanya untuk pengguna yang SUDAH log masuk, dan tidak bila datang untuk daftar (?daftar=1),
+  // supaya pelawat baru (contoh dari iklan) nampak borang daftar tanpa dihalang.
+  window.addEventListener('load', function () {
+    if (baca() || new URLSearchParams(location.search).get('daftar')) return;
+    var cuba = 0;
+    (function semak() {
+      if (window.penggunaSemasa) { window.bukaPanduanFP(); return; }
+      if (++cuba < 10) setTimeout(semak, 900);
+    })();
+  });
 })();
 </script>
 
