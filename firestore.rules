@@ -1,0 +1,524 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function login() { return request.auth != null; }
+        function admin() { return request.auth != null && request.auth.uid == '6IJqABtpIVYpvOvqJh0QusMAV2B2'; }
+
+    // Admin boleh segalanya
+    match /{document=**} {
+      allow read, write: if admin();
+    }
+
+function adikSalam(g) {
+  return request.auth != null
+    && exists(/databases/$(database)/documents/mynasab_nodes/$('root_' + g))
+    && request.auth.uid in get(/databases/$(database)/documents/mynasab_nodes/$('root_' + g)).data.get('linked_adik', []);
+}
+
+function ahliKumpulan(g) {
+  return request.auth != null && (
+    g == request.auth.uid ||
+    (exists(/databases/$(database)/documents/mynasab_links/$(request.auth.uid)) &&
+     get(/databases/$(database)/documents/mynasab_links/$(request.auth.uid)).data.owner_uid == g &&
+     get(/databases/$(database)/documents/mynasab_links/$(request.auth.uid)).data.status == 'aktif') ||
+    (g.matches('.*_(kami|keluarga)') &&
+     exists(/databases/$(database)/documents/buatapa_kumpulan/$(g)) &&
+    request.auth.uid in get(/databases/$(database)/documents/buatapa_kumpulan/$(g)).data.ahli) ||
+    adikSalam(g));
+}
+
+match /buatapa_kumpulan/{id} {
+  allow read:   if request.auth != null && request.auth.uid in resource.data.ahli;
+  allow create, update: if request.auth != null && id == request.auth.uid + '_kami'
+                && request.resource.data.owner_uid == request.auth.uid
+                && request.auth.uid in request.resource.data.ahli;
+  allow delete: if false;
+}
+
+match /buatapa_posts/{id} {
+  allow read:   if ahliKumpulan(resource.data.group_id);
+  allow create: if request.resource.data.author_uid == request.auth.uid
+                && ahliKumpulan(request.resource.data.group_id)
+                && request.resource.data.teks.size() <= 2000;
+  allow delete: if resource.data.author_uid == request.auth.uid
+                || resource.data.group_id == request.auth.uid
+                || resource.data.group_id == request.auth.uid + '_kami';
+  allow update: if false;
+}
+match /buatapa_komen/{id} {
+  allow read:   if ahliKumpulan(resource.data.group_id);
+  allow create: if request.resource.data.author_uid == request.auth.uid
+                && ahliKumpulan(request.resource.data.group_id)
+                && request.resource.data.teks.size() <= 500;
+  allow delete: if resource.data.author_uid == request.auth.uid
+                || resource.data.group_id == request.auth.uid
+                || resource.data.group_id == request.auth.uid + '_kami';
+  allow update: if false;
+}
+match /buatapa_reaksi/{id} {
+  allow read:   if ahliKumpulan(resource.data.group_id);
+  allow create, update: if request.resource.data.uid == request.auth.uid
+                && id == request.resource.data.post_id + '_' + request.auth.uid
+                && ahliKumpulan(request.resource.data.group_id);
+  allow delete: if resource.data.uid == request.auth.uid;
+}
+
+match /buatapa_profil/{uid} {
+  allow get:    if request.auth != null;
+  allow create, update, delete: if request.auth != null && request.auth.uid == uid;
+}
+
+match /tetapan_awam/{id} {
+  allow read: if true;
+  allow write: if admin();
+}
+
+match /tetapan_log/{id} {
+  allow read, create: if admin();
+  allow update, delete: if false;
+}
+
+match /nowsihat_profil/{pid} {
+  allow read, write: if request.auth != null && (pid == request.auth.uid || pid == request.auth.uid + '_pasangan');
+}
+match /nowsihat_log/{id} {
+  allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+  allow update: if request.auth != null && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
+  allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.sumber == 'kerap';
+}
+match /nowsihat_kerap/{id} {
+  allow read, update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+  allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+}
+match /nowsihat_air/{id} {
+  allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+  allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid
+                        && (id == request.auth.uid + '_' + request.resource.data.tarikh
+                            || id == request.auth.uid + '_pasangan_' + request.resource.data.tarikh);
+}
+match /nowsihat_harian/{id} {
+  allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+  allow write: if false;
+}
+match /nowsihat_senaman/{id} {
+  allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+  allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+  allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid
+                        && (id == request.auth.uid + '_' + request.resource.data.tarikh
+                            || id == request.auth.uid + '_pasangan_' + request.resource.data.tarikh);
+}
+match /nowsihat_laporan/{id} {
+  allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+  allow write: if false;
+}
+
+// Coach: didaftar oleh server (yuran & tempoh ujian). Pemilik hanya boleh ubah nama & bio. Admin boleh ubah semua.
+match /nowsihat_coach/{uid} {
+  allow read: if request.auth != null;
+  allow create: if false;
+  allow update: if admin() ||
+  (request.auth != null && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama', 'bio']));
+  allow delete: if admin();
+}
+// Pautan klien -> coach (id = pid klien)
+match /nowsihat_klien/{pid} {
+  allow read: if request.auth != null && (resource == null || resource.data.klien_uid == request.auth.uid || resource.data.coach_uid == request.auth.uid);
+  allow create, update: if request.auth != null && request.resource.data.klien_uid == request.auth.uid
+                        && (pid == request.auth.uid || pid == request.auth.uid + '_pasangan')
+                        && get(/databases/$(database)/documents/nowsihat_coach/$(request.resource.data.coach_uid)).data.status == 'aktif';
+  allow delete: if request.auth != null && (resource.data.klien_uid == request.auth.uid || resource.data.coach_uid == request.auth.uid);
+}
+
+    match /kredit_luput/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+
+    // ----- JomSalam -----
+    function slLink(u) { return get(/databases/$(database)/documents/mynasab_links/$(u)).data; }
+    function slAdaLink(u) { return exists(/databases/$(database)/documents/mynasab_links/$(u)) && slLink(u).status == 'aktif'; }
+    function slSekeluarga(a, b) {
+      return (slAdaLink(a) && slLink(a).owner_uid == b)
+          || (slAdaLink(b) && slLink(b).owner_uid == a)
+          || (slAdaLink(a) && slAdaLink(b) && slLink(a).owner_uid == slLink(b).owner_uid);
+    }
+
+    // Indeks carian: {sha256(emel)} atau kod_XXXXXX -> { uid, nama }. Hanya get (tiada senarai).
+    match /salam_cari/{id} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+                    && (id == hashing.sha256(request.auth.token.email.lower()).toHexString().lower() || id.matches('kod_[A-Z0-9]{6}'));
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    match /salam_kod/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /salam_chat/{cid} {
+      allow read: if request.auth != null && (resource == null || request.auth.uid in resource.data.ahli);
+      allow create: if request.auth != null
+        && request.resource.data.ahli.size() == 2
+        && request.resource.data.ahli[0] < request.resource.data.ahli[1]
+        && cid == request.resource.data.ahli[0] + '_' + request.resource.data.ahli[1]
+        && request.auth.uid in request.resource.data.ahli
+        && request.resource.data.pemohon == request.auth.uid
+        && ((request.resource.data.jenis == 'adam' && request.resource.data.status == 'menunggu')
+            || (request.resource.data.jenis == 'keluarga' && request.resource.data.status == 'aktif'
+                && slSekeluarga(request.resource.data.ahli[0], request.resource.data.ahli[1])));
+      allow update: if request.auth != null && request.auth.uid in resource.data.ahli
+        && request.resource.data.ahli == resource.data.ahli
+        && request.resource.data.jenis == resource.data.jenis
+        && request.resource.data.pemohon == resource.data.pemohon
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mesej_akhir', 'masa_akhir', 'dari_akhir', 'belum', 'sembunyi', 'status', 'disekat_oleh'])
+        && (
+          (request.resource.data.status == resource.data.status
+             && (resource.data.status == 'aktif' || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['mesej_akhir', 'masa_akhir', 'dari_akhir'])))
+          || (resource.data.status == 'menunggu' && request.resource.data.status in ['aktif', 'ditolak'] && request.auth.uid != resource.data.pemohon)
+          || (request.resource.data.status == 'disekat' && request.resource.data.disekat_oleh == request.auth.uid)
+          || (resource.data.status == 'disekat' && request.resource.data.status == 'aktif' && resource.data.disekat_oleh == request.auth.uid)
+        );
+      allow delete: if false;
+
+      match /mesej/{mid} {
+        function slChat() { return get(/databases/$(database)/documents/salam_chat/$(cid)).data; }
+        allow read: if request.auth != null && request.auth.uid in slChat().ahli;
+        allow create: if request.auth != null && request.auth.uid in slChat().ahli
+          && slChat().status == 'aktif'
+          && request.resource.data.dari == request.auth.uid
+          && request.resource.data.keys().hasOnly(['dari', 'teks', 'at', 'luput_pada'])
+          && request.resource.data.teks is string && request.resource.data.teks.size() > 0 && request.resource.data.teks.size() <= 2000
+          && (slChat().jenis == 'keluarga' || request.resource.data.luput_pada is timestamp);
+        allow update: if false;
+        allow delete: if request.auth != null && resource.data.dari == request.auth.uid;
+      }
+    }
+
+    match /salam_laporan/{id} {
+      allow create: if request.auth != null && request.resource.data.pelapor == request.auth.uid;
+      allow read, update, delete: if false;   // admin sahaja (blok admin)
+    }
+
+    // ===== FASA 1: KOLEKSI WANG & KOMISEN (KETAT) =====
+
+    match /mynasab_users/{uid} {
+      allow get: if login() && (request.auth.uid == uid || keluargaPemilik(uid));
+      allow list: if login() && resource.data.is_affiliate == true
+                   && resource.data.referral_code is string && request.query.limit <= 1;
+      // Harga buka kunci: medan ni hanya boleh berubah jika kredit ditolak dalam tulisan yang sama
+      function tolak() { return resource.data.get('credit_balance', 0) - request.resource.data.get('credit_balance', 0); }
+      function ubah(k) { return request.resource.data.get(k, null) != resource.data.get(k, null); }
+      function baru(k) { return request.resource.data.get(k, []).toSet().difference(resource.data.get(k, []).toSet()); }
+      function senaraiOk(k) { return request.resource.data.get(k, []).toSet().hasAll(resource.data.get(k, [])) && baru(k).size() <= 1; }
+      function bukaKunciOk() {
+        return (!ubah('smartsolo_unlocked') || tolak() >= 20)
+          && (!ubah('ourmoney_report_unlocked') || tolak() >= 10)
+          && (!ubah('ourmoney_history_unlocked') || tolak() >= 1)
+          && (!ubah('ourmoney_yearly_unlocked') || tolak() >= 5)
+          && (!ubah('mandarin_unlocked') || (senaraiOk('mandarin_unlocked') && (baru('mandarin_unlocked').size() == 0 || tolak() >= 5)))
+          && (!ubah('jurnal_unlocked') || (senaraiOk('jurnal_unlocked')
+               && (baru('jurnal_unlocked').size() == 0 || tolak() >= 20)
+               && (!baru('jurnal_unlocked').hasAny(['parenting']) || tolak() >= 30)
+               && (!baru('jurnal_unlocked').hasAny(['kids']) || tolak() >= 50)));
+      }
+
+      // Kod rujukan mesti "REF" + 6 aksara pertama uid sendiri (huruf besar)
+      function kodRujukanOk() {
+        let k = request.resource.data.get('referral_code', '');
+        return k is string && k.matches('REF[A-Z0-9]{6}')
+          && request.auth.uid.upper().matches(k.replace('^REF', '') + '.*');
+      }
+
+      allow create: if login() && request.auth.uid == uid
+        && request.resource.data.credit_balance <= 20
+        && !('is_affiliate' in request.resource.data)
+        && request.resource.data.get('referred_by', '') != uid
+        && (!('referral_code' in request.resource.data) || kodRujukanOk())
+        && !request.resource.data.keys().hasAny(['smartsolo_unlocked', 'ourmoney_report_unlocked', 'ourmoney_history_unlocked', 'ourmoney_yearly_unlocked', 'mandarin_unlocked', 'jurnal_unlocked', 'wecare_expiry_date', 'ourmoney_expiry_date', 'nowsihat_expiry_date']);
+      allow update: if login() && request.auth.uid == uid
+        && request.resource.data.credit_balance <= resource.data.credit_balance
+        && request.resource.data.credit_balance >= 0
+        && request.resource.data.get('referred_by', '') == resource.data.get('referred_by', '')
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['nowsihat_expiry_date', 'nowsihat_mula', 'kredit_snap', 'kredit_aktif_pada', 'kredit_amaran_pada', 'kredit_luput_pada', 'wecare_expiry_date', 'ourmoney_expiry_date'])
+        && bukaKunciOk()
+        && (!ubah('referral_code') || (resource.data.get('referral_code', null) == null && kodRujukanOk()));
+
+     // Peti notifikasi (Muhasabah & myChecklist40, 72 jam)
+      match /notis/{notisId} {
+        allow read, delete: if login() && request.auth.uid == uid;
+        allow update: if login() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dibaca']);
+        allow create: if false;
+      }
+    }
+
+    match /mynasab_sales/{id} {
+      allow read: if login() && resource.data.affiliate_uid == request.auth.uid;
+    }
+    match /mynasab_topups/{id} {
+      allow read: if login() && resource.data.uid == request.auth.uid;
+    }
+    match /mynasab_payouts/{id} {
+      allow read: if login() && resource.data.affiliate_uid == request.auth.uid;
+    }
+    match /mynasab_affiliate_private/{uid} {
+      allow read, write: if login() && request.auth.uid == uid;
+    }
+
+    match /daebook_purchases/{id} {
+      allow read: if login() && resource.data.uid == request.auth.uid;
+      allow create: if login() && request.resource.data.uid == request.auth.uid;
+    }
+    match /access_code/{code} {
+      allow get: if true;
+      allow list: if false;
+    }
+
+    // ===== PAUTAN & JEMPUTAN =====
+    function pautan(u) { return /databases/$(database)/documents/mynasab_links/$(u); }
+
+    match /mynasab_invites/{kod} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if login() && request.resource.data.owner_uid == request.auth.uid;
+    }
+    match /mynasab_links/{uid} {
+      allow create: if login() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.status in ['menunggu', 'aktif']
+        && get(/databases/$(database)/documents/mynasab_invites/$(request.resource.data.kod)).data.owner_uid
+           == request.resource.data.owner_uid;
+      allow read: if login() && (
+        request.auth.uid == uid
+        || request.auth.uid == resource.data.owner_uid
+        || (resource.data.status == 'aktif' && exists(pautan(request.auth.uid))
+            && get(pautan(request.auth.uid)).data.status == 'aktif'
+            && get(pautan(request.auth.uid)).data.owner_uid == resource.data.owner_uid)
+        // akaun anak saudara boleh baca pautan aktif milik pengundangnya (untuk butang Kemas Kini Pokok)
+        || (resource.data.status == 'aktif'
+            && exists(/databases/$(database)/documents/mynasab_nodes/$('root_' + request.auth.uid))
+            && get(/databases/$(database)/documents/mynasab_nodes/$('root_' + request.auth.uid)).data.get('anak_saudara_dari', {}).get('uid', '') == resource.data.owner_uid)
+        // adik-beradik Salam Paut: untuk tentukan kumpulan weCare yang sama
+        || adikSalam(uid)
+        || adikSalam(resource.data.owner_uid)
+      );
+      
+      allow update: if login() && resource.data.owner_uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'aktif';
+      allow delete: if login()
+        && (request.auth.uid == uid || request.auth.uid == resource.data.owner_uid);
+    }
+
+    // ===== FASA 2B: KELUARGA (ikut pautan adik-beradik) =====
+    // Pemilik sendiri, atau sekeluarga melalui mynasab_links aktif (fungsi slSekeluarga dari JomSalam)
+    function keluargaPemilik(o) { return login() && (o == request.auth.uid || slSekeluarga(request.auth.uid, o) || adikSalam(o)); }
+    function pemilikNod(id) { return get(/databases/$(database)/documents/mynasab_nodes/$(id)).data.owner_uid; }
+
+    // Pokok keluarga
+    match /mynasab_nodes/{id} {
+      // Medan pautan pada nod orang lain: hanya boleh tambah/buang uid SENDIRI
+      function setLama(k) { return resource.data.get(k, []).toSet(); }
+      function setBaru(k) { return request.resource.data.get(k, []).toSet(); }
+      function hanyaSaya(k) {
+        return setBaru(k).difference(setLama(k)).hasOnly([request.auth.uid])
+            && setLama(k).difference(setBaru(k)).hasOnly([request.auth.uid]);
+      }
+      function tambahSaya(k) { return !(request.auth.uid in setLama(k)) && (request.auth.uid in setBaru(k)); }
+      // Bukti: pemilik nod ini pernah hantar permohonan pautan kepada saya
+      function permohonanSah() {
+        let r = request.resource.data.get('pautan_req', '');
+        let p = /databases/$(database)/documents/mynasab_requests/$(r is string && r != '' ? r : '_tiada');
+        return r is string && r != '' && exists(p)
+          && get(p).data.pemohon_uid == resource.data.owner_uid
+          && get(p).data.penerima_uid == request.auth.uid
+          && get(p).data.jenis == 'pautan';
+      }
+      function pautanOk() {
+        return hanyaSaya('linked_uids') && hanyaSaya('linked_adik')
+          && (!tambahSaya('linked_uids') || permohonanSah())
+          && (!tambahSaya('linked_adik') || request.auth.uid in setLama('linked_uids') || permohonanSah());
+      }
+      // akaun_uid: hanya boleh tuntut nod yang belum dikaitkan, dan hanya untuk diri sendiri
+      function akaunOk() {
+        return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['akaun_uid'])
+          || (request.resource.data.akaun_uid == request.auth.uid && resource.data.get('akaun_uid', null) == null);
+      }
+
+      allow get: if login();
+      // Senarai mesti disasarkan: pokok seorang pemilik, atau nod akar ikut pautan. Halang muat turun semua pokok.
+      allow list: if login() && (resource.data.owner_uid is string
+                   || (resource.data.is_root == true
+                       && (resource.data.get('link_owner', null) is string
+                           || resource.data.get('anak_saudara_dari', {}).get('uid', null) is string
+                           || resource.data.get('anak_saudara_dari', {}).get('anak_nod', null) is string)));
+      allow create: if keluargaPemilik(request.resource.data.owner_uid);
+      allow update: if (keluargaPemilik(resource.data.owner_uid)
+                        && request.resource.data.owner_uid == resource.data.owner_uid)
+                    || (login() && request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['linked_uids', 'linked_adik', 'akaun_uid', 'dikaitkan_pada', 'pautan_req'])
+                        && pautanOk() && akaunOk());
+      allow delete: if keluargaPemilik(resource.data.owner_uid);
+    }
+
+    // Permintaan & mesej myNasab: pengirim dan penerima sahaja
+    match /mynasab_requests/{id} {
+      allow read: if login() && (resource.data.pemohon_uid == request.auth.uid || resource.data.penerima_uid == request.auth.uid);
+      allow create: if login() && request.resource.data.pemohon_uid == request.auth.uid;
+      allow update: if login() && (resource.data.pemohon_uid == request.auth.uid || resource.data.penerima_uid == request.auth.uid)
+                    && request.resource.data.pemohon_uid == resource.data.pemohon_uid
+                    && request.resource.data.penerima_uid == resource.data.penerima_uid;
+      allow delete: if false;
+    }
+    match /mynasab_messages/{id} {
+      allow read: if login() && (resource.data.penghantar_uid == request.auth.uid || resource.data.penerima_uid == request.auth.uid);
+      allow create: if login() && request.resource.data.penghantar_uid == request.auth.uid;
+      allow update: if login() && resource.data.penerima_uid == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status_baca']);
+      allow delete: if login() && (resource.data.penghantar_uid == request.auth.uid || resource.data.penerima_uid == request.auth.uid);
+    }
+
+    // weCare: kalendar & nota dikongsi dalam kumpulan keluarga (group_id = uid induk)
+    match /wecare_calendar/{id} {
+      allow read, delete: if ahliKumpulan(resource.data.group_id);
+      allow create: if ahliKumpulan(request.resource.data.group_id);
+      allow update: if ahliKumpulan(resource.data.group_id) && ahliKumpulan(request.resource.data.group_id);
+    }
+    match /wecare_notes/{id} {
+      allow read, delete: if ahliKumpulan(resource.data.group_id);
+      allow create: if ahliKumpulan(request.resource.data.group_id);
+      allow update: if ahliKumpulan(resource.data.group_id) && ahliKumpulan(request.resource.data.group_id);
+    }
+    // Profil kesihatan ibu bapa: ID = ID nod; hanya keluarga pemilik nod
+    match /wecare_health_profiles/{id} {
+      allow read, write: if keluargaPemilik(pemilikNod(id));
+    }
+    // Belum digunakan oleh mana-mana app: tutup (admin masih boleh)
+    match /wecare_users/{id}  { allow read, write: if false; }
+    match /wecare_groups/{id} { allow read, write: if false; }
+    match /wecare_meds/{id}   { allow read, write: if false; }
+    
+       // ===== FASA 2A: DATA PERIBADI (ikut pemilik) =====
+    function dokSaya(id) { return login() && (id == request.auth.uid || id == request.auth.uid + '_pasangan'); }
+    function milikSaya() { return login() && resource.data.owner_uid == request.auth.uid; }
+    function bakalMilikSaya() { return login() && request.resource.data.owner_uid == request.auth.uid; }
+
+    // ID dokumen = uid / uid_pasangan
+    match /mytadbir_profiles/{id} {
+      allow read, delete: if dokSaya(id);
+      allow create, update: if dokSaya(id) && (
+        request.resource.data.get('is_dashboard_unlocked', false) != true
+        || (resource != null && resource.data.get('is_dashboard_unlocked', false) == true)
+        || getAfter(/databases/$(database)/documents/mynasab_users/$(request.auth.uid)).data.get('credit_balance', 0)
+           <= get(/databases/$(database)/documents/mynasab_users/$(request.auth.uid)).data.get('credit_balance', 0) - 10);
+    }
+    match /myfinplan_plans/{id}   { allow read, write: if dokSaya(id); }
+    match /mydebt_plans/{id}      { allow read, write: if dokSaya(id); }
+
+    // Ada medan owner_uid
+    match /ourmoney_transactions/{id} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow create: if bakalMilikSaya();
+      allow update: if milikSaya() && bakalMilikSaya();
+      allow delete: if milikSaya();
+    }
+    match /ourmoney_goals/{id} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow create: if bakalMilikSaya();
+      allow update: if milikSaya() && bakalMilikSaya();
+      allow delete: if milikSaya();
+    }
+    match /mykids_plans/{id} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow create: if bakalMilikSaya();
+      allow update: if milikSaya() && bakalMilikSaya();
+      allow delete: if milikSaya();
+    }
+
+    // goTravel: pemilik penuh; keluarga yang dikongsi boleh baca & tanda "dah tengok" sahaja
+    match /jombercuti_trips/{id} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid
+                    || request.auth.uid in resource.data.get('viewer_uids', []));
+      allow create: if bakalMilikSaya();
+      allow update: if (milikSaya() && bakalMilikSaya())
+                    || (login() && request.auth.uid in resource.data.get('viewer_uids', [])
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen_by']));
+      allow delete: if milikSaya();
+    }
+
+    // ===== DIREKTORI SERVIS =====
+    match /direktori_peniaga/{uid} {
+      allow read: if login() && (resource.data.status == 'diluluskan' || request.auth.uid == uid);
+
+      allow create: if login() && request.auth.uid == uid
+        && request.resource.data.owner_uid == uid
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.get('langganan_tamat', 0) == 0
+        && request.resource.data.get('percuma_digunakan', false) == false;
+
+      allow update: if login() && request.auth.uid == uid
+        && (
+          ( resource.data.status == 'ditolak'
+            && request.resource.data.status == 'menunggu'
+            && request.resource.data.get('langganan_tamat', 0) == resource.data.get('langganan_tamat', 0) )
+          ||
+          ( request.resource.data.status == resource.data.status
+            && resource.data.status == 'diluluskan'
+            && request.resource.data.langganan_tamat > resource.data.langganan_tamat
+            && request.resource.data.langganan_tamat <= (resource.data.langganan_tamat > request.time.toMillis() ? resource.data.langganan_tamat : request.time.toMillis()) + 31 * 86400000
+            && getAfter(/databases/$(database)/documents/mynasab_users/$(uid)).data.credit_balance
+               == get(/databases/$(database)/documents/mynasab_users/$(uid)).data.credit_balance - 50 )
+        );
+    }
+
+    match /direktori_bayaran/{id} {
+      allow read: if login() && resource.data.owner_uid == request.auth.uid;
+      allow create: if login() && request.resource.data.owner_uid == request.auth.uid
+        && request.resource.data.kredit == 50;
+    }
+
+    match /direktori_leads/{id} {
+      allow create: if login() && request.resource.data.user_uid == request.auth.uid
+        && request.resource.data.setuju == true;
+      allow read: if false;
+    }
+
+    match /direktori_laporan/{id} {
+      allow create: if login() && request.resource.data.user_uid == request.auth.uid
+        && request.resource.data.selesai == false;
+    }
+
+    // ===== MANDARIN: PROGRES & SKOR =====
+    match /mandarin_progress/{uid} {
+      allow read, write: if login() && request.auth.uid == uid;
+    }
+
+    // ===== SKOR GAME ANAK -> KALENDAR FP =====
+    match /skor_anak/{id} {
+      allow read: if login() && resource.data.uid == request.auth.uid;
+      allow create: if login()
+        && request.resource.data.uid == request.auth.uid
+        && id.matches(request.auth.uid + '_.*');
+      allow update: if login()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+   
+    match /mynasab_carian/{uid} {
+    allow read: if login();
+    allow create, update: if login() && request.auth.uid == uid
+    && request.resource.data.uid == uid;
+    allow delete: if login() && request.auth.uid == uid;
+    }
+    
+    match /mynasab_waris/{id} {
+    allow read: if login() && request.auth.uid in resource.data.uids;
+    allow create: if login() && request.auth.uid in request.resource.data.uids
+    && request.resource.data.uids.size() == 2;
+    allow update: if login() && request.auth.uid in resource.data.uids;
+    }
+  }
+}
