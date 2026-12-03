@@ -777,13 +777,13 @@ fbq('track', 'PageView');
 
     
 <!-- LANGKAH WAJIB SELEPAS DAFTAR: TARIKH LAHIR -->
-<div id="modalDob" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[60]">
+<div id="modalDob" class="fixed inset-0 bg-black/60 hidden items-center justify-center" style="z-index:9990">
     <div class="bg-white rounded-2xl p-7 max-w-md w-full mx-4 shadow-2xl max-h-[92vh] overflow-y-auto">
         <div class="text-4xl text-center mb-1">🎂</div>
         <h2 class="text-xl font-extrabold text-slate-800 text-center mb-1">Satu langkah lagi: Tarikh lahir anda</h2>
         <p class="text-sm text-slate-500 text-center mb-4">Wajib diisi sekali sahaja. Ia diperlukan untuk:</p>
         <ul class="text-sm text-slate-700 space-y-2 mb-5 bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <li>🩺 <b>Kira umur anda</b> dalam app berkaitan, terutama <b>myHealth</b> dan <b>nowSihat</b>: sasaran kalori, berat ideal dan saringan kesihatan ikut umur.</li>
+            <li>🩺 <b>Kira umur anda</b> dalam app berkaitan, terutama <b>myHEALTH</b> dan <b>nowSihat</b>: sasaran kalori, berat ideal dan saringan kesihatan ikut umur.</li>
             <li>🌳 <b>Susun salasilah keluarga</b> dalam myNasab mengikut umur.</li>
             <li>🎉 <b>Ucapan &amp; peringatan hari jadi</b> kepada ahli keluarga.</li>
         </ul>
@@ -974,7 +974,13 @@ fbq('track', 'PageView');
             const snapPengguna = await getDoc(doc(db, "mynasab_users", user.uid));
             if (snapPengguna.exists()) {
                 const userData = snapPengguna.data();
-                if (!userData.dob && !window.__sedangDaftar) window.bukaModalDob();
+                if (!userData.dob && !window.__sedangDaftar) {
+                    // Ada dalam nod akar myNasab? Salin senyap; jika tiada, minta (wajib).
+                    let dobAkar = '';
+                    try { const r = await getDoc(doc(db, "mynasab_nodes", "root_" + user.uid)); dobAkar = (r.exists() && r.data().dob) || ''; } catch (e) {}
+                    if (dobAkar) { try { await setDoc(doc(db, "mynasab_users", user.uid), { dob: dobAkar }, { merge: true }); } catch (e) {} }
+                    else window.bukaModalDob();
+                }
                 const baki = userData.credit_balance || 0;
                 
                 if (namaDisplay) {
@@ -1300,7 +1306,17 @@ fbq('track', 'PageView');
             try { const r = await getDoc(doc(db, "mynasab_nodes", "root_" + u.uid)); if (r.exists() && !r.data().dob) await setDoc(r.ref, { dob }, { merge: true }); } catch (e) {}
             const m = document.getElementById('modalDob'); m.classList.add('hidden'); m.classList.remove('flex');
             const fn = window.__dobSelepas; window.__dobSelepas = null; if (typeof fn === 'function') fn();
-        } catch (e) { console.error('DOB:', e); alert("Gagal simpan. Sila cuba lagi."); }
+        } catch (e) {
+            console.error('DOB:', e);
+            window.__dobGagal = (window.__dobGagal || 0) + 1;
+            if (window.__dobGagal < 2) { alert("Gagal simpan. Sila cuba sekali lagi."); }
+            else {
+                // Jangan kunci pengguna: teruskan, dan minta semula pada lawatan seterusnya.
+                alert("Maaf, tarikh lahir belum dapat disimpan. Kami akan minta semula kemudian.");
+                const m = document.getElementById('modalDob'); m.classList.add('hidden'); m.classList.remove('flex');
+                const fn = window.__dobSelepas; window.__dobSelepas = null; if (typeof fn === 'function') fn();
+            }
+        }
         finally { btn.disabled = false; btn.textContent = 'Simpan & Teruskan'; }
     };
 
