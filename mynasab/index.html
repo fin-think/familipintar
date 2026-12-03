@@ -1086,10 +1086,17 @@
                 <b style="font-size:15px; color:#5b21b6;">3 langkah untuk mula guna weCare</b>
                 <button type="button" onclick="window.tutupPanduanWecare()" style="background:none; border:none; font-size:20px; color:#94a3b8; cursor:pointer;" title="Tutup">&times;</button>
             </div>
+            <p style="margin:6px 0 0; font-size:12.5px; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:8px; padding:6px 10px;"><b>Wajib:</b> profil ayah &amp; ibu dalam weCare diambil dari sini. Tanpa langkah 1, weCare kosong.</p>
             <ol style="margin:8px 0 0; padding-left:20px; font-size:13.5px; line-height:1.7;">
-                <li><b>Tambah ibu bapa dan adik-beradik</b> dalam pokok guna butang <b>+ Tambah Ahli</b>.</li>
+                <li><b>Tambah ayah &amp; ibu</b> <span style="color:#dc2626; font-weight:700;">(wajib)</span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 2px;">
+                        <button type="button" id="pwAyah" onclick="window.pwTambah('Ayah')" style="background:#3b82f6; color:#fff; border:none; border-radius:6px; padding:5px 12px; font-size:12.5px; font-weight:700; cursor:pointer;">+ Tambah Ayah</button>
+                        <button type="button" id="pwIbu" onclick="window.pwTambah('Ibu')" style="background:#ec4899; color:#fff; border:none; border-radius:6px; padding:5px 12px; font-size:12.5px; font-weight:700; cursor:pointer;">+ Tambah Ibu</button>
+                    </div>
+                    <span style="font-size:12px; color:#64748b;">Nak jaga mertua? Guna <b>+ Tambah Ahli</b> dan pilih Bapa/Ibu Mertua.</span>
+                </li>
                 <li><b>Jemput adik-beradik</b> supaya semua nampak jadual yang sama. <button type="button" onclick="window.bukaJemput()" style="background:#16a085; color:#fff; border:none; border-radius:6px; padding:3px 10px; font-size:12.5px; font-weight:700; cursor:pointer;">Jemput sekarang</button></li>
-                <li><b>Buka weCare</b> dan susun giliran jaga mak ayah. <a href="../wecare.html" onclick="window.tutupPanduanWecare()" style="background:#7c3aed; color:#fff; border-radius:6px; padding:3px 10px; font-size:12.5px; font-weight:700; text-decoration:none;">Buka weCare</a></li>
+                <li><b>Buka weCare</b> dan susun giliran jaga mak ayah. <a href="../wecare.html" onclick="return window.pwBukaWecare()" style="background:#7c3aed; color:#fff; border-radius:6px; padding:3px 10px; font-size:12.5px; font-weight:700; text-decoration:none;">Buka weCare</a></li>
             </ol>
         </div>
         <script>
@@ -1097,7 +1104,31 @@
                 try { if (new URLSearchParams(location.search).get('panduan') === 'wecare') localStorage.setItem('fp_panduan_wecare', '1'); } catch (e) {}
                 window.tutupPanduanWecare = function () { try { localStorage.removeItem('fp_panduan_wecare'); } catch (e) {} document.getElementById('panduanWecare').classList.add('hidden'); };
                 var ada = false; try { ada = localStorage.getItem('fp_panduan_wecare') === '1'; } catch (e) {}
-                if (ada) document.getElementById('panduanWecare').classList.remove('hidden');
+                if (!ada) return;
+                document.getElementById('panduanWecare').classList.remove('hidden');
+
+                function adaRel(re) { return (window.dataAhliFaraid || []).some(function (n) { return !n.tiruan && re.test(String(n.relationship || '').trim()); }); }
+                function tanda(id, siap, teks) {
+                    var b = document.getElementById(id); if (!b) return;
+                    b.textContent = siap ? '✅ ' + teks + ' ditambah' : '+ Tambah ' + teks;
+                    b.style.opacity = siap ? '.75' : '1';
+                }
+                function kemaskini() { tanda('pwAyah', adaRel(/^ayah$/i), 'Ayah'); tanda('pwIbu', adaRel(/^ibu$/i), 'Ibu'); }
+                setInterval(kemaskini, 1500);
+
+                window.pwTambah = function (hub) {
+                    if (adaRel(new RegExp('^' + hub + '$', 'i'))) { alert(hub + ' sudah ada dalam pokok. Klik nama dalam senarai untuk kemaskini.'); return; }
+                    window.bukaModalBorang();
+                    var s = document.getElementById('tambahHubungan'); s.value = hub; s.dispatchEvent(new Event('change'));
+                    var n = document.getElementById('tambahNama'); if (n) setTimeout(function () { n.focus(); }, 50);
+                };
+                window.pwBukaWecare = function () {
+                    if (!adaRel(/^(ayah|ibu|(bapa|ayah|ibu|mak|abah)\s*mertua)$/i)) {
+                        alert('Tambah sekurang-kurangnya ayah atau ibu dahulu (langkah 1). Profil mereka akan muncul dalam weCare.');
+                        return false;
+                    }
+                    window.tutupPanduanWecare(); return true;
+                };
             })();
         </script>
 
