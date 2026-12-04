@@ -858,7 +858,8 @@
     
     // Status Akses Seumur Hidup (Global)
     window.laporanEksekutifUnlocked = false; 
-    window.historyUnlocked = false;
+    window.historyUnlocked = false;      // lama: buka semua bulan sekali bayar (pengguna yang sudah bayar dikekalkan)
+    window.historyBulan = new Set();     // baharu: bulan lepas yang sudah dibuka (1 kredit setiap bulan)
     window.yearlyUnlocked = false;
     let pendingFitur = null; 
 
@@ -1487,6 +1488,7 @@
                     let d = uDoc.data();
                     window.laporanEksekutifUnlocked = d.ourmoney_report_unlocked === true;
                     window.historyUnlocked = d.ourmoney_history_unlocked === true;
+                    window.historyBulan = new Set(Array.isArray(d.ourmoney_history_bulan) ? d.ourmoney_history_bulan : []);
                     window.yearlyUnlocked = d.ourmoney_yearly_unlocked === true;
                 }
             } catch(e) { console.error("Ralat membaca status fitur:", e); }
@@ -2746,8 +2748,11 @@
         pendingFitur = jenis;
         let tajuk = "", desc = "", caj = "";
         if (jenis === 'history') {
-            tajuk = "Buka Arkib Sejarah";
-            desc = "Akses rekod bulan-bulan lepas tanpa had. Caj dikenakan sekali seumur hidup.";
+            const bln = document.getElementById('filterBulan').value || '';
+            const [th, bl] = bln.split('-');
+            const namaBln = th && bl ? new Date(+th, +bl - 1, 1).toLocaleDateString('ms-MY', { month: 'long', year: 'numeric' }) : 'bulan ini';
+            tajuk = "Buka Rekod " + namaBln;
+            desc = "Lihat rekod dan laporan " + namaBln + ". Caj 1 kredit bagi setiap bulan lepas; bulan yang sudah dibuka kekal boleh dilihat tanpa caj lagi.";
             caj = "Potong 1 Kredit";
         } else if (jenis === 'yearly') {
             tajuk = "Laporan Tahunan & Cetakan";
@@ -2774,7 +2779,11 @@
         
         let cost = pendingFitur === 'history' ? 1 : kosTahunan();
         let updateObj = { credit_balance: increment(-cost) };
-        if (pendingFitur === 'history') updateObj.ourmoney_history_unlocked = true;
+        const bulanBeli = document.getElementById('filterBulan').value || '';
+        if (pendingFitur === 'history') {
+            if (!/^\d{4}-\d{2}$/.test(bulanBeli)) { btn.disabled = false; alert("Bulan tidak sah."); return; }
+            updateObj.ourmoney_history_bulan = arrayUnion(bulanBeli);
+        }
 
         try {
             const userRef = doc(db, "mynasab_users", currentUser.uid);
@@ -2784,7 +2793,7 @@
                 if (baki >= cost) { 
                     await updateDoc(userRef, updateObj);
                     
-                    if (pendingFitur === 'history') window.historyUnlocked = true;
+                    if (pendingFitur === 'history') window.historyBulan.add(bulanBeli);
                     if (pendingFitur === 'yearly') { laporanDijana.add(kunciTahunan()); simpanLaporanSesi(); }
                     
                     document.getElementById('modalBeliFitur').style.display = 'none';
@@ -2805,7 +2814,7 @@
 
     window.tukarBulanPaparan = (skipCheck = false) => {
         const filterVal = document.getElementById('filterBulan').value || bulanIniStr;
-        if (filterVal < bulanIniStr && !window.historyUnlocked && !skipCheck) {
+        if (filterVal < bulanIniStr && !window.historyUnlocked && !window.historyBulan.has(filterVal) && !skipCheck) {
             window.bukaBeliFitur('history');     // pilihan bulan dikekalkan; dipaparkan selepas bayar
             return;
         }
