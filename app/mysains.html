@@ -385,6 +385,8 @@
                         ${state.isAnswered ? `
                             <div class="rounded-2xl p-6 mb-6 shadow-sm border-l-8 fade-in ${state.selectedOption === q.ans ? 'bg-emerald-50 border-emerald-500' : 'bg-red-50 border-red-500'}">
                                 <p class="text-slate-700 font-medium"><strong>Ulasan:</strong> ${q.exp}</p>
+                                <p class="text-sm font-bold text-blue-700 mt-4">Semak semua pilihan:</p>
+                                ${SetSoalan.senaraiPilihan({ pilihan: q.opts, betul: q.ans, dipilih: state.selectedOption, sebabBetul: q.exp, sebab: (window.PJ_SAINS || {})[q.q + '|' + q.opts[q.ans]] })}
                             </div>
                             <div class="flex justify-end">
                                 <button onclick="handleNext()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-transform active:scale-95 flex items-center gap-2">
@@ -418,7 +420,7 @@
 
         window.onload = render;
     </script>
-<script src="../set-soalan.js?v=2"></script><script src="soalan-sains.js?v=1"></script>
+<script src="../set-soalan.js?v=2"></script><script src="soalan-sains.js?v=1"></script><script src="penjelasan-sains.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'mysains', hantar: 'Sains', letak: 'body', umurMaks: 18 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
