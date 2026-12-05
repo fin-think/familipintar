@@ -13,6 +13,20 @@
       try { localStorage.setItem(k, String(i)); } catch (e) {}
       return { soalan: sets[i] || [], no: i + 1 };
     },
+    // Senarai semua pilihan + sebab (betul / salah). sebab: { teksPilihan: sebab } untuk pilihan salah.
+    // o = { pilihan:[...], betul: idx, dipilih: idx, sebab:{...}, sebabBetul: '...', label: { anda, tiada } }
+    senaraiPilihan: function (o) {
+      var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var L = o.label || {}, sebab = o.sebab || {};
+      return '<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">' + o.pilihan.map(function (t, i) {
+        var ok = i === o.betul, anda = i === o.dipilih;
+        var sb = ok ? (o.sebabBetul || '') : (sebab[t] || L.tiada || '');
+        return '<div style="border:1.5px solid ' + (ok ? '#22c55e' : anda ? '#ef4444' : '#e2e8f0') + ';background:' + (ok ? '#f0fdf4' : anda ? '#fef2f2' : '#fff') + ';border-radius:10px;padding:8px 10px;text-align:left">'
+          + '<div style="font-weight:700;color:' + (ok ? '#166534' : anda ? '#991b1b' : '#334155') + '">' + (ok ? '✅ ' : '❌ ') + String.fromCharCode(65 + i) + '. ' + (o.html ? t : esc(t))
+          + (anda ? ' <span style="font-size:11px;font-weight:600;background:' + (ok ? '#bbf7d0' : '#fecaca') + ';border-radius:999px;padding:1px 8px;margin-left:4px">' + esc(L.anda || 'Jawapan anda') + '</span>' : '') + '</div>'
+          + (sb ? '<div style="font-size:13px;color:#475569;margin-top:3px;line-height:1.45">' + (o.html ? sb : esc(sb)) + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+    },
     rawakPilihan: function (soalan, medanPilihan, medanJawapan) {
       return soalan.map(function (q) {
         var x = Object.assign({}, q), p = q[medanPilihan].map(function (t, i) { return { t: t, i: i }; });

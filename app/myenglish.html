@@ -386,7 +386,9 @@
             fp.className = `mt-5 rounded-xl p-4 border-l-8 ${betul ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
             fp.innerHTML = `<div class="font-bold text-lg ${betul ? 'text-green-700' : 'text-red-700'}">${betul ? '✅ Correct!' : '❌ Not quite'}</div>
                 <div class="text-gray-800 mt-1">Correct answer: <b class="text-green-700">${q.a[q.c]}</b></div>
-                <div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><span class="font-bold text-indigo-700"><i class="fas fa-lightbulb mr-1"></i> Explanation:</span> ${q.r}</div>`;
+                <div class="text-sm font-bold text-indigo-700 mt-3"><i class="fas fa-lightbulb mr-1"></i> Why each answer is right or wrong:</div>`
+                + SetSoalan.senaraiPilihan({ pilihan: q.a, betul: q.c, dipilih: index, sebabBetul: q.r,
+                    sebab: (window.PJ_EN || {})[q.q + '|' + q.a[q.c]], label: { anda: 'Your answer' } });
             
             const nextBtn = document.getElementById('next-btn');
             nextBtn.disabled = false;
@@ -441,7 +443,7 @@
             });
         }
     </script>
-<script src="../set-soalan.js?v=1"></script><script src="soalan-english.js?v=1"></script>
+<script src="../set-soalan.js?v=2"></script><script src="soalan-english.js?v=1"></script><script src="penjelasan-english.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'myenglish', hantar: 'English', letak: 'body', umurMaks: 18 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>

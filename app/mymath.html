@@ -297,13 +297,13 @@
                     const types = ['square', 'root', 'linear'];
                     const type = types[Math.floor(Math.random() * types.length)];
                     if (type === 'square') {
-                        num1 = Math.floor(Math.random() * 15) + 2;
+                        num1 = Math.floor(Math.random() * 15) + 2; operator = 'square';
                         question = `${num1}² = ?`;
                         answer = num1 * num1;
                         explanation = `Langkah: Kuasa dua bermaksud ${num1} × ${num1} = ${answer}.`;
                     } else if (type === 'root') {
                         const base = Math.floor(Math.random() * 12) + 2;
-                        num1 = base * base;
+                        num1 = base * base; operator = 'root';
                         question = `√${num1} = ?`;
                         answer = base;
                         explanation = `Langkah: Cari nombor yang didarab dengan dirinya sendiri menghasilkan ${num1}. ${base} × ${base} = ${num1}.`;
@@ -311,6 +311,7 @@
                         num1 = Math.floor(Math.random() * 8) + 2;
                         answer = Math.floor(Math.random() * 10) + 1;
                         const total = num1 * answer;
+                        num2 = total; operator = 'linear';
                         question = `Selesaikan: ${num1}x = ${total}`;
                         explanation = `Langkah: Bahagikan kedua-dua belah dengan ${num1}. x = ${total} ÷ ${num1} = ${answer}.`;
                     }
@@ -321,7 +322,7 @@
                 question = `${num1} ${operator === 'x' ? '×' : operator === '-' ? '−' : operator} ${kurung(num2)} = ?`;
                 explanation = langkah(num1, operator, num2, answer);
             }
-            return { question, answer, explanation };
+            return { question, answer, explanation, a: num1, op: operator, b: num2, rendah: category === 'rendah' };
         }
 
         function startQuiz(levelName, levelValue) {
@@ -350,7 +351,7 @@
 
             document.getElementById('feedback-panel').classList.add('hidden');
             document.getElementById('next-q-btn').classList.add('hidden');
-            const options = generateOptions(qData.answer);
+            const options = bina4Pilihan(qData);
             const container = document.getElementById('options-container');
             container.innerHTML = '';
 
@@ -361,6 +362,69 @@
                 btn.onclick = () => checkAnswer(opt, btn);
                 container.appendChild(btn);
             });
+        }
+
+        // Pilihan salah yang lahir daripada kesilapan biasa, setiap satu dengan sebabnya
+        function calonSalah(q) {
+            const { a, op, b, answer: j } = q, c = [];
+            const tambah = (v, sebab) => { if (Number.isFinite(v) && v !== j && !c.some(x => x.v === v)) c.push({ v, sebab }); };
+            const bawa = a >= 0 && b >= 0 && (a % 10) + (b % 10) >= 10, pinjam = a >= 0 && b >= 0 && (a % 10) < (b % 10);
+            if (op === '+') {
+                tambah(j + 10, `Terlebih 10: tersilap tambah puluh. Semak: ${a} + ${b} = ${j}.`);
+                tambah(j - 10, bawa ? `Kurang 10: terlupa bawa 1 puluh (${a % 10} + ${b % 10} = ${(a % 10) + (b % 10)}, lebih daripada 9). Semak: ${a} + ${b} = ${j}.`
+                                    : `Kurang 10: tersilap tambah puluh. Semak: ${a} + ${b} = ${j}.`);
+                tambah(a - b, `Ini jawapan jika ${a} ditolak ${b}. Soalan minta tambah (+).`);
+                tambah(j + 1, `Terlebih 1: tersilap kira sa. ${a} + ${b} = ${j}.`);
+                tambah(j - 1, `Kurang 1: tersilap kira sa. ${a} + ${b} = ${j}.`);
+            } else if (op === '-') {
+                tambah(a + b, `Ini jawapan jika ${a} ditambah ${b}. Soalan minta tolak (−).`);
+                tambah(j + 10, pinjam ? `Terlebih 10: terlupa pinjam 1 puluh (${a % 10} lebih kecil daripada ${b % 10}). Semak: ${a} − ${b} = ${j}.`
+                                      : `Terlebih 10: tersilap tolak puluh. Semak: ${a} − ${b} = ${j}.`);
+                tambah(j - 10, `Kurang 10: tersilap tolak puluh. Semak: ${a} − ${b} = ${j}.`);
+                tambah(b - a, `Ini ${b} − ${a}, iaitu susunan terbalik. Soalan ialah ${a} − ${b}.`);
+                tambah(j + 1, `Terlebih 1: tersilap kira sa. ${a} − ${b} = ${j}.`);
+            } else if (op === 'x') {
+                tambah(a * (b + 1), `Ini ${a} × ${b + 1}: terlebih satu kumpulan ${a}. Soalan ialah ${a} × ${b}.`);
+                tambah(a * (b - 1), `Ini ${a} × ${b - 1}: kurang satu kumpulan ${a}. Soalan ialah ${a} × ${b}.`);
+                tambah(a + b, `Ini jawapan jika ${a} ditambah ${b}. Soalan minta darab (×).`);
+                tambah(j + 10, `Terlebih 10: tersilap bawa puluh semasa mendarab. ${a} × ${b} = ${j}.`);
+            } else if (op === '÷') {
+                tambah(j + 1, `Semak: ${b} × ${j + 1} = ${b * (j + 1)}, bukan ${a}.`);
+                tambah(j - 1, `Semak: ${b} × ${j - 1} = ${b * (j - 1)}, bukan ${a}.`);
+                tambah(a - b, `Ini jawapan jika ${a} ditolak ${b}. Soalan minta bahagi (÷).`);
+                tambah(j + 2, `Semak: ${b} × ${j + 2} = ${b * (j + 2)}, bukan ${a}.`);
+            } else if (op === 'square') {
+                tambah(a * 2, `Ini ${a} × 2. Kuasa dua bermaksud ${a} × ${a}, bukan darab dengan 2.`);
+                tambah((a + 1) * (a + 1), `Ini ${a + 1}², bukan ${a}².`);
+                tambah((a - 1) * (a - 1), `Ini ${a - 1}², bukan ${a}².`);
+                tambah(j + 10, `Tersilap kira: ${a} × ${a} = ${j}.`);
+            } else if (op === 'root') {
+                tambah(a / 2, `Ini ${a} ÷ 2. Punca kuasa dua ialah nombor yang didarab dengan dirinya sendiri: ${j} × ${j} = ${a}.`);
+                tambah(j + 1, `Semak: ${j + 1} × ${j + 1} = ${(j + 1) * (j + 1)}, bukan ${a}.`);
+                tambah(j - 1, `Semak: ${j - 1} × ${j - 1} = ${(j - 1) * (j - 1)}, bukan ${a}.`);
+                tambah(j + 2, `Semak: ${j + 2} × ${j + 2} = ${(j + 2) * (j + 2)}, bukan ${a}.`);
+            } else if (op === 'linear') {
+                tambah(b - a, `Ini ${b} − ${a}. Untuk cari x, bahagi (÷), bukan tolak: x = ${b} ÷ ${a}.`);
+                tambah(b * a, `Ini ${b} × ${a}. Untuk cari x, bahagi kedua-dua belah dengan ${a}.`);
+                tambah(j + 1, `Semak: ${a} × ${j + 1} = ${a * (j + 1)}, bukan ${b}.`);
+                tambah(j - 1, `Semak: ${a} × ${j - 1} = ${a * (j - 1)}, bukan ${b}.`);
+            }
+            if (a < 0 || (typeof b === 'number' && b < 0)) tambah(-j, `Nilai betul, tetapi tanda salah. Semak peraturan tanda: jawapan ialah ${j}.`);
+            return c;
+        }
+        function sebabUmum(j, v) {
+            const d = v - j;
+            return `${d > 0 ? 'Terlalu besar' : 'Terlalu kecil'} sebanyak ${Math.abs(d)}. Jawapan betul ialah ${j}.`;
+        }
+        function bina4Pilihan(q) {
+            const j = q.answer, ok = v => !(q.rendah && v < 0) && !(j >= 0 && v < 0 && !(q.a < 0 || q.b < 0)) && Number.isInteger(v);
+            const calon = calonSalah(q).filter(x => ok(x.v)).sort(() => Math.random() - 0.5).slice(0, 3);
+            while (calon.length < 3) {
+                const off = Math.floor(Math.random() * 15) + 1, v = Math.random() > 0.5 ? j + off : j - off;
+                if (ok(v) && v !== j && !calon.some(x => x.v === v)) calon.push({ v, sebab: sebabUmum(j, v) });
+            }
+            q.opsi = [{ v: j, sebab: '' }].concat(calon).sort(() => Math.random() - 0.5);
+            return q.opsi.map(x => x.v);
         }
 
         function generateOptions(correct) {
@@ -402,7 +466,11 @@
             fp.className = `w-full max-w-md mt-5 text-left rounded-2xl p-4 border-l-8 ${betul ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
             fp.innerHTML = `<div class="font-bold text-lg ${betul ? 'text-green-700' : 'text-red-700'}">${betul ? '✅ Betul!' : '❌ Kurang tepat'}</div>
                 <div class="text-gray-800 mt-1">Jawapan betul: <b class="text-green-700">${state.correctAnswer}</b></div>
-                <div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><div class="font-bold text-indigo-700 mb-1"><i class="fas fa-lightbulb mr-1"></i> Langkah penyelesaian</div>${currentQ.explanation}</div>`;
+                <div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><div class="font-bold text-indigo-700 mb-1"><i class="fas fa-lightbulb mr-1"></i> Langkah penyelesaian</div>${currentQ.explanation}</div>
+                <div class="text-sm font-bold text-indigo-700 mt-3"><i class="fas fa-list-check mr-1"></i> Semak semua pilihan:</div>`
+                + SetSoalan.senaraiPilihan({ pilihan: currentQ.opsi.map(x => x.v), betul: currentQ.opsi.findIndex(x => x.v === state.correctAnswer),
+                    dipilih: currentQ.opsi.findIndex(x => x.v === selected), sebabBetul: 'Jawapan betul. Lihat langkah penyelesaian di atas.',
+                    sebab: Object.fromEntries(currentQ.opsi.map(x => [String(x.v), x.sebab])) });
             const nb = document.getElementById('next-q-btn');
             nb.innerHTML = state.currentQuestionIndex < 9 ? 'Seterusnya <i class="fas fa-chevron-right ml-1"></i>' : 'Lihat Keputusan <i class="fas fa-flag-checkered ml-1"></i>';
             nb.classList.remove('hidden');
@@ -458,6 +526,7 @@
             switchScreen('review-screen');
         }
     </script>
+<script src="../set-soalan.js?v=2"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'mymath', hantar: 'Math', letak: 'body', umurMaks: 18 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
