@@ -210,7 +210,7 @@
         // Soalan tetap 10 bagi setiap subjek
         const allQuestions = [
             { subject: "Ulum Syariah (Aqidah)", question: "Berapakah bilangan Rukun Iman?", options: ["5 Perkara", "6 Perkara", "13 Perkara", "20 Perkara"], answer: 1 },
-            { subject: "Ulum Syariah (Aqidah)", question: "Allah bersifat 'Wujud' (Ada). Lawannya ialah...", options: ["'Adam (Tiada)", "Fana' (Binas)", "Jahlun (Bodoh)", "Maut (Mati)"], answer: 0 },
+            { subject: "Ulum Syariah (Aqidah)", question: "Allah bersifat 'Wujud' (Ada). Lawannya ialah...", options: ["'Adam (Tiada)", "Fana' (Binasa)", "Jahlun (Bodoh)", "Maut (Mati)"], answer: 0 },
             { subject: "Ulum Syariah (Aqidah)", question: "Rukun Islam yang ketiga ialah...", options: ["Syahadah", "Solat", "Puasa", "Zakat"], answer: 3 },
             { subject: "Ulum Syariah (Aqidah)", question: "Malaikat yang meniup sangkakala ialah...", options: ["Jibril", "Mikail", "Israfil", "Izrail"], answer: 2 },
             { subject: "Ulum Syariah (Aqidah)", question: "Kitab Taurat diturunkan kepada Nabi...", options: ["Muhammad SAW", "Musa AS", "Isa AS", "Daud AS"], answer: 1 },
@@ -466,7 +466,10 @@
             fp.className = `mb-6 rounded-xl p-4 border-l-8 ${betul ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
             fp.innerHTML = `<div class="font-bold text-lg ${betul ? 'text-green-700' : 'text-red-700'}">${betul ? '✅ Betul!' : '❌ Kurang tepat'}</div>
                 <div class="text-gray-800 mt-1">Jawapan: <b class="text-green-700">${q.options[q.answer]}</b></div>
-                ${q.exp ? `<div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><span class="font-bold text-green-800"><i class="fas fa-lightbulb mr-1"></i> Penjelasan:</span> ${q.exp}</div>` : ''}`;
+                ${q.exp ? `<div class="text-sm text-gray-700 mt-2 bg-white/70 rounded-lg p-3 border"><span class="font-bold text-green-800"><i class="fas fa-lightbulb mr-1"></i> Penjelasan:</span> ${q.exp}</div>` : ''}
+                <div class="text-sm font-bold text-green-800 mt-3"><i class="fas fa-list-check mr-1"></i> Semak semua pilihan:</div>`
+                + SetSoalan.senaraiPilihan({ pilihan: q.options, betul: q.answer, dipilih: idx, sebabBetul: q.exp, html: true,
+                    sebab: (window.PJ_KAFA || {})[q.question + '|' + q.options[q.answer]] });
             
             const nextBtn = document.getElementById('next-btn');
             nextBtn.disabled = false;
@@ -566,7 +569,7 @@
 
         window.onload = renderHome;
     </script>
-<script src="../set-soalan.js?v=2"></script><script src="soalan-kafa.js?v=1"></script>
+<script src="../set-soalan.js?v=2"></script><script src="soalan-kafa.js?v=1"></script><script src="penjelasan-kafa.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'mykafa', hantar: 'KAFA', letak: 'body', umurMaks: 12 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
