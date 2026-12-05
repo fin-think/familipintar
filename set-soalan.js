@@ -13,6 +13,32 @@
       try { localStorage.setItem(k, String(i)); } catch (e) {}
       return { soalan: sets[i] || [], no: i + 1 };
     },
+    // Kolam soalan: gabung semua set, pilih n soalan rawak, utamakan yang belum pernah keluar.
+    // Rekod "sudah keluar" disimpan di peranti ini, ikut anak yang dipilih. Bila semua habis, kitaran baharu bermula.
+    pilihKolam: function (kunci, sets, n, idSoalan) {
+      var kolam = [], ada = {};
+      (sets || []).forEach(function (set) { (set || []).forEach(function (q) { var id = idSoalan(q); if (!ada[id]) { ada[id] = 1; kolam.push(q); } }); });
+      var anak = (w.FP && w.FP.anakDipilih && w.FP.anakDipilih.id) || 'umum';
+      var k = 'fp_kolam_' + anak + '_' + kunci, lama = [];
+      try { lama = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
+      var sudah = {}; lama.forEach(function (id) { sudah[id] = 1; });
+      var kocok = function (a) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[r]; a[r] = t; } return a; };
+      var baru = kocok(kolam.filter(function (q) { return !sudah[idSoalan(q)]; }));
+      var dipilih, simpan;
+      if (baru.length >= n) {
+        dipilih = baru.slice(0, n);
+        simpan = lama.concat(dipilih.map(idSoalan));
+      } else {
+        // Kitaran tamat: habiskan yang baharu, tambah daripada yang lama (bukan yang baru sahaja dijawab)
+        var ambil = n - baru.length, terkini = {}; lama.slice(-n).forEach(function (id) { terkini[id] = 1; });
+        var ulang = kocok(kolam.filter(function (q) { return sudah[idSoalan(q)]; }));
+        ulang.sort(function (x, y) { return (terkini[idSoalan(x)] ? 1 : 0) - (terkini[idSoalan(y)] ? 1 : 0); });
+        dipilih = kocok(baru.concat(ulang.slice(0, ambil)));
+        simpan = dipilih.map(idSoalan);
+      }
+      try { localStorage.setItem(k, JSON.stringify(simpan)); } catch (e) {}
+      return { soalan: dipilih, jumlah: kolam.length, belum: Math.max(0, kolam.length - simpan.length) };
+    },
     // Senarai semua pilihan + sebab (betul / salah). sebab: { teksPilihan: sebab } untuk pilihan salah.
     // o = { pilihan:[...], betul: idx, dipilih: idx, sebab:{...}, sebabBetul: '...', label: { anda, tiada } }
     senaraiPilihan: function (o) {

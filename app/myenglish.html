@@ -323,9 +323,9 @@
         }
 
         function startQuiz(cat, lvl, label) {
-            const dipilih = SetSoalan.pilih('en_' + cat + '_' + lvl, [quizData[cat][lvl]].concat(((window.SET_EN || {})[cat] || {})[lvl] || []));
+            const dipilih = SetSoalan.pilihKolam('en_' + cat + '_' + lvl, [quizData[cat][lvl]].concat(((window.SET_EN || {})[cat] || {})[lvl] || []), 10, q => q.q + '|' + q.a[q.c]);
             currentQuiz = SetSoalan.rawakPilihan(dipilih.soalan, 'a', 'c');
-            currentLevelLabel = label + ' · Set ' + dipilih.no;
+            currentLevelLabel = label;
             window._engKunci = cat + '_' + lvl;
             currentQuestionIndex = 0;
             score = 0;
@@ -443,7 +443,7 @@
             });
         }
     </script>
-<script src="../set-soalan.js?v=2"></script><script src="soalan-english.js?v=1"></script><script src="penjelasan-english.js?v=1"></script>
+<script src="../set-soalan.js?v=3"></script><script src="soalan-english.js?v=1"></script><script src="penjelasan-english.js?v=1"></script>
 <script src="../fpapp.js?v=4"></script>
 <script>FP.sediaAnak({ kunci: 'myenglish', hantar: 'English', letak: 'body', umurMaks: 18 });</script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
