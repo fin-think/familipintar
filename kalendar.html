@@ -142,7 +142,15 @@ function eventPada(k) {
   if (hidup('skor')) [...K.skor.values()].filter(x => x.tarikh === k).sort((a, b) => String(a.anak_nama).localeCompare(String(b.anak_nama))).forEach(x => {
     const g = Object.values(x.game || {}).filter(v => v && (v.sesi || []).length);
     if (!g.length) return;
-    const ringkas = g.map(v => { const b = v.sesi.reduce((p, q) => (q.j ? q.s / q.j : 0) > (p.j ? p.s / p.j : 0) ? q : p, v.sesi[0]); return `${v.nama} ${b.s}/${b.j}` + (v.sesi.length > 1 ? ` (${v.sesi.length}x)` : ''); });
+    const terbaik = ss => ss.reduce((p, q) => (q.j ? q.s / q.j : 0) > (p.j ? p.s / p.j : 0) ? q : p, ss[0]);
+    const kali = ss => ss.length > 1 ? ` (${ss.length}x)` : '';
+    // KAFA: pecahkan ikut subjek (Aqidah 1/10 · Adab 5/10), kerana setiap subjek ialah ujian berasingan
+    const subjek = l => { const m = String(l || '').match(/\(([^)]+)\)/); return /^(Ulum|Al-Quran)/.test(l || '') && m ? m[1] : String(l || 'Lain').replace(/^Pelajaran\s+/, '').replace(/\s*\(.*\)$/, ''); };
+    const ringkas = g.map(v => {
+      if (!/^KAFA$/i.test(v.nama)) { const b = terbaik(v.sesi); return `${v.nama} ${b.s}/${b.j}` + kali(v.sesi); }
+      const ikut = new Map(); v.sesi.forEach(q => { const k = subjek(q.l); if (!ikut.has(k)) ikut.set(k, []); ikut.get(k).push(q); });
+      return 'KAFA: ' + [...ikut].map(([k, ss]) => { const b = terbaik(ss); return `${k} ${b.s}/${b.j}` + kali(ss); }).join(', ');
+    });
     ev.push({ s: 'skor', t: `${String(x.anak_nama || 'Anak').trim().split(/\s+/).slice(0, 2).join(' ')} main ${g.length} game`, sub: ringkas.join(' · ') });
   });
   if (hidup('peribadi') && (K.haid.has(k) || K.jangka.has(k))) ev.push({ s: 'peribadi', t: (K.haid.has(k) ? 'Catatan peribadi' : 'Jangkaan peribadi') + (K.haidMilik === 'pasangan' ? ' pasangan' : ''), sub: K.haidMilik === 'pasangan' ? 'Dikongsi oleh pasangan · lihat di nowSihat' : 'Lihat di nowSihat', url: 'nowsihat.html' });
