@@ -760,7 +760,9 @@ function jsLukis(a) {
   const galeri = Array.isArray(kid.galeri) ? kid.galeri : [];
   h += `<div class="box"><h2>${n ? 'Masjid ke-' + (n + 1) + ': ' + esc(JS_REKA[kid.reka] || 'Masjid') : 'Masjid Misteri'}</h2><p class="s">Hadiah rahsia: anak tak nampak sehingga anda dedahkan bila masjid siap ${n ? '(sasaran sebelum tarikh tamat yang anda tetapkan)' : '(sasaran sebelum Raya, 10 Mac 2027)'}.${n && !R.ada ? ' <b>Anak dah mula bina masjid baru. Tetapkan hadiah, sasaran dan tarikh tamat.</b>' : ''}</p>
     <div class="js-bar"><i style="width:${Math.round(frac * 100)}%"></i></div><p class="s">${Math.floor(frac * 100)}/100 bata · ${jsN(k.masjid)} / ${jsN(sas)} mata${n && R.akhir && t > R.akhir && frac < 1 ? ' · <b>dah tamat ' + jsTkh(R.akhir) + '</b>' : ''}</p>
-    <label class="js-lbl" for="jsRahsia" style="display:block">HADIAH RAHSIA</label><input id="jsRahsia" class="js-in" maxlength="60" value="${esc(JS.ui.rahsia != null ? JS.ui.rahsia : c.rahsia)}" placeholder="Contoh: Jam tangan + makan di luar">
+    ${c.rahsia && !JS.ui.lihatRahsia && JS.ui.rahsia == null
+      ? `<div class="js-lbl">HADIAH RAHSIA</div><div class="js-row" style="border:2px solid var(--line);border-radius:10px;padding:10px 12px"><span>●●●●●● <span class="s" style="margin:0">(tersembunyi)</span></span><button class="js-b g" data-js="lihatR">Lihat / ubah</button></div>`
+      : `<label class="js-lbl" for="jsRahsia" style="display:block">HADIAH RAHSIA</label><input id="jsRahsia" class="js-in" maxlength="60" value="${esc(JS.ui.rahsia != null ? JS.ui.rahsia : c.rahsia)}" placeholder="Contoh: Jam tangan + makan di luar">`}
     <div class="js-lbl">JENIS ANAK (UNTUK ANGGARAN)</div><div class="js-cips">${JS_JENIS.map(j => `<button data-js="jenis" data-v="${j[0]}" class="${j[0] === jenis ? 'on' : ''}">${j[1]}</button>`).join('')}</div>
     <div class="js-lbl">SASARAN MATA</div><div class="js-cips">${JS_SAS.map(v => `<button data-js="sas" data-v="${v}" class="${v === sas ? 'on' : ''}">${jsN(v)}</button>`).join('')}</div>
     ${n ? `<label class="js-lbl" for="jsMakhir" style="display:block">TARIKH TAMAT MASJID INI</label><input id="jsMakhir" class="js-in" type="date" min="${t}" value="${akhirM}" data-jsmakhir="1">` : ''}
@@ -811,18 +813,20 @@ document.addEventListener('click', async e => {
       await kemas({ hajat_untuk: c.kid.hajat.t, hajat_status: 'tolak', hajat_mesej: document.getElementById('jsHmesej').value.trim() });
     } else if (act === 'beri') {
       await kemas({ hajat_diberi: true });
+    } else if (act === 'lihatR') {
+      JS.ui.lihatRahsia = true;
     } else if (act === 'tahap') {
       document.getElementById('jsHm').value = b.dataset.v;
       b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return;
     } else if (act === 'jenis' || act === 'sas') {
-      JS.ui.rahsia = document.getElementById('jsRahsia').value;
+      const rEl = document.getElementById('jsRahsia'); if (rEl) JS.ui.rahsia = rEl.value;
       JS.ui[act] = act === 'sas' ? +b.dataset.v : b.dataset.v;
     } else if (act === 'simpanM') {
-      const r = document.getElementById('jsRahsia').value.trim(), n = +c.kid.masjid_ke || 0, R = JSK.pusingan(c.l.ib, n, c.kid.mula, c.kid.masjid_mula_ke);
+      const rEl = document.getElementById('jsRahsia'), r = rEl ? rEl.value.trim() : c.rahsia, n = +c.kid.masjid_ke || 0, R = JSK.pusingan(c.l.ib, n, c.kid.mula, c.kid.masjid_mula_ke);
       const mEl = document.getElementById('jsMakhir'), akhir = mEl ? mEl.value : '';
       if (n && (!akhir || akhir < JSK.S(new Date()))) { alert('Pilih tarikh tamat masjid (hari ini atau selepasnya).'); return; }
       await setDoc(doc(db, 'jomsolat_rahsia', c.l.kid), { owner_uid: S.uid, [jsMedanRahsia(n)]: r, dikemas: Date.now() }, { merge: true });
-      c.rahsia = r; JS.ui.rahsia = null;
+      c.rahsia = r; JS.ui.rahsia = null; JS.ui.lihatRahsia = false;   // sembunyi semula selepas simpan
       const sas = +(JS.ui.sas || R.mata);
       if (n) { const mk = Object.assign({}, c.l.ib.mk || {}); mk[n] = Object.assign({}, mk[n] || {}, { mata: sas, akhir }); await kemas({ jenis: JS.ui.jenis || c.l.ib.jenis || 'asas', mk }); JS.ui.mAkhir = null; }
       else await kemas({ jenis: JS.ui.jenis || c.l.ib.jenis || 'asas', masjid_mata: sas });
