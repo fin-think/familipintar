@@ -52,7 +52,7 @@
         ['Telefon anak', 'Anak 7 tahun ke atas boleh didaftar telefonnya di <b>Tetapan → Peranti & Notifikasi</b> untuk terima peringatan sendiri.'],
         ['Tab Solat (JomSolat)', 'Anak tanda solat dalam app JomSolat. Tekan <b>Pautkan JomSolat</b>, kemudian imbas QR atau taip kod 6 digit dari Tetapan JomSolat anak. Boleh guna device yang sama.'],
         ['Sahkan jemaah', 'Solat berjemaah anak (+5 dengan ibu/ayah, +10 di masjid) hanya dikira selepas anda tekan <b>Sahkan</b>.'],
-        ['Misi Cabaran', 'Anak hantar satu hajat. Namakan misi, pilih tarikh tamat, kemudian pilih tahap <b>Mudah</b>, <b>Sederhana</b> atau <b>Mencabar</b> (mata dikira sendiri) dan tekan <b>Luluskan</b>. Cepat cukup, cepat dapat hadiah. Kalau tak cukup sebelum tarikh tamat, misi tak berjaya. Lihat <b>Panduan mata untuk ibu bapa</b> untuk jadual mata.'],
+        ['Misi Cabaran', 'Anak hantar satu hajat. Namakan misi, pilih tarikh tamat, kemudian pilih tahap <b>Mudah</b>, <b>Sederhana</b> atau <b>Mencabar</b> (mata dikira sendiri) dan tekan <b>Luluskan</b>. Cepat cukup, cepat dapat hadiah. Kalau tak cukup sebelum tarikh tamat, misi tak berjaya. Lepas lulus, anda masih boleh ubah nama, tarikh dan mata di <b>Ubah misi</b>, atau lanjutkan tarikh jika misi tak berjaya. Lihat <b>Panduan mata untuk ibu bapa</b> untuk jadual mata.'],
         ['Masjid Misteri', 'Isi hadiah rahsia dan sasaran mata. Lepas simpan, hadiah disembunyikan (tekan <b>Lihat / ubah</b> untuk buka). Bila masjid siap, tekan <b>Dedahkan hadiah</b>. Untuk masjid ke-2 dan seterusnya, tetapkan hadiah baru dan tarikh tamat.'],
         ['Kedudukan anak-anak', 'Jika lebih seorang anak dipautkan, kedudukan 🥇🥈🥉 dipapar di atas tab Solat ikut % sasaran misi. Beri tempoh dan tahap yang sama supaya adil.']
       ]

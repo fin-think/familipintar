@@ -734,11 +734,20 @@ function jsLukis(a) {
   h += `<div class="box"><h2>Misi Cabaran${k.hajatSah ? ': ' + esc(misiNama) : ''}</h2>`;
   if (!hj) h += `<p class="s">${esc(a.name)} belum tulis hajat dalam JomSolat.</p>`;
   else if (ib.hajat_untuk === hj.t && ib.hajat_diberi) h += `<p class="s"><b>${esc(hj.teks)}</b>: hadiah dah diberi. Anak boleh tulis hajat baru.</p>`;
-  else if (k.gagal) h += `<p class="s"><b>${esc(hj.teks)}</b> · <b style="color:#8a2b12">misi tak berjaya</b>: ${jsN(k.hajat)} / ${jsN(k.sasH)} mata bila tamat ${jsTkh(misiAkhir)}.</p><p class="nota">Hadiah tak perlu diberi. ${esc(a.name)} boleh tulis hajat baru untuk misi seterusnya.</p>`;
+  else if (k.gagal) h += `<p class="s"><b>${esc(hj.teks)}</b> · <b style="color:#8a2b12">misi tak berjaya</b>: ${jsN(k.hajat)} / ${jsN(k.sasH)} mata bila tamat ${jsTkh(misiAkhir)}.</p><p class="nota">Hadiah tak perlu diberi. ${esc(a.name)} boleh tulis hajat baru untuk misi seterusnya, atau lanjutkan tarikh di bawah untuk beri peluang lagi.</p>` + `<div class="js-lbl" style="margin-top:12px">UBAH MISI</div>
+      <label class="js-lbl" for="jsMisiE" style="display:block">NAMA MISI</label><input id="jsMisiE" class="js-in" maxlength="40" value="${esc(misiNama)}">
+      <label class="js-lbl" for="jsAkhirE" style="display:block">TARIKH MISI TAMAT</label><input id="jsAkhirE" class="js-in" type="date" min="${t}" value="${misiAkhir >= t ? misiAkhir : t}">
+      <label class="js-lbl" for="jsHmE" style="display:block">MATA DIPERLUKAN</label><input id="jsHmE" class="js-in" type="number" min="50" step="50" value="${+ib.hajat_mata || 1}">
+      <button class="js-b" data-js="simpanMisi" style="width:100%;margin-top:10px">Simpan misi</button>`;
   else if (k.hajatSah) {
     const sas = +ib.hajat_mata || 1, p = Math.min(1, k.hajat / sas);
     h += `<p class="s"><b>${esc(hj.teks)}</b> · diluluskan ${jsN(sas)} mata · misi tamat ${jsTkh(misiAkhir)}${p < 1 ? ' · <b>' + (k.bakiHari <= 1 ? 'hari terakhir' : 'tinggal ' + k.bakiHari + ' hari') + '</b>, perlu ' + jsN(sas - k.hajat) + ' mata lagi' : ' · <b>berjaya!</b>'}</p><div class="js-bar h"><i style="width:${Math.round(p * 100)}%"></i></div><p class="s">${jsN(Math.min(k.hajat, sas))} / ${jsN(sas)} mata${hj.tuntut ? ' · <b>anak dah tuntut hadiah</b>' : ''}</p>` +
-      (hj.tuntut || p >= 1 ? `<button class="js-b e" data-js="beri" style="width:100%">Dah beri hadiah</button>` : '');
+      (hj.tuntut || p >= 1 ? `<button class="js-b e" data-js="beri" style="width:100%">Dah beri hadiah</button>` : '') +
+      (hj.tuntut ? '' : `<div class="js-lbl" style="margin-top:12px">UBAH MISI</div>
+      <label class="js-lbl" for="jsMisiE" style="display:block">NAMA MISI</label><input id="jsMisiE" class="js-in" maxlength="40" value="${esc(misiNama)}">
+      <label class="js-lbl" for="jsAkhirE" style="display:block">TARIKH MISI TAMAT</label><input id="jsAkhirE" class="js-in" type="date" min="${t}" value="${misiAkhir >= t ? misiAkhir : t}">
+      <label class="js-lbl" for="jsHmE" style="display:block">MATA DIPERLUKAN</label><input id="jsHmE" class="js-in" type="number" min="50" step="50" value="${+ib.hajat_mata || 1}">
+      <button class="js-b" data-js="simpanMisi" style="width:100%;margin-top:10px">Simpan misi</button>`);
   } else {
     const akhir = JS.ui.misiAkhir || (misiAkhir >= t ? misiAkhir : JS_MISI_LALAI[1] >= t ? JS_MISI_LALAI[1] : JSK.tambah(t, 14));
     const baki = Math.max(1, Math.round((JSK.P(akhir) - JSK.P(t)) / 864e5) + 1), cad = Math.max(100, Math.round(baki * jsKadar(c, k) * 0.85 / 50) * 50);
@@ -809,6 +818,11 @@ document.addEventListener('click', async e => {
       if (!akhir || akhir < JSK.S(new Date())) { alert('Pilih tarikh misi tamat (hari ini atau selepasnya).'); return; }
       JS.ui.misiNama = null; JS.ui.misiAkhir = null;
       await kemas({ misi_nama: document.getElementById('jsMisi').value.trim() || 'Misi Cabaran', misi_akhir: akhir, hajat_untuk: c.kid.hajat.t, hajat_status: 'lulus', hajat_mata: v, hajat_mesej: document.getElementById('jsHmesej').value.trim(), hajat_lulus: JSK.S(new Date()), hajat_diberi: false });
+    } else if (act === 'simpanMisi') {
+      const v = Math.max(50, Math.round(+document.getElementById('jsHmE').value || 0)), akhir = document.getElementById('jsAkhirE').value;
+      if (!akhir || akhir < JSK.S(new Date())) { alert('Pilih tarikh misi tamat (hari ini atau selepasnya).'); return; }
+      await kemas({ misi_nama: document.getElementById('jsMisiE').value.trim() || 'Misi Cabaran', misi_akhir: akhir, hajat_mata: v });
+      alert('Misi dikemas kini.');
     } else if (act === 'tolak') {
       await kemas({ hajat_untuk: c.kid.hajat.t, hajat_status: 'tolak', hajat_mesej: document.getElementById('jsHmesej').value.trim() });
     } else if (act === 'beri') {
