@@ -135,7 +135,7 @@ select{padding:9px 10px;font-size:14px;border-width:1.5px}
 }
 </style>
 <script src="huruf.js?v=1"></script>
-<script src="jomsolat-kira.js?v=3"></script>
+<script src="jomsolat-kira.js?v=4"></script>
 <script src="/pwa.js?v=2" defer></script>
 <link rel="stylesheet" href="/kembali.css">
 </head>
@@ -723,11 +723,11 @@ function jsLukis(a) {
   // Hari ini
   h += `<div class="box"><h2>Solat ${esc(a.name)} hari ini</h2><p class="s">Streak ${k.streak} hari penuh · jumlah ${jsN(JSK.jumlah(k.h))} mata${kid.reka ? ' · membina ' + esc(JS_REKA[kid.reka] || kid.reka) : ''}</p><div class="js-w5">` +
     JSK.WAKTU.map(w => { const e = dh.w && dh.w[w]; const cls = dh.cuti ? 'cuti' : e ? 'ok' : '';
-      return `<div class="${cls}">${JSK.NAMA[w]}<br>${dh.cuti ? 'Cuti' : e ? (e.qada ? 'Qada' : '✓') + ' +' + JSK.mataWaktu(t, w, e, ib.sah || {}) : '-'}</div>`; }).join('') + `</div></div>`;
+      return `<div class="${cls}">${JSK.NAMA[w]}<br>${dh.cuti ? 'Cuti' : e ? (e.lupa && !((t + '_' + w) in (ib.sah || {})) ? '⏳ Lupa rekod' : (e.qada ? 'Qada' : e.lupa ? 'Lupa rekod' : '✓') + ' +' + JSK.mataWaktu(t, w, e, ib.sah || {}) + (e.lewat ? ' (lewat -' + e.lewat + ')' : '')) : '-'}</div>`; }).join('') + `</div></div>`;
   // Menunggu pengesahan
   const m = JSK.menunggu(c.hari, ib.sah || {});
-  if (m.length) h += `<div class="box" style="border-color:#f0d49a;background:#fff8e8"><h2>Perlu disahkan</h2><p class="s">Anak tanda solat berjemaah. Sahkan untuk beri mata jemaah.</p>` +
-    m.slice(0, 10).map(r => `<div class="js-row"><span><b>${JSK.NAMA[r.w]}</b> ${jsTkh(r.t).replace(/ \d{4}$/, '')} · ${r.jm === 'masjid' ? 'di masjid/surau (+10)' : 'dengan ibu/ayah (+5)'}</span><span style="display:flex;gap:6px;flex:none"><button class="js-b" data-js="sah" data-k="${r.t}_${r.w}" data-v="1">Sahkan</button><button class="js-b g" data-js="sah" data-k="${r.t}_${r.w}" data-v="0">Bukan</button></span></div>`).join('') + `</div>`;
+  if (m.length) h += `<div class="box" style="border-color:#f0d49a;background:#fff8e8"><h2>Perlu disahkan</h2><p class="s">Solat berjemaah, atau solat yang anak kata dah buat tapi lupa rekod. Sahkan untuk beri mata.</p>` +
+    m.slice(0, 10).map(r => `<div class="js-row"><span><b>${JSK.NAMA[r.w]}</b> ${jsTkh(r.t).replace(/ \d{4}$/, '')} · ${r.lupa ? 'dah solat, lupa rekod (+10)' : r.jm === 'masjid' ? 'di masjid/surau (+10)' : 'dengan ibu/ayah (+5)'}</span><span style="display:flex;gap:6px;flex:none"><button class="js-b" data-js="sah" data-k="${r.t}_${r.w}" data-v="1">Sahkan</button><button class="js-b g" data-js="sah" data-k="${r.t}_${r.w}" data-v="0">Bukan</button></span></div>`).join('') + `</div>`;
   // Hajat
   const hj = kid.hajat;
   const misiNama = ib.misi_nama || JS_MISI_LALAI[0], misiAkhir = ib.misi_akhir || JS_MISI_LALAI[1];
@@ -935,6 +935,6 @@ document.addEventListener('change', e => {
   }
 })();
 </script>
-<script src="cara-guna.js?v=7" data-app="mykids" defer></script>
+<script src="cara-guna.js?v=8" data-app="mykids" defer></script>
 </body>
 </html>

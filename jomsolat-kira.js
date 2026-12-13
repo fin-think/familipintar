@@ -35,13 +35,19 @@
   function sunatMata(w, id) { var x = (SUNAT[w] || []).find(function (s) { return s[0] === id; }); return x ? x[2] : 0; }
   function kunci(t, w) { return t + '_' + w; }
 
+  /* Tolakan lewat: minit selepas masuk waktu -> 0-30: 0 (awal +5), 31-60: -1, 61-120: -2, >120: -3 */
+  function tahapLewat(minit) { return minit <= 30 ? 0 : minit <= 60 ? 1 : minit <= 120 ? 2 : 3; }
+  /* Lupa rekod (dah solat tapi lupa tekan): +10 selepas ibu bapa sahkan; sunat pun dikira selepas disahkan */
+  function lupaSah(t, w, sah) { return !!(sah && sah[kunci(t, w)] === true); }
+
   /* Mata satu waktu. sah: peta pengesahan ibu bapa {'YYYY-MM-DD_asar': true|false} */
   function mataWaktu(t, w, e, sah) {
     if (!e) return 0;
     var m = 0;
-    if (e.qada) m += M.qada;
+    if (e.lupa) { if (!lupaSah(t, w, sah)) return 0; m += M.fardu; }
+    else if (e.qada) m += M.qada;
     else {
-      m += M.fardu + (e.awal ? M.awal : 0) + (w === 'subuh' ? M.subuh : 0);
+      m += M.fardu + (e.awal ? M.awal : 0) - (+e.lewat || 0) + (w === 'subuh' ? M.subuh : 0);
       if (e.jm && sah && sah[kunci(t, w)] === true) m += e.jm === 'masjid' ? M.masjid : M.ibubapa;
     }
     (e.s || []).forEach(function (id) { m += sunatMata(w, id); });
@@ -51,7 +57,8 @@
     if (!d || !d.w) return 0;
     var m = 0; WAKTU.forEach(function (w) { m += mataWaktu(t, w, d.w[w], sah); }); return m;
   }
-  function penuh(d) { return !!(d && d.w && WAKTU.every(function (w) { return d.w[w] && !d.w[w].qada; })); }
+  /* Hari penuh (untuk streak): 5 waktu dalam waktu; lupa rekod dikira hanya selepas disahkan */
+  function penuh(d, t, sah) { return !!(d && d.w && WAKTU.every(function (w) { var e = d.w[w]; return e && !e.qada && (!e.lupa || !t || lupaSah(t, w, sah)); })); }
 
   /* Mata setiap hari termasuk bonus streak. hari: {'YYYY-MM-DD': {cuti, w:{...}}}. Hari ini yang belum lengkap tidak memutuskan streak. */
   function harian(hari, sah, hingga) {
@@ -60,9 +67,9 @@
     while (t <= hingga) {
       var d = hari[t], m = mataHari(t, d, sah), bonus = 0;
       if (d && d.cuti) { /* cuti: tiada mata, streak kekal */ }
-      else if (penuh(d)) { streak++; if (streak % 7 === 0) bonus += M.minggu; if (streak === 30) bonus += M.bulan; }
+      else if (penuh(d, t, sah)) { streak++; if (streak % 7 === 0) bonus += M.minggu; if (streak === 30) bonus += M.bulan; }
       else if (t < hingga) streak = 0;
-      per[t] = { mata: m + bonus, bonus: bonus, penuh: penuh(d) };
+      per[t] = { mata: m + bonus, bonus: bonus, penuh: penuh(d, t, sah) };
       t = tambah(t, 1);
     }
     return { per: per, streak: streak };
@@ -75,7 +82,7 @@
     var out = [];
     Object.keys(hari || {}).sort().reverse().forEach(function (t) {
       var d = hari[t]; if (!d || !d.w) return;
-      WAKTU.forEach(function (w) { var e = d.w[w]; if (e && e.jm && !e.qada && !(sah && kunci(t, w) in sah)) out.push({ t: t, w: w, jm: e.jm, at: e.t }); });
+      WAKTU.forEach(function (w) { var e = d.w[w]; if (e && (e.lupa || (e.jm && !e.qada)) && !(sah && kunci(t, w) in sah)) out.push({ t: t, w: w, jm: e.jm || '', lupa: !!e.lupa, at: e.t }); });
     });
     return out;
   }
@@ -90,5 +97,5 @@
   }
 
   G.JSK = { WAKTU: WAKTU, NAMA: NAMA, SUNAT: SUNAT, M: M, RAYA: RAYA, RAMADHAN: RAMADHAN, P: P, S: S, tambah: tambah, waktuSolat: waktuSolat,
-    mataWaktu: mataWaktu, mataHari: mataHari, penuh: penuh, harian: harian, jumlah: jumlah, menunggu: menunggu, kunci: kunci, pusingan: pusingan };
+    mataWaktu: mataWaktu, mataHari: mataHari, penuh: penuh, harian: harian, jumlah: jumlah, menunggu: menunggu, tahapLewat: tahapLewat, kunci: kunci, pusingan: pusingan };
 })(typeof window !== 'undefined' ? window : globalThis);
