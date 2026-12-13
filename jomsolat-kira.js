@@ -80,6 +80,15 @@
     return out;
   }
 
+  /* Masjid semasa (pusingan n). n=0: masjid pertama, medan asal (sampai Raya).
+     n>=1: ib.mk[n] = {mata, akhir, didedah}; mula = tarikh anak mula bina (mulaKe). */
+  function pusingan(ib, n, mulaAnak, mulaKe) {
+    ib = ib || {}; n = +n || 0;
+    if (!n) return { n: 0, mula: ib.masjid_mula || mulaAnak, akhir: RAYA, mata: +ib.masjid_mata || 4000, didedah: ib.didedah || '', ada: true };
+    var r = (ib.mk || {})[n] || {};
+    return { n: n, mula: mulaKe || mulaAnak, akhir: r.akhir || null, mata: +r.mata || 4000, didedah: r.didedah || '', ada: !!r.mata };
+  }
+
   G.JSK = { WAKTU: WAKTU, NAMA: NAMA, SUNAT: SUNAT, M: M, RAYA: RAYA, RAMADHAN: RAMADHAN, P: P, S: S, tambah: tambah, waktuSolat: waktuSolat,
-    mataWaktu: mataWaktu, mataHari: mataHari, penuh: penuh, harian: harian, jumlah: jumlah, menunggu: menunggu, kunci: kunci };
+    mataWaktu: mataWaktu, mataHari: mataHari, penuh: penuh, harian: harian, jumlah: jumlah, menunggu: menunggu, kunci: kunci, pusingan: pusingan };
 })(typeof window !== 'undefined' ? window : globalThis);
