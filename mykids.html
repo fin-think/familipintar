@@ -624,7 +624,7 @@ const JSK = window.JSK;
 const JS = { links: null, c: {}, ui: {} };
 const JS_JENIS = [['belajar','Belajar',30],['asas','Asas',55],['rajin','Rajin',95],['hebat','Hebat',150]];
 const JS_SAS = [3000, 4000, 5000, 7000];
-const JS_HAJAT_AKHIR = '2027-01-03';
+const JS_MISI_LALAI = ['Cabaran Cuti Sekolah', '2027-01-03'];   // cadangan awal; ibu bapa boleh tukar nama & tarikh tamat
 const jsBln = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const jsTkh = t => { const d = JSK.P(t); return d.getDate() + ' ' + jsBln[d.getMonth()] + ' ' + d.getFullYear(); };
 const jsN = n => Number(n || 0).toLocaleString('en');
@@ -684,18 +684,22 @@ function jsLukis(a) {
     m.slice(0, 10).map(r => `<div class="js-row"><span><b>${JSK.NAMA[r.w]}</b> ${jsTkh(r.t).replace(/ \d{4}$/, '')} · ${r.jm === 'masjid' ? 'di masjid/surau (+10)' : 'dengan ibu/ayah (+5)'}</span><span style="display:flex;gap:6px;flex:none"><button class="js-b" data-js="sah" data-k="${r.t}_${r.w}" data-v="1">Sahkan</button><button class="js-b g" data-js="sah" data-k="${r.t}_${r.w}" data-v="0">Bukan</button></span></div>`).join('') + `</div>`;
   // Hajat
   const hj = kid.hajat;
-  h += `<div class="box"><h2>Hadiah cuti sekolah</h2>`;
+  const misiNama = ib.misi_nama || JS_MISI_LALAI[0], misiAkhir = ib.misi_akhir || JS_MISI_LALAI[1];
+  h += `<div class="box"><h2>Misi Cabaran${k.hajatSah ? ': ' + esc(misiNama) : ''}</h2>`;
   if (!hj) h += `<p class="s">${esc(a.name)} belum tulis hajat dalam JomSolat.</p>`;
   else if (ib.hajat_untuk === hj.t && ib.hajat_diberi) h += `<p class="s"><b>${esc(hj.teks)}</b>: hadiah dah diberi. Anak boleh tulis hajat baru.</p>`;
   else if (k.hajatSah) {
     const sas = +ib.hajat_mata || 1, p = Math.min(1, k.hajat / sas);
-    h += `<p class="s"><b>${esc(hj.teks)}</b> · diluluskan ${jsN(sas)} mata</p><div class="js-bar h"><i style="width:${Math.round(p * 100)}%"></i></div><p class="s">${jsN(Math.min(k.hajat, sas))} / ${jsN(sas)} mata${hj.tuntut ? ' · <b>anak dah tuntut hadiah</b>' : ''}</p>` +
+    h += `<p class="s"><b>${esc(hj.teks)}</b> · diluluskan ${jsN(sas)} mata · misi tamat ${jsTkh(misiAkhir)}${t > misiAkhir && p < 1 ? ' (<b>dah tamat</b>)' : ''}</p><div class="js-bar h"><i style="width:${Math.round(p * 100)}%"></i></div><p class="s">${jsN(Math.min(k.hajat, sas))} / ${jsN(sas)} mata${hj.tuntut ? ' · <b>anak dah tuntut hadiah</b>' : ''}</p>` +
       (hj.tuntut || p >= 1 ? `<button class="js-b e" data-js="beri" style="width:100%">Dah beri hadiah</button>` : '');
   } else {
-    const baki = Math.max(1, Math.round((JSK.P(JS_HAJAT_AKHIR) - JSK.P(t)) / 864e5) + 1), cad = Math.max(100, Math.round(baki * jsKadar(c, k) * 0.85 / 50) * 50);
+    const akhir = JS.ui.misiAkhir || (misiAkhir >= t ? misiAkhir : JS_MISI_LALAI[1] >= t ? JS_MISI_LALAI[1] : JSK.tambah(t, 14));
+    const baki = Math.max(1, Math.round((JSK.P(akhir) - JSK.P(t)) / 864e5) + 1), cad = Math.max(100, Math.round(baki * jsKadar(c, k) * 0.85 / 50) * 50);
     h += `<p class="s">${esc(a.name)} nak: <b style="font-size:17px;color:var(--ink)">${esc(hj.teks)}</b>${ib.hajat_untuk === hj.t && ib.hajat_status === 'tolak' ? ' · anda minta tukar' : ''}</p>
+      <label class="js-lbl" for="jsMisi" style="display:block">NAMA MISI CABARAN</label><input id="jsMisi" class="js-in" maxlength="40" value="${esc(JS.ui.misiNama != null ? JS.ui.misiNama : misiNama)}" placeholder="Contoh: Cabaran Cuti Sekolah">
+      <label class="js-lbl" for="jsAkhir" style="display:block">TARIKH MISI TAMAT</label><input id="jsAkhir" class="js-in" type="date" min="${t}" value="${akhir}" data-jsakhir="1">
       <label class="js-lbl" for="jsHm" style="display:block">MATA DIPERLUKAN</label><input id="jsHm" class="js-in" type="number" min="50" step="50" value="${cad}">
-      <p class="nota" style="margin-top:0">Cadangan ${jsN(cad)} mata: ${baki} hari lagi sebelum sekolah buka (4 Jan) pada kadar ±${jsKadar(c, k)} mata sehari.</p>
+      <p class="nota" style="margin-top:0">Cadangan ${jsN(cad)} mata: ${baki} hari sehingga ${jsTkh(akhir)} pada kadar ±${jsKadar(c, k)} mata sehari.</p>
       <input id="jsHmesej" class="js-in" maxlength="80" placeholder="Pesan untuk anak (pilihan)" aria-label="Pesan untuk anak">
       <div style="display:flex;gap:8px"><button class="js-b" data-js="lulus" style="flex:1">Luluskan</button><button class="js-b g" data-js="tolak" style="flex:1">Minta tukar</button></div>`;
   }
@@ -715,6 +719,11 @@ function jsLukis(a) {
   h += `<p class="nota" style="text-align:center">JomSolat dipautkan ${ib.dipaut ? 'sejak ' + jsTkh(JSK.S(new Date(ib.dipaut))) : ''} · <a href="#" data-js="putus">Putuskan pautan</a></p>`;
   el.innerHTML = h;
 }
+document.addEventListener('change', e => {
+  if (!e.target.dataset || !e.target.dataset.jsakhir) return;
+  JS.ui.misiAkhir = e.target.value; const m = document.getElementById('jsMisi'); if (m) JS.ui.misiNama = m.value;
+  jsLukis(S.anak[S.i]);
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-js]'); if (!b) return;
   e.preventDefault();
@@ -736,8 +745,10 @@ document.addEventListener('click', async e => {
       const sah = Object.assign({}, c.l.ib.sah || {}); sah[b.dataset.k] = b.dataset.v === '1';
       await updateDoc(ibRef, { ['sah.' + b.dataset.k]: b.dataset.v === '1' }); c.l.ib.sah = sah;
     } else if (act === 'lulus') {
-      const v = Math.max(50, Math.round(+document.getElementById('jsHm').value || 0));
-      await kemas({ hajat_untuk: c.kid.hajat.t, hajat_status: 'lulus', hajat_mata: v, hajat_mesej: document.getElementById('jsHmesej').value.trim(), hajat_lulus: JSK.S(new Date()), hajat_diberi: false });
+      const v = Math.max(50, Math.round(+document.getElementById('jsHm').value || 0)), akhir = document.getElementById('jsAkhir').value;
+      if (!akhir || akhir < JSK.S(new Date())) { alert('Pilih tarikh misi tamat (hari ini atau selepasnya).'); return; }
+      JS.ui.misiNama = null; JS.ui.misiAkhir = null;
+      await kemas({ misi_nama: document.getElementById('jsMisi').value.trim() || 'Misi Cabaran', misi_akhir: akhir, hajat_untuk: c.kid.hajat.t, hajat_status: 'lulus', hajat_mata: v, hajat_mesej: document.getElementById('jsHmesej').value.trim(), hajat_lulus: JSK.S(new Date()), hajat_diberi: false });
     } else if (act === 'tolak') {
       await kemas({ hajat_untuk: c.kid.hajat.t, hajat_status: 'tolak', hajat_mesej: document.getElementById('jsHmesej').value.trim() });
     } else if (act === 'beri') {
