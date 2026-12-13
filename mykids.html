@@ -24,7 +24,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
 .anak button.on{border-color:var(--dunia);background:#e0f2fe;color:#075985}
 .ringkas{margin:14px 0;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .ringkas h1{margin:0;font-size:24px}.ringkas p{margin:4px 0 0;color:var(--mut);font-size:16px}
-.tab{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#fff;margin-bottom:14px}
+.tab{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#fff;margin-bottom:14px}
 .tab button {
   border: 0;
   background: none;
@@ -38,7 +38,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
   justify-content: center;
   gap: 8px;
 }
-.tab button.on.d{background:var(--dunia);color:#fff}.tab button.on.a{background:var(--akh);color:#fff}
+.tab button.on.d{background:var(--dunia);color:#fff}.tab button.on.a{background:var(--akh);color:#fff}.tab button.on.s{background:#0f5b4f;color:#fff}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .box h2{margin:0 0 4px;font-size:19px}.box .s{margin:0 0 10px;color:var(--mut);font-size:14px}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f1f5f9;font-size:16px;cursor:pointer}
@@ -65,6 +65,22 @@ select{width:100%;padding:11px;border:2px solid var(--line);border-radius:10px;f
 .pbar{margin:8px 0}.pbar div.t{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
 .pbar div.b{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:4px}
 .pbar div.b i{display:block;height:100%;background:var(--akh)}
+/* ===== Tab Solat (JomSolat) ===== */
+.js-w5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.js-w5 div{border-radius:10px;padding:7px 2px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.3;background:#f1f5f9;color:#64748b}
+.js-w5 .ok{background:#dff0eb;color:#0f5b4f}.js-w5 .cuti{background:#efe3f6;color:#6a3d83}
+.js-bar{height:10px;border-radius:99px;background:#efe6d2;overflow:hidden;margin:6px 0}.js-bar i{display:block;height:100%;background:#e0a43b}
+.js-bar.h i{background:#1d8a77}
+.js-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:15px}
+.js-row:first-of-type{border-top:0}
+.js-b{border:0;border-radius:10px;padding:10px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:#0f5b4f;color:#fff}
+.js-b.g{background:#fff;color:var(--ink);border:2px solid var(--line)}.js-b.e{background:#f5c451;color:#1e293b}
+.js-cips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.js-cips button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 2px;font:800 13.5px inherit;font-family:inherit;cursor:pointer}
+.js-cips button.on{background:#0f5b4f;border-color:#0f5b4f;color:#fff}
+.js-in{width:100%;padding:11px;border:2px solid var(--line);border-radius:10px;font:700 15px inherit;font-family:inherit;margin:4px 0 8px;box-sizing:border-box}
+.js-ang{border-radius:10px;padding:10px 12px;font-size:14px;font-weight:800;margin-top:8px}
+.js-lbl{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mut);margin:10px 0 4px}
   
 
 .mk-kepala,.mk-anak-pilih{display:none}
@@ -118,6 +134,7 @@ select{padding:9px 10px;font-size:14px;border-width:1.5px}
 }
 </style>
 <script src="huruf.js?v=1"></script>
+<script src="jomsolat-kira.js?v=1"></script>
 <script src="/pwa.js?v=2" defer></script>
 <link rel="stylesheet" href="/kembali.css">
 </head>
@@ -145,6 +162,12 @@ select{padding:9px 10px;font-size:14px;border-width:1.5px}
     </svg>
     Akhirat
   </button>
+  <button class="s" id="tS">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-right:6px;">
+      <path d="M4 21V12h16v9"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M12 4v3"/><path d="M10 21v-4h4v4"/>
+    </svg>
+    Solat
+  </button>
 </div>
     <div id="isi"></div>
   </div>
@@ -153,7 +176,7 @@ select{padding:9px 10px;font-size:14px;border-width:1.5px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html", URL_MYTADBIR = "mytadbir.html";
 const URL_JURNAL = "myjurnal.html?bahagian=utama#anakku"; // Tambahan URL direct ke Timeline Zuriat
@@ -256,7 +279,7 @@ const AKHIRAT = [
 ];
 
 // ---------- LOGIK ----------
-const S = { anak:[], i:0, tab:'dunia', plan:{ker:'',tick:{}}, jurnal_unlocked: [] };
+const S = { anak:[], i:0, tab: new URLSearchParams(location.search).get('pautjs') ? 'solat' : 'dunia', plan:{ker:'',tick:{}}, jurnal_unlocked: [] };
 const tahun = new Date().getFullYear();
 const tahap = u => u<4?['bayi','Bayi / kanak-kanak']:u<7?['pra','Prasekolah']:u<=12?['rendah','Tahun '+(u-6)]:u<=17?['menengah','Tingkatan '+(u-12)]:u<=19?['prau','Pra-U / Diploma']:['ipt','IPT / bekerja'];
 const umurSebenar = d => { const n=new Date(),b=new Date(d); let u=n.getFullYear()-b.getFullYear(); if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())) u--; return u; };
@@ -347,9 +370,11 @@ function render() {
   }
   const u = tahun - new Date(a.dob).getFullYear(), tp = tahap(u);
   document.getElementById('ringkas').innerHTML = `<h1>${esc(a.name)}</h1><p>${umurSebenar(a.dob)} tahun · ${tp[1]} · ${S.anak.length} anak dalam senarai</p>`;
-  document.getElementById('pers').innerHTML = S.tab==='dunia' ? persBox(a) : akhiratBox(a, umurSebenar(a.dob));
+  document.getElementById('pers').innerHTML = S.tab==='dunia' ? persBox(a) : S.tab==='solat' ? '' : akhiratBox(a, umurSebenar(a.dob));
   document.getElementById('tD').className = 'd' + (S.tab==='dunia'?' on':'');
   document.getElementById('tA').className = 'a' + (S.tab==='akhirat'?' on':'');
+  document.getElementById('tS').className = 's' + (S.tab==='solat'?' on':'');
+  if (S.tab==='solat') { muatSolat(a); return; }
   document.getElementById('isi').innerHTML = S.tab==='dunia' ? dunia(a,u,tp[0]) : akhirat(u);
 }
 
@@ -593,8 +618,154 @@ document.addEventListener('click', async e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-i]'); if (b) pilih(+b.dataset.i);
 });
+// ===================== TAB SOLAT (JomSolat) =====================
+// App anak: jomsolat.familipintar.com. Data: jomsolat_ibubapa/{kid_uid} (ibu bapa tulis), jomsolat_anak/{kid_uid}(+/hari) (anak tulis), jomsolat_rahsia/{kid_uid} (hadiah rahsia, anak tak boleh baca).
+const JSK = window.JSK;
+const JS = { links: null, c: {}, ui: {} };
+const JS_JENIS = [['belajar','Belajar',30],['asas','Asas',55],['rajin','Rajin',95],['hebat','Hebat',150]];
+const JS_SAS = [3000, 4000, 5000, 7000];
+const JS_HAJAT_AKHIR = '2027-01-03';
+const jsBln = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const jsTkh = t => { const d = JSK.P(t); return d.getDate() + ' ' + jsBln[d.getMonth()] + ' ' + d.getFullYear(); };
+const jsN = n => Number(n || 0).toLocaleString('en');
+async function jsLinks() {
+  if (JS.links) return JS.links;
+  const q = await getDocs(query(collection(db, 'jomsolat_ibubapa'), where('owner_uid', '==', S.uid)));
+  JS.links = {}; q.forEach(d => { const x = d.data(); if (x.nod_id) JS.links[x.nod_id] = { kid: d.id, ib: x }; });
+  return JS.links;
+}
+async function muatSolat(a) {
+  if (JS.ui.anak !== a.id) JS.ui = { anak: a.id };
+  const el = document.getElementById('isi');
+  if (!JS.c[a.id]) el.innerHTML = '<div class="box">Memuatkan rekod solat...</div>'; else jsLukis(a);
+  try {
+    const L = await jsLinks(), l = L[a.id];
+    if (!l) { delete JS.c[a.id]; if (S.tab === 'solat' && S.anak[S.i].id === a.id) el.innerHTML = jsPautBox(a); return; }
+    const [kd, hs, rs] = await Promise.all([getDoc(doc(db, 'jomsolat_anak', l.kid)), getDocs(collection(db, 'jomsolat_anak', l.kid, 'hari')), getDoc(doc(db, 'jomsolat_rahsia', l.kid))]);
+    const hari = {}; hs.forEach(d => { hari[d.id] = d.data(); });
+    JS.c[a.id] = { l, kid: kd.exists() ? kd.data() : {}, hari, rahsia: rs.exists() ? (rs.data().hadiah || '') : '' };
+    if (S.tab === 'solat' && S.anak[S.i].id === a.id) jsLukis(a);
+  } catch (e) { el.innerHTML = `<div class="box">Gagal memuatkan rekod solat: ${esc(e.message)}</div>`; }
+}
+function jsPautBox(a) {
+  const kod = (new URLSearchParams(location.search).get('pautjs') || '').replace(/\D/g, '').slice(0, 6);
+  return `<div class="box"><h2>JomSolat untuk ${esc(a.name)}</h2>
+  <p class="s">App solat anak: setiap solat menambah bata masjid. Anak kumpul mata untuk hadiah yang dia pilih, dan masjid yang siap membuka hadiah misteri daripada anda. Percuma.</p>
+  <ol style="margin:0 0 6px;padding-left:20px;font-size:15px"><li>Buka <a href="https://jomsolat.familipintar.com/" target="_blank" rel="noopener"><b>jomsolat.familipintar.com</b></a> di telefon anak</li><li>Di app anak: <b>Tetapan › Pautkan dengan ibu bapa</b></li><li>Imbas QR dengan kamera telefon anda, atau taip kod 6 digit di bawah</li></ol>
+  <label class="js-lbl" for="jsKod" style="display:block">KOD 6 DIGIT DARIPADA APP ANAK</label>
+  <input id="jsKod" class="js-in" inputmode="numeric" maxlength="6" placeholder="Contoh: 482731" value="${kod}" style="font-size:20px;letter-spacing:.15em">
+  <button class="js-b" data-js="paut" style="width:100%">Pautkan JomSolat dengan ${esc(a.name)}</button>
+  <p class="nota">Anak tak perlu akaun. Rekod solat anak disegerakkan ke sini selepas dipautkan.</p></div>`;
+}
+function jsKira(c) {
+  const ib = c.l.ib, t = JSK.S(new Date()), h = JSK.harian(c.hari, ib.sah || {}, t);
+  const mula = ib.masjid_mula || c.kid.mula || t;
+  const masjid = JSK.jumlah(h, mula, JSK.RAYA), hj = c.kid.hajat;
+  const hajatSah = hj && ib.hajat_untuk === hj.t && ib.hajat_status === 'lulus';
+  const hajat = hajatSah ? JSK.jumlah(h, ib.hajat_lulus || hj.d, null) : 0;
+  const hariAda = Object.keys(h.per).length, purata = hariAda >= 3 ? JSK.jumlah(h) / hariAda : 0;
+  return { t, h, mula, masjid, hajat, hajatSah, purata, streak: h.streak };
+}
+function jsKadar(c, k) {
+  const j = JS.ui.jenis || c.l.ib.jenis || 'asas', J = JS_JENIS.find(x => x[0] === j) || JS_JENIS[1];
+  return k.purata >= 10 ? Math.round(k.purata) : J[2];
+}
+function jsLukis(a) {
+  const c = JS.c[a.id], el = document.getElementById('isi'); if (!c) return;
+  const ib = c.l.ib, kid = c.kid, k = jsKira(c), t = k.t, dh = c.hari[t] || {};
+  let h = '';
+  // Hari ini
+  h += `<div class="box"><h2>Solat ${esc(a.name)} hari ini</h2><p class="s">Streak ${k.streak} hari penuh · jumlah ${jsN(JSK.jumlah(k.h))} mata${kid.reka ? ' · membina masjid ' + esc(kid.reka) : ''}</p><div class="js-w5">` +
+    JSK.WAKTU.map(w => { const e = dh.w && dh.w[w]; const cls = dh.cuti ? 'cuti' : e ? 'ok' : '';
+      return `<div class="${cls}">${JSK.NAMA[w]}<br>${dh.cuti ? 'Cuti' : e ? (e.qada ? 'Qada' : '✓') + ' +' + JSK.mataWaktu(t, w, e, ib.sah || {}) : '-'}</div>`; }).join('') + `</div></div>`;
+  // Menunggu pengesahan
+  const m = JSK.menunggu(c.hari, ib.sah || {});
+  if (m.length) h += `<div class="box" style="border-color:#f0d49a;background:#fff8e8"><h2>Perlu disahkan</h2><p class="s">Anak tanda solat berjemaah. Sahkan untuk beri mata jemaah.</p>` +
+    m.slice(0, 10).map(r => `<div class="js-row"><span><b>${JSK.NAMA[r.w]}</b> ${jsTkh(r.t).replace(/ \d{4}$/, '')} · ${r.jm === 'masjid' ? 'di masjid/surau (+10)' : 'dengan ibu/ayah (+5)'}</span><span style="display:flex;gap:6px;flex:none"><button class="js-b" data-js="sah" data-k="${r.t}_${r.w}" data-v="1">Sahkan</button><button class="js-b g" data-js="sah" data-k="${r.t}_${r.w}" data-v="0">Bukan</button></span></div>`).join('') + `</div>`;
+  // Hajat
+  const hj = kid.hajat;
+  h += `<div class="box"><h2>Hadiah cuti sekolah</h2>`;
+  if (!hj) h += `<p class="s">${esc(a.name)} belum tulis hajat dalam JomSolat.</p>`;
+  else if (ib.hajat_untuk === hj.t && ib.hajat_diberi) h += `<p class="s"><b>${esc(hj.teks)}</b>: hadiah dah diberi. Anak boleh tulis hajat baru.</p>`;
+  else if (k.hajatSah) {
+    const sas = +ib.hajat_mata || 1, p = Math.min(1, k.hajat / sas);
+    h += `<p class="s"><b>${esc(hj.teks)}</b> · diluluskan ${jsN(sas)} mata</p><div class="js-bar h"><i style="width:${Math.round(p * 100)}%"></i></div><p class="s">${jsN(Math.min(k.hajat, sas))} / ${jsN(sas)} mata${hj.tuntut ? ' · <b>anak dah tuntut hadiah</b>' : ''}</p>` +
+      (hj.tuntut || p >= 1 ? `<button class="js-b e" data-js="beri" style="width:100%">Dah beri hadiah</button>` : '');
+  } else {
+    const baki = Math.max(1, Math.round((JSK.P(JS_HAJAT_AKHIR) - JSK.P(t)) / 864e5) + 1), cad = Math.max(100, Math.round(baki * jsKadar(c, k) * 0.85 / 50) * 50);
+    h += `<p class="s">${esc(a.name)} nak: <b style="font-size:17px;color:var(--ink)">${esc(hj.teks)}</b>${ib.hajat_untuk === hj.t && ib.hajat_status === 'tolak' ? ' · anda minta tukar' : ''}</p>
+      <label class="js-lbl" for="jsHm" style="display:block">MATA DIPERLUKAN</label><input id="jsHm" class="js-in" type="number" min="50" step="50" value="${cad}">
+      <p class="nota" style="margin-top:0">Cadangan ${jsN(cad)} mata: ${baki} hari lagi sebelum sekolah buka (4 Jan) pada kadar ±${jsKadar(c, k)} mata sehari.</p>
+      <input id="jsHmesej" class="js-in" maxlength="80" placeholder="Pesan untuk anak (pilihan)" aria-label="Pesan untuk anak">
+      <div style="display:flex;gap:8px"><button class="js-b" data-js="lulus" style="flex:1">Luluskan</button><button class="js-b g" data-js="tolak" style="flex:1">Minta tukar</button></div>`;
+  }
+  h += `</div>`;
+  // Masjid misteri
+  const jenis = JS.ui.jenis || ib.jenis || 'asas', sas = +(JS.ui.sas || ib.masjid_mata || 4000), kadar = k.purata >= 10 && !JS.ui.jenis ? Math.round(k.purata) : (JS_JENIS.find(x => x[0] === jenis) || JS_JENIS[1])[2];
+  const baki = Math.max(0, sas - k.masjid), hari = Math.ceil(baki / kadar), siap = JSK.tambah(t, hari), sempat = siap <= JSK.RAYA, frac = Math.min(1, k.masjid / sas);
+  h += `<div class="box"><h2>Masjid Misteri</h2><p class="s">Hadiah rahsia: anak tak nampak sehingga anda dedahkan bila masjid siap (sasaran sebelum Raya, 10 Mac 2027).</p>
+    <div class="js-bar"><i style="width:${Math.round(frac * 100)}%"></i></div><p class="s">${Math.floor(frac * 100)}/100 bata · ${jsN(k.masjid)} / ${jsN(sas)} mata</p>
+    <label class="js-lbl" for="jsRahsia" style="display:block">HADIAH RAHSIA</label><input id="jsRahsia" class="js-in" maxlength="60" value="${esc(JS.ui.rahsia != null ? JS.ui.rahsia : c.rahsia)}" placeholder="Contoh: Jam tangan + makan di luar">
+    <div class="js-lbl">JENIS ANAK (UNTUK ANGGARAN)</div><div class="js-cips">${JS_JENIS.map(j => `<button data-js="jenis" data-v="${j[0]}" class="${j[0] === jenis ? 'on' : ''}">${j[1]}</button>`).join('')}</div>
+    <div class="js-lbl">SASARAN MATA</div><div class="js-cips">${JS_SAS.map(v => `<button data-js="sas" data-v="${v}" class="${v === sas ? 'on' : ''}">${jsN(v)}</button>`).join('')}</div>
+    <div class="js-ang" style="background:${sempat ? '#dff0eb;color:#0f5b4f' : '#fde4dc;color:#8a2b12'}">${baki ? `Anggaran siap: ${jsTkh(siap)} (${hari} hari, ±${kadar} mata sehari) · ${sempat ? 'sempat sebelum Raya' : 'lepas Raya, kurangkan sasaran'}` : 'Masjid dah siap!'}</div>
+    <button class="js-b" data-js="simpanM" style="width:100%;margin-top:10px">Simpan hadiah &amp; sasaran</button>
+    ${frac >= 1 && !ib.didedah ? `<button class="js-b e" data-js="dedah" style="width:100%;margin-top:8px">Dedahkan hadiah kepada ${esc(a.name)}</button>` : ''}
+    ${ib.didedah ? `<p class="nota">Hadiah dah didedahkan: <b>${esc(ib.didedah)}</b></p>` : ''}</div>`;
+  h += `<p class="nota" style="text-align:center">JomSolat dipautkan ${ib.dipaut ? 'sejak ' + jsTkh(JSK.S(new Date(ib.dipaut))) : ''} · <a href="#" data-js="putus">Putuskan pautan</a></p>`;
+  el.innerHTML = h;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-js]'); if (!b) return;
+  e.preventDefault();
+  const a = S.anak[S.i], c = JS.c[a.id], act = b.dataset.js;
+  const ibRef = c ? doc(db, 'jomsolat_ibubapa', c.l.kid) : null;
+  const kemas = async (d) => { await updateDoc(ibRef, d); Object.assign(c.l.ib, d); };
+  try {
+    if (act === 'paut') {
+      const kod = (document.getElementById('jsKod').value || '').replace(/\D/g, '');
+      if (kod.length !== 6) { alert('Masukkan kod 6 digit daripada app JomSolat anak.'); return; }
+      b.disabled = true; b.textContent = 'Memautkan...';
+      const k = await getDoc(doc(db, 'jomsolat_kod', kod));
+      if (!k.exists() || (k.data().luput || 0) < Date.now()) { alert('Kod tidak sah atau sudah tamat. Minta anak tekan "Pautkan" semula untuk kod baru.'); render(); return; }
+      await setDoc(doc(db, 'jomsolat_ibubapa', k.data().kid_uid), { owner_uid: S.uid, nod_id: a.id, nama_anak: a.name, kod, jenis: 'asas', masjid_mata: 4000, sah: {}, dipaut: Date.now() });
+      JS.links = null; history.replaceState(null, '', location.pathname); await muatSolat(a); return;
+    }
+    if (!c) return;
+    if (act === 'sah') {
+      const sah = Object.assign({}, c.l.ib.sah || {}); sah[b.dataset.k] = b.dataset.v === '1';
+      await updateDoc(ibRef, { ['sah.' + b.dataset.k]: b.dataset.v === '1' }); c.l.ib.sah = sah;
+    } else if (act === 'lulus') {
+      const v = Math.max(50, Math.round(+document.getElementById('jsHm').value || 0));
+      await kemas({ hajat_untuk: c.kid.hajat.t, hajat_status: 'lulus', hajat_mata: v, hajat_mesej: document.getElementById('jsHmesej').value.trim(), hajat_lulus: JSK.S(new Date()), hajat_diberi: false });
+    } else if (act === 'tolak') {
+      await kemas({ hajat_untuk: c.kid.hajat.t, hajat_status: 'tolak', hajat_mesej: document.getElementById('jsHmesej').value.trim() });
+    } else if (act === 'beri') {
+      await kemas({ hajat_diberi: true });
+    } else if (act === 'jenis' || act === 'sas') {
+      JS.ui.rahsia = document.getElementById('jsRahsia').value;
+      JS.ui[act] = act === 'sas' ? +b.dataset.v : b.dataset.v;
+    } else if (act === 'simpanM') {
+      const r = document.getElementById('jsRahsia').value.trim();
+      await setDoc(doc(db, 'jomsolat_rahsia', c.l.kid), { owner_uid: S.uid, hadiah: r, dikemas: Date.now() });
+      c.rahsia = r; JS.ui.rahsia = null;
+      await kemas({ jenis: JS.ui.jenis || c.l.ib.jenis || 'asas', masjid_mata: +(JS.ui.sas || c.l.ib.masjid_mata || 4000) });
+      alert('Disimpan. Anak tak nampak hadiah rahsia sehingga anda dedahkan.');
+    } else if (act === 'dedah') {
+      if (!c.rahsia) { alert('Isi dan simpan hadiah rahsia dahulu.'); return; }
+      if (!confirm('Dedahkan hadiah "' + c.rahsia + '" kepada ' + a.name + '?')) return;
+      await kemas({ didedah: c.rahsia });
+    } else if (act === 'putus') {
+      if (!confirm('Putuskan pautan JomSolat dengan ' + a.name + '? Rekod dalam telefon anak kekal.')) return;
+      await deleteDoc(ibRef); delete JS.c[a.id]; JS.links = null; await muatSolat(a); return;
+    }
+    jsLukis(a);
+  } catch (err) { alert('Gagal: ' + err.message); render(); }
+});
+
 document.getElementById('tD').onclick = () => { S.tab='dunia'; render(); };
 document.getElementById('tA').onclick = () => { S.tab='akhirat'; render(); };
+document.getElementById('tS').onclick = () => { S.tab='solat'; render(); };
 document.addEventListener('change', e => {
   if (e.target.id==='ker') { S.plan.ker = e.target.value; render(); simpan(); }
   else if (e.target.id==='tier') { S.plan.tier = e.target.value; render(); simpan(); }
@@ -611,7 +782,7 @@ document.addEventListener('change', e => {
 <script>
 // Mobile: bila tukar tab Dunia/Akhirat semasa tab melekat di atas, bawa kandungan baru ke permulaan (bukan di tengah).
 (function () { var hd = document.querySelector('header'); var set = function () { if (hd) document.documentElement.style.setProperty('--hd', hd.offsetHeight + 'px'); }; set(); window.addEventListener('resize', set); })();
-['tD','tA'].forEach(function (id) {
+['tD','tA','tS'].forEach(function (id) {
   var b = document.getElementById(id); if (!b) return;
   b.addEventListener('click', function () {
     if (window.innerWidth > 767) return;

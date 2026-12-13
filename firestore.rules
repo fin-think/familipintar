@@ -437,6 +437,40 @@ match /nowsihat_klien/{pid} {
       allow delete: if milikSaya();
     }
 
+    // ===== JomSolat (jomsolat.familipintar.com) =====
+    // Anak guna log masuk tanpa nama (anonymous). Ibu bapa pautkan melalui kod 6 digit (tamat 15 minit).
+    function jsIb(k) { return get(/databases/$(database)/documents/jomsolat_ibubapa/$(k)).data; }
+    function jsAdaIb(k) { return exists(/databases/$(database)/documents/jomsolat_ibubapa/$(k)); }
+    function jsBoleh(k) { return login() && (k == request.auth.uid || (jsAdaIb(k) && jsIb(k).owner_uid == request.auth.uid)); }
+    match /jomsolat_kod/{kod} {
+      allow get: if login();
+      allow create, update: if login() && request.resource.data.kid_uid == request.auth.uid;
+      allow delete: if login() && resource.data.kid_uid == request.auth.uid;
+    }
+    match /jomsolat_anak/{k} {
+      allow read: if jsBoleh(k);
+      allow write: if login() && k == request.auth.uid;
+      match /hari/{t} {
+        allow read: if jsBoleh(k);
+        allow write: if login() && k == request.auth.uid;
+      }
+    }
+    match /jomsolat_ibubapa/{k} {
+      allow read: if login() && (k == request.auth.uid || resource.data.owner_uid == request.auth.uid);
+      allow create: if login() && request.resource.data.owner_uid == request.auth.uid
+        && request.resource.data.kod is string
+        && get(/databases/$(database)/documents/jomsolat_kod/$(request.resource.data.kod)).data.kid_uid == k
+        && get(/databases/$(database)/documents/jomsolat_kod/$(request.resource.data.kod)).data.luput > request.time.toMillis();
+      allow update: if milikSaya() && bakalMilikSaya();
+      allow delete: if login() && (resource.data.owner_uid == request.auth.uid || k == request.auth.uid);
+    }
+    match /jomsolat_rahsia/{k} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow create: if bakalMilikSaya();
+      allow update: if milikSaya() && bakalMilikSaya();
+      allow delete: if milikSaya();
+    }
+
     // goTravel: pemilik penuh; keluarga yang dikongsi boleh baca & tanda "dah tengok" sahaja
     match /jombercuti_trips/{id} {
       allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid

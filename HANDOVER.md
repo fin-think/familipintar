@@ -14,6 +14,11 @@ Updated: 30 Nov 2026
   Claude-Session: <session url>
   ```
 
+## JomSolat (Dis 2026)
+- App anak berasingan: `fin-think/jomsolat` → jomsolat.familipintar.com (tiada login; anonymous auth hanya bila dipautkan).
+- Ibu bapa: tab **Solat** dalam `mykids.html` (pautkan kod 6 digit / QR `mykids.html?pautjs=KOD`, sahkan jemaah, luluskan hajat, hadiah rahsia masjid, dedah).
+- Koleksi: `jomsolat_kod/{kod}`, `jomsolat_anak/{kid}` + `/hari/{tarikh}`, `jomsolat_ibubapa/{kid}`, `jomsolat_rahsia/{kid}`. Kiraan mata dikongsi: `jomsolat-kira.js` (salinan `kira.js` app anak; ubah kedua-duanya serentak).
+
 ## Stack
 - Static HTML with ES modules, Firebase 10.8.1 (Auth, Firestore, Functions v1 in `asia-southeast1`), Tailwind CDN, GitHub Pages.
 - Gemini: model `gemini-3.5-flash-lite`, secret `GEMINI_KEY`.
