@@ -49,7 +49,12 @@
         ['Tab Dunia', 'Pilih kerjaya impian. Anda dapat sasaran SPM, laluan universiti, langkah ke kerjaya dan anggaran kos (dipaut ke myTADBIR).'],
         ['Tab Akhirat', 'Senarai didikan Islam ikut umur anak. Tanda yang sudah diajar.'],
         ['Ujian karakter', 'Jawab ujian personaliti dan psikologi (myPSIKOkids/teens, myINTEGRITY) untuk analisis karakter anak.'],
-        ['Telefon anak', 'Anak 7 tahun ke atas boleh didaftar telefonnya di <b>Tetapan → Peranti & Notifikasi</b> untuk terima peringatan sendiri.']
+        ['Telefon anak', 'Anak 7 tahun ke atas boleh didaftar telefonnya di <b>Tetapan → Peranti & Notifikasi</b> untuk terima peringatan sendiri.'],
+        ['Tab Solat (JomSolat)', 'Anak tanda solat dalam app JomSolat. Tekan <b>Pautkan JomSolat</b>, kemudian imbas QR atau taip kod 6 digit dari Tetapan JomSolat anak. Boleh guna device yang sama.'],
+        ['Sahkan jemaah', 'Solat berjemaah anak (+5 dengan ibu/ayah, +10 di masjid) hanya dikira selepas anda tekan <b>Sahkan</b>.'],
+        ['Misi Cabaran', 'Anak hantar satu hajat. Namakan misi, pilih tarikh tamat, kemudian pilih tahap <b>Mudah</b>, <b>Sederhana</b> atau <b>Mencabar</b> (mata dikira sendiri) dan tekan <b>Luluskan</b>. Cepat cukup, cepat dapat hadiah. Kalau tak cukup sebelum tarikh tamat, misi tak berjaya. Lihat <b>Panduan mata untuk ibu bapa</b> untuk jadual mata.'],
+        ['Masjid Misteri', 'Isi hadiah rahsia dan sasaran mata. Lepas simpan, hadiah disembunyikan (tekan <b>Lihat / ubah</b> untuk buka). Bila masjid siap, tekan <b>Dedahkan hadiah</b>. Untuk masjid ke-2 dan seterusnya, tetapkan hadiah baru dan tarikh tamat.'],
+        ['Kedudukan anak-anak', 'Jika lebih seorang anak dipautkan, kedudukan 🥇🥈🥉 dipapar di atas tab Solat ikut % sasaran misi. Beri tempoh dan tahap yang sama supaya adil.']
       ]
     },
     mytadbir: {
