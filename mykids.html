@@ -780,7 +780,7 @@ function jsLukis(a) {
     ${n ? `<label class="js-lbl" for="jsMakhir" style="display:block">TARIKH TAMAT MASJID INI</label><input id="jsMakhir" class="js-in" type="date" min="${t}" value="${akhirM}" data-jsmakhir="1">` : ''}
     <div class="js-ang" style="background:${sempat ? '#dff0eb;color:#0f5b4f' : '#fde4dc;color:#8a2b12'}">${baki ? `Anggaran siap: ${jsTkh(siap)} (${hari} hari, ±${kadar} mata sehari) · ${sempat ? (n ? 'sempat sebelum ' + jsTkh(akhirM) : 'sempat sebelum Raya') : (n ? 'lepas tarikh tamat, kurangkan sasaran atau lanjutkan tarikh' : 'lepas Raya, kurangkan sasaran')}` : 'Masjid dah siap!'}</div>
     <button class="js-b" data-js="simpanM" style="width:100%;margin-top:10px">Simpan hadiah, sasaran${n ? ' &amp; tarikh' : ''}</button>
-    ${galeri.length ? `<div class="js-lbl">GALERI MASJID ${esc(a.name.toUpperCase())}</div>` + galeri.map(g => `<div class="js-row"><span><b>${esc(JS_REKA[g.reka] || 'Masjid')}</b> · siap ${jsTkh(g.siap)}</span><span class="s" style="margin:0">${g.hadiah ? esc(g.hadiah) : ''}</span></div>`).join('') : ''}`, n && !R.ada)}</div>`;
+    ${galeri.length ? `<div class="js-lbl">GALERI MASJID ${esc(a.name.toUpperCase())}</div>` + galeri.map(g => `<div class="js-row"><span><b>${esc(JS_REKA[g.reka] || 'Masjid')}</b> · siap ${jsTkh(g.siap)}</span><span class="s" style="margin:0">${g.hadiah ? esc(g.hadiah) : ''}</span></div>`).join('') : ''}`, (n && !R.ada) || !c.rahsia)}</div>`;   // terbuka sendiri selagi hadiah rahsia belum diisi
   h += `<p class="nota" style="text-align:center">JomSolat dipautkan ${ib.dipaut ? 'sejak ' + jsTkh(JSK.S(new Date(ib.dipaut))) : ''} · <a href="#" data-js="putus">Putuskan pautan</a></p>`;
   el.innerHTML = h;
 }
