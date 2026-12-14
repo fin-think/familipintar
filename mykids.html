@@ -664,13 +664,14 @@ function jsKedudukanBox() {
 async function jsLinks() {
   if (JS.links) return JS.links;
   const q = await getDocs(query(collection(db, 'jomsolat_ibubapa'), where('owner_uid', '==', S.uid)));
-  JS.links = {}; q.forEach(d => { const x = d.data(); if (x.nod_id) JS.links[x.nod_id] = { kid: d.id, ib: x }; });
+  JS.links = {}; q.forEach(d => { const x = d.data(); if (x.nod_id && !(JS.links[x.nod_id] && (JS.links[x.nod_id].ib.dipaut || 0) > (x.dipaut || 0))) JS.links[x.nod_id] = { kid: d.id, ib: x }; });
   return JS.links;
 }
 async function jsMuatData(a, l) {
   const [kd, hs, rs] = await Promise.all([getDoc(doc(db, 'jomsolat_anak', l.kid)), getDocs(collection(db, 'jomsolat_anak', l.kid, 'hari')), getDoc(doc(db, 'jomsolat_rahsia', l.kid))]);
   const hari = {}; hs.forEach(d => { hari[d.id] = d.data(); });
   const kid = kd.exists() ? kd.data() : {};
+  if (l.ib.pulih && kid.pulih_ts && kid.pulih_ts === l.ib.pulih.ts) { updateDoc(doc(db, 'jomsolat_ibubapa', l.kid), { pulih: null }).catch(() => {}); l.ib.pulih = null; }
   return JS.c[a.id] = { l, kid, hari, rahsia: rs.exists() ? (rs.data()[jsMedanRahsia(+kid.masjid_ke || 0)] || '') : '' };
 }
 /* Kedudukan: muat rekod adik-beradik lain yang dipautkan (sekali), kemudian lukis semula */
@@ -693,14 +694,15 @@ async function muatSolat(a) {
     jsMuatSemua();
   } catch (e) { el.innerHTML = `<div class="box">Gagal memuatkan rekod solat: ${esc(e.message)}</div>`; }
 }
-function jsPautBox(a) {
+function jsPautBox(a, semula) {
   const kod = (new URLSearchParams(location.search).get('pautjs') || '').replace(/\D/g, '').slice(0, 6);
-  return `<div class="box"><h2>JomSolat untuk ${esc(a.name)}</h2>
-  <p class="s">App solat anak: setiap solat menambah bata masjid. Anak kumpul mata untuk hadiah yang dia pilih, dan masjid yang siap membuka hadiah misteri daripada anda. Percuma.</p>
+  return `<div class="box"><h2>${semula ? 'Pautkan semula JomSolat ' + esc(a.name) : 'JomSolat untuk ' + esc(a.name)}</h2>
+  ${semula ? `<p class="s">Untuk telefon baru, app yang dipasang semula, atau app yang minta isi semula. Selepas pautan, anda boleh <b>pindahkan rekod lama</b> (solat, masjid, misi, hadiah) ke app baru.</p>` : `<p class="s">App solat anak: setiap solat menambah bata masjid. Anak kumpul mata untuk hadiah yang dia pilih, dan masjid yang siap membuka hadiah misteri daripada anda. Percuma.</p>`}
   <ol style="margin:0 0 6px;padding-left:20px;font-size:15px"><li>Buka <a href="https://jomsolat.familipintar.com/" target="_blank" rel="noopener"><b>jomsolat.familipintar.com</b></a> di telefon anak</li><li>Di app anak: <b>Tetapan › Pautkan dengan ibu bapa</b></li><li>Imbas QR dengan kamera telefon anda, atau taip kod 6 digit di bawah</li></ol>
   <label class="js-lbl" for="jsKod" style="display:block">KOD 6 DIGIT DARIPADA APP ANAK</label>
   <input id="jsKod" class="js-in" inputmode="numeric" maxlength="6" placeholder="Contoh: 482731" value="${kod}" style="font-size:20px;letter-spacing:.15em">
   <button class="js-b" data-js="paut" style="width:100%">Pautkan JomSolat dengan ${esc(a.name)}</button>
+  ${semula ? `<button class="js-b g" data-js="batalPaut" style="width:100%;margin-top:8px">Batal</button>` : ''}
   <p class="nota">Anak tak perlu akaun. Rekod solat anak disegerakkan ke sini selepas dipautkan.</p></div>`;
 }
 function jsKira(c) {
@@ -781,7 +783,7 @@ function jsLukis(a) {
     <div class="js-ang" style="background:${sempat ? '#dff0eb;color:#0f5b4f' : '#fde4dc;color:#8a2b12'}">${baki ? `Anggaran siap: ${jsTkh(siap)} (${hari} hari, ±${kadar} mata sehari) · ${sempat ? (n ? 'sempat sebelum ' + jsTkh(akhirM) : 'sempat sebelum Raya') : (n ? 'lepas tarikh tamat, kurangkan sasaran atau lanjutkan tarikh' : 'lepas Raya, kurangkan sasaran')}` : 'Masjid dah siap!'}</div>
     <button class="js-b" data-js="simpanM" style="width:100%;margin-top:10px">Simpan hadiah, sasaran${n ? ' &amp; tarikh' : ''}</button>
     ${galeri.length ? `<div class="js-lbl">GALERI MASJID ${esc(a.name.toUpperCase())}</div>` + galeri.map(g => `<div class="js-row"><span><b>${esc(JS_REKA[g.reka] || 'Masjid')}</b> · siap ${jsTkh(g.siap)}</span><span class="s" style="margin:0">${g.hadiah ? esc(g.hadiah) : ''}</span></div>`).join('') : ''}`, (n && !R.ada) || !c.rahsia)}</div>`;   // terbuka sendiri selagi hadiah rahsia belum diisi
-  h += `<p class="nota" style="text-align:center">JomSolat dipautkan ${ib.dipaut ? 'sejak ' + jsTkh(JSK.S(new Date(ib.dipaut))) : ''} · <a href="#" data-js="putus">Putuskan pautan</a></p>`;
+  h += `<p class="nota" style="text-align:center">JomSolat dipautkan ${ib.dipaut ? 'sejak ' + jsTkh(JSK.S(new Date(ib.dipaut))) : ''} · <a href="#" data-js="pautSemula">Telefon baru / app minta isi semula?</a> · <a href="#" data-js="putus">Putuskan pautan</a></p>`;
   el.innerHTML = h;
 }
 document.addEventListener('change', e => {
@@ -807,10 +809,29 @@ document.addEventListener('click', async e => {
       b.disabled = true; b.textContent = 'Memautkan...';
       const k = await getDoc(doc(db, 'jomsolat_kod', kod));
       if (!k.exists() || (k.data().luput || 0) < Date.now()) { alert('Kod tidak sah atau sudah tamat. Minta anak tekan "Pautkan" semula untuk kod baru.'); render(); return; }
-      await setDoc(doc(db, 'jomsolat_ibubapa', k.data().kid_uid), { owner_uid: S.uid, nod_id: a.id, nama_anak: a.name, kod, jenis: 'asas', masjid_mata: 4000, sah: {}, dipaut: Date.now() });
-      JS.links = null; JS.semua = 0; history.replaceState(null, '', location.pathname); await muatSolat(a); return;
+      const kidBaru = k.data().kid_uid, lama = (await jsLinks())[a.id];
+      if (lama && lama.kid === kidBaru) { alert('App ini memang dah dipautkan dengan ' + a.name + '.'); JS.ui.pautSemula = null; jsLukis(a); return; }
+      const asas = { owner_uid: S.uid, nod_id: a.id, nama_anak: a.name, kod, dipaut: Date.now() };
+      let data = Object.assign({ jenis: 'asas', masjid_mata: 4000, sah: {} }, asas), rahsiaLama = null;
+      if (lama) {
+        /* Anak ni dah ada rekod lama (telefon lama / app diisi semula): pindahkan atau mula baru */
+        if (confirm(a.name + ' dah ada rekod JomSolat lama.\n\nPindahkan rekod lama (solat, masjid, galeri, misi, hadiah rahsia) ke app baru ini?')) {
+          const [kd, hs, rs] = await Promise.all([getDoc(doc(db, 'jomsolat_anak', lama.kid)), getDocs(collection(db, 'jomsolat_anak', lama.kid, 'hari')), getDoc(doc(db, 'jomsolat_rahsia', lama.kid))]);
+          const hari = {}; hs.forEach(d => { hari[d.id] = d.data(); });
+          const ibLama = Object.assign({}, lama.ib); ['kod', 'dipaut', 'owner_uid', 'nod_id', 'nama_anak', 'pulih'].forEach(x => delete ibLama[x]);
+          data = Object.assign({ jenis: 'asas', masjid_mata: 4000, sah: {} }, ibLama, asas, { pulih: { ts: Date.now(), profil: kd.exists() ? kd.data() : {}, hari } });
+          rahsiaLama = rs.exists() ? rs.data() : null;
+        } else if (!confirm('Mula baru tanpa rekod lama? Misi, sasaran dan hadiah rahsia lama akan dipadam dari FP.')) { b.disabled = false; b.textContent = 'Pautkan JomSolat dengan ' + a.name; return; }
+      }
+      await setDoc(doc(db, 'jomsolat_ibubapa', kidBaru), data);
+      if (rahsiaLama) await setDoc(doc(db, 'jomsolat_rahsia', kidBaru), Object.assign({}, rahsiaLama, { owner_uid: S.uid, dikemas: Date.now() }));
+      if (lama) { await deleteDoc(doc(db, 'jomsolat_ibubapa', lama.kid)).catch(() => {}); await deleteDoc(doc(db, 'jomsolat_rahsia', lama.kid)).catch(() => {}); }
+      if (data.pulih) alert('Dipautkan. Rekod lama ' + a.name + ' akan dipulihkan bila app JomSolat anak dibuka (perlu internet).');
+      delete JS.c[a.id]; JS.ui.pautSemula = null; JS.links = null; JS.semua = 0; history.replaceState(null, '', location.pathname); await muatSolat(a); return;
     }
+    if (act === 'batalPaut') { JS.ui.pautSemula = null; if (c) jsLukis(a); return; }
     if (!c) return;
+    if (act === 'pautSemula') { e.preventDefault(); JS.ui.pautSemula = a.id; document.getElementById('isi').innerHTML = jsPautBox(a, true); window.scrollTo(0, 0); return; }
     if (act === 'sah') {
       const sah = Object.assign({}, c.l.ib.sah || {}); sah[b.dataset.k] = b.dataset.v === '1';
       await updateDoc(ibRef, { ['sah.' + b.dataset.k]: b.dataset.v === '1' }); c.l.ib.sah = sah;
