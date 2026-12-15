@@ -68,6 +68,10 @@ select{width:100%;padding:11px;border:2px solid var(--line);border-radius:10px;f
 /* ===== Tab Ibadah: Solat (JomSolat) & Zikir (JomZikir) ===== */
 #isiZikir:not(:empty){margin-top:14px}
 .js-w5.jz-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.js-bar.jz i{background:#7c6cf0}
+.kd-grid{display:grid;gap:6px 28px}.kd-grid.dua>div+div{border-top:1px solid #f1f5f9;padding-top:10px}
+.kd-h{font-size:15px;margin:6px 0 2px}
+@media (min-width:768px){.kd-grid.dua{grid-template-columns:1fr 1fr}.kd-grid.dua>div+div{border-top:0;padding-top:0;border-left:1px solid #f1f5f9;padding-left:28px}}
 .js-w5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 .js-w5 div{border-radius:10px;padding:7px 2px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.3;background:#f1f5f9;color:#64748b}
 .js-w5 .ok{background:#dff0eb;color:#0f5b4f}.js-w5 .cuti{background:#efe3f6;color:#6a3d83}
@@ -658,13 +662,23 @@ function jsKedudukanBox() {
     const misi = k.misiAktif && !k.gagal, p = misi ? Math.min(1, k.hajat / k.sasH) : Math.min(1, k.masjid / k.R.mata);
     return { x, k, misi, p, dh: JSK.mataHari(k.t, c.hari[k.t], c.l.ib.sah || {}) };
   });
-  if (row.length < 2) return '';
   row.sort((a, b) => b.p - a.p || b.k.hajat - a.k.hajat || b.k.masjid - a.k.masjid);
   const pingat = ['🥇', '🥈', '🥉'];
-  return `<div class="box"><h2>Kedudukan anak-anak</h2><p class="s">Siapa paling dekat dengan sasaran misi (atau masjid jika tiada misi aktif).</p>` +
-    row.map((r, i) => `<div class="js-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${pingat[i] || (i + 1) + '.'} <b>${esc(r.x.name)}</b>${r.x.id === S.anak[S.i].id ? '' : ''}</span><b>${Math.floor(r.p * 100)}%</b></div>
+  // Zikir (JomZikir): ikut jumlah zikir sejak 1 Rejab
+  const LZ = JZ.links || {}, rowZ = S.anak.filter(x => LZ[x.id] && JZ.c[x.id]).map(x => ({ x, z: jzStat(JZ.c[x.id]) }));
+  rowZ.sort((a, b) => b.z.jumlah - a.z.jumlah || b.z.streak - a.z.streak);
+  const maxZ = Math.max(1, ...rowZ.map(r => r.z.jumlah));
+  const adaS = row.length >= 2, adaZ = rowZ.length >= 2;
+  if (!adaS && !adaZ) return '';
+  const zikirHtml = rowZ.map((r, i) => `<div class="js-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${pingat[i] || (i + 1) + '.'} <b>${esc(r.x.name)}</b></span><b>${jsN(r.z.jumlah)} zikir</b></div>
+      <div class="js-bar jz" style="margin:6px 0"><i style="width:${Math.round(r.z.jumlah / maxZ * 100)}%"></i></div>
+      <span class="s" style="margin:0">hari ini ${r.z.hariIni ? '✓ ' + jsN(r.z.hariIniJumlah) : 'belum'} · streak ${r.z.streak} · selesai ${r.z.selesai} hari</span></div>`).join('');
+  return `<div class="box"><h2>Kedudukan anak-anak</h2><div class="kd-grid${adaS && adaZ ? ' dua' : ''}">` +
+    (adaS ? `<div><h3 class="kd-h">Solat (JomSolat)</h3><p class="s">Siapa paling dekat dengan sasaran misi (atau masjid jika tiada misi aktif).</p>` : '') +
+    (adaS ? row.map((r, i) => `<div class="js-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${pingat[i] || (i + 1) + '.'} <b>${esc(r.x.name)}</b>${r.x.id === S.anak[S.i].id ? '' : ''}</span><b>${Math.floor(r.p * 100)}%</b></div>
       <div class="js-bar ${r.misi ? 'h' : ''}" style="margin:6px 0"><i style="width:${Math.round(r.p * 100)}%"></i></div>
-      <span class="s" style="margin:0">${r.misi ? jsN(Math.min(r.k.hajat, r.k.sasH)) + ' / ' + jsN(r.k.sasH) + ' mata misi' + (r.p < 1 ? ' · tinggal ' + r.k.bakiHari + ' hari' : ' · siap!') : 'Masjid ' + jsN(r.k.masjid) + ' / ' + jsN(r.k.R.mata) + ' mata'} · hari ini +${r.dh} · streak ${r.k.streak}</span></div>`).join('') + `</div>`;
+      <span class="s" style="margin:0">${r.misi ? jsN(Math.min(r.k.hajat, r.k.sasH)) + ' / ' + jsN(r.k.sasH) + ' mata misi' + (r.p < 1 ? ' · tinggal ' + r.k.bakiHari + ' hari' : ' · siap!') : 'Masjid ' + jsN(r.k.masjid) + ' / ' + jsN(r.k.R.mata) + ' mata'} · hari ini +${r.dh} · streak ${r.k.streak}</span></div>`).join('') + `</div>` : '') +
+    (adaZ ? `<div><h3 class="kd-h">Zikir (JomZikir)</h3><p class="s">Siapa paling banyak berzikir sejak 1 Rejab.</p>${zikirHtml}</div>` : '') + `</div></div>`;
 }
 async function jsLinks() {
   if (JS.links) return JS.links;
@@ -906,11 +920,10 @@ async function muatZikir(a) {
   if (!JZ.c[a.id]) el.innerHTML = '<div class="box">Memuatkan rekod zikir...</div>'; else jzLukis(a);
   try {
     const L = await jzLinks(), l = L[a.id];
-    if (!l) { delete JZ.c[a.id]; if (S.tab === 'solat' && S.anak[S.i].id === a.id) el.innerHTML = jzPautBox(a); return; }
-    const [kd, hs] = await Promise.all([getDoc(doc(db, 'jomzikir_anak', l.kid)), getDocs(collection(db, 'jomzikir_anak', l.kid, 'hari'))]);
-    const hari = {}; hs.forEach(d => { hari[d.id] = d.data(); });
-    JZ.c[a.id] = { l, kid: kd.exists() ? kd.data() : {}, hari };
+    if (!l) { delete JZ.c[a.id]; if (S.tab === 'solat' && S.anak[S.i].id === a.id) el.innerHTML = jzPautBox(a); jzMuatSemua(); return; }
+    await jzMuatData(a, l);
     if (S.tab === 'solat' && S.anak[S.i].id === a.id) jzLukis(a);
+    jzMuatSemua();
   } catch (e) { el.innerHTML = `<div class="box">Gagal memuatkan rekod zikir: ${esc(e.message)}</div>`; }
 }
 function jzPautBox(a) {
@@ -921,12 +934,29 @@ function jzPautBox(a) {
   <input id="jzKod" class="js-in" inputmode="numeric" maxlength="6" placeholder="Contoh: 482731" style="font-size:20px;letter-spacing:.15em">
   <button class="js-b" data-jz="paut" style="width:100%">Pautkan JomZikir dengan ${esc(a.name)}</button></div>`;
 }
-function jzLukis(a) {
-  const c = JZ.c[a.id], el = document.getElementById('isiZikir'); if (!c || !el) return;
+function jzStat(c) {
   const t = jzHariIni(), H = c.hari, L = H[t];
   let streak = 0; for (let d = (L && L.done) ? t : JSK.tambah(t, -1); H[d] && H[d].done; d = JSK.tambah(d, -1)) streak++;
+  const selesai = Object.keys(H).filter(d => H[d].done && d >= JZ_MULA && d <= t).length;
+  const jumlah = Object.keys(H).filter(d => d >= JZ_MULA).reduce((s, d) => s + (+H[d].total || 0), 0);
+  return { t, L, streak, selesai, jumlah, hariIni: !!(L && L.done), hariIniJumlah: L ? +L.total || 0 : 0 };
+}
+async function jzMuatData(a, l) {
+  const [kd, hs] = await Promise.all([getDoc(doc(db, 'jomzikir_anak', l.kid)), getDocs(collection(db, 'jomzikir_anak', l.kid, 'hari'))]);
+  const hari = {}; hs.forEach(d => { hari[d.id] = d.data(); });
+  return JZ.c[a.id] = { l, kid: kd.exists() ? kd.data() : {}, hari };
+}
+/* Kedudukan: muat rekod zikir adik-beradik lain (sekali), kemudian lukis semula kad kedudukan */
+async function jzMuatSemua() {
+  if (JZ.semua) return; JZ.semua = 1;
+  const L = await jzLinks(), lain = S.anak.filter(x => L[x.id] && !JZ.c[x.id]);
+  if (lain.length) await Promise.all(lain.map(x => jzMuatData(x, L[x.id]).catch(() => null)));
+  if (S.tab === 'solat' && JS.c[S.anak[S.i].id]) jsLukis(S.anak[S.i]);
+}
+function jzLukis(a) {
+  const c = JZ.c[a.id], el = document.getElementById('isiZikir'); if (!c || !el) return;
+  const { t, L, streak, selesai, jumlah } = jzStat(c), H = c.hari;
   const berlalu = Math.max(0, Math.min(90, Math.round((JSK.P(t) - JSK.P(JZ_MULA)) / 864e5) + 1));
-  const selesai = Object.keys(H).filter(d => H[d].done && d >= JZ_MULA && d <= t).length, jumlah = Object.values(H).reduce((s, x) => s + (+x.total || 0), 0);
   let g = ''; for (let i = 6; i >= 0; i--) { const d = JSK.tambah(t, -i), x = H[d]; g += `<div class="${x && x.done ? 'ok' : ''}">${jzHijri(d) ? jzHijri(d).split(' ')[0] : JSK.P(d).getDate()}<br>${x && x.done ? '✓' : '-'}</div>`; }
   el.innerHTML = `<div class="box"><h2>Zikir ${esc(a.name)}</h2>
     <p class="s">${jzHijri(t) ? 'Hari ini ' + jzHijri(t) + ' 1448H: ' : 'Hari ini: '}${L && L.done ? `<b style="color:#0f5b4f">✓ selesai</b> · ${jsN(L.total)} kali${L.ganti ? ' (diganti)' : ''}` : '<b>belum</b>'}</p>
@@ -946,12 +976,12 @@ document.addEventListener('click', async e => {
       const k = await getDoc(doc(db, 'jomzikir_kod', kod));
       if (!k.exists() || (k.data().luput || 0) < Date.now()) { alert('Kod tidak sah atau sudah tamat. Minta anak tekan "Pautkan dengan ibu bapa" semula untuk kod baru.'); b.disabled = false; b.textContent = 'Pautkan JomZikir dengan ' + a.name; return; }
       await setDoc(doc(db, 'jomzikir_ibubapa', k.data().kid_uid), { owner_uid: S.uid, nod_id: a.id, nama_anak: a.name, kod, dipaut: Date.now() });
-      JZ.links = null; delete JZ.c[a.id]; await muatZikir(a); return;
+      JZ.links = null; JZ.semua = 0; delete JZ.c[a.id]; await muatZikir(a); return;
     }
     if (act === 'putus') {
       const c = JZ.c[a.id]; if (!c) return;
       if (!confirm('Putuskan pautan JomZikir dengan ' + a.name + '? Rekod dalam telefon anak kekal.')) return;
-      await deleteDoc(doc(db, 'jomzikir_ibubapa', c.l.kid)); delete JZ.c[a.id]; JZ.links = null; await muatZikir(a);
+      await deleteDoc(doc(db, 'jomzikir_ibubapa', c.l.kid)); delete JZ.c[a.id]; JZ.links = null; JZ.semua = 0; await muatZikir(a);
     }
   } catch (err) { alert('Gagal: ' + err.message); render(); }
 });
@@ -1032,6 +1062,6 @@ document.addEventListener('change', e => {
   }
 })();
 </script>
-<script src="cara-guna.js?v=10" data-app="mykids" defer></script>
+<script src="cara-guna.js?v=11" data-app="mykids" defer></script>
 </body>
 </html>
