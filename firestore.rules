@@ -437,6 +437,56 @@ match /nowsihat_klien/{pid} {
       allow delete: if milikSaya();
     }
 
+    // ===== Serah pautan sekali tekan antara JomSolat <-> JomZikir =====
+    // App anak yang dah dipautkan cipta token (15 minit); app satu lagi guna token untuk pautkan diri kepada ibu bapa & anak yang sama.
+    function jomSerah(t) { return get(/databases/$(database)/documents/jom_serah/$(t)).data; }
+    function jomSerahSah(k, dari) {
+      return login() && k == request.auth.uid && request.resource.data.serah is string
+        && jomSerah(request.resource.data.serah).dari_app == dari
+        && jomSerah(request.resource.data.serah).owner_uid == request.resource.data.owner_uid
+        && jomSerah(request.resource.data.serah).nod_id == request.resource.data.nod_id
+        && jomSerah(request.resource.data.serah).luput > request.time.toMillis();
+    }
+    match /jom_serah/{t} {
+      allow get, delete: if login();
+      allow create: if login() && request.resource.data.dari_uid == request.auth.uid
+        && request.resource.data.luput is number && request.resource.data.luput < request.time.toMillis() + 1800000
+        && ((request.resource.data.dari_app == 'solat'
+              && get(/databases/$(database)/documents/jomsolat_ibubapa/$(request.auth.uid)).data.owner_uid == request.resource.data.owner_uid
+              && get(/databases/$(database)/documents/jomsolat_ibubapa/$(request.auth.uid)).data.nod_id == request.resource.data.nod_id)
+          || (request.resource.data.dari_app == 'zikir'
+              && get(/databases/$(database)/documents/jomzikir_ibubapa/$(request.auth.uid)).data.owner_uid == request.resource.data.owner_uid
+              && get(/databases/$(database)/documents/jomzikir_ibubapa/$(request.auth.uid)).data.nod_id == request.resource.data.nod_id));
+    }
+
+    // ===== JomZikir (jomzikir.familipintar.com): pautan ibu bapa pilihan =====
+    function jzIb(k) { return get(/databases/$(database)/documents/jomzikir_ibubapa/$(k)).data; }
+    function jzAdaIb(k) { return exists(/databases/$(database)/documents/jomzikir_ibubapa/$(k)); }
+    function jzBoleh(k) { return login() && (k == request.auth.uid || (jzAdaIb(k) && jzIb(k).owner_uid == request.auth.uid)); }
+    match /jomzikir_kod/{kod} {
+      allow get: if login();
+      allow create, update: if login() && request.resource.data.kid_uid == request.auth.uid;
+      allow delete: if login() && resource.data.kid_uid == request.auth.uid;
+    }
+    match /jomzikir_anak/{k} {
+      allow read: if jzBoleh(k);
+      allow write: if login() && k == request.auth.uid;
+      match /hari/{t} {
+        allow read: if jzBoleh(k);
+        allow write: if login() && k == request.auth.uid;
+      }
+    }
+    match /jomzikir_ibubapa/{k} {
+      allow read: if login() && (k == request.auth.uid || resource.data.owner_uid == request.auth.uid);
+      allow create: if (login() && request.resource.data.owner_uid == request.auth.uid
+        && request.resource.data.kod is string
+        && get(/databases/$(database)/documents/jomzikir_kod/$(request.resource.data.kod)).data.kid_uid == k
+        && get(/databases/$(database)/documents/jomzikir_kod/$(request.resource.data.kod)).data.luput > request.time.toMillis())
+        || jomSerahSah(k, 'solat');
+      allow update: if milikSaya() && bakalMilikSaya();
+      allow delete: if login() && (resource.data.owner_uid == request.auth.uid || k == request.auth.uid);
+    }
+
     // ===== JomSolat (jomsolat.familipintar.com) =====
     // Anak guna log masuk tanpa nama (anonymous). Ibu bapa pautkan melalui kod 6 digit (tamat 15 minit).
     function jsIb(k) { return get(/databases/$(database)/documents/jomsolat_ibubapa/$(k)).data; }
@@ -457,10 +507,11 @@ match /nowsihat_klien/{pid} {
     }
     match /jomsolat_ibubapa/{k} {
       allow read: if login() && (k == request.auth.uid || resource.data.owner_uid == request.auth.uid);
-      allow create: if login() && request.resource.data.owner_uid == request.auth.uid
+      allow create: if (login() && request.resource.data.owner_uid == request.auth.uid
         && request.resource.data.kod is string
         && get(/databases/$(database)/documents/jomsolat_kod/$(request.resource.data.kod)).data.kid_uid == k
-        && get(/databases/$(database)/documents/jomsolat_kod/$(request.resource.data.kod)).data.luput > request.time.toMillis();
+        && get(/databases/$(database)/documents/jomsolat_kod/$(request.resource.data.kod)).data.luput > request.time.toMillis())
+        || jomSerahSah(k, 'zikir');
       allow update: if milikSaya() && bakalMilikSaya();
       allow delete: if login() && (resource.data.owner_uid == request.auth.uid || k == request.auth.uid);
     }
