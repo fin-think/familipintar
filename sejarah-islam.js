@@ -13,11 +13,54 @@ export function tarikhMalaysia(now = Date.now()) {
 
 // Tarikh Hijrah (Umm al-Qura). Boleh berbeza sehari daripada pengumuman rasmi Malaysia, jadi disediakan laras -1/0/+1.
 const FORMAT_HIJRAH = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' });
+// Awal bulan rasmi JAKIM (takwim e-solat.gov.my). Bila tarikh jatuh dalam bulan yang ada di sini, ia diguna terus
+// (laras diabaikan), sama seperti JomZikir. Tambah baris baharu bila JAKIM umumkan bulan seterusnya.
+const AWAL_JAKIM = [
+  { y: 1448, m: 7, g: '2026-12-11' },   // 1 Rejab 1448H
+  { y: 1448, m: 8, g: '2027-01-10' }    // 1 Syaaban 1448H
+];
+const hariUTC = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
+function ikutJakim(y, m, d) {
+  const n = hariUTC(y, m, d);
+  for (let i = AWAL_JAKIM.length - 1; i >= 0; i--) {
+    const e = AWAL_JAKIM[i], [gy, gm, gd] = e.g.split('-').map(Number), beza = n - hariUTC(gy, gm, gd);
+    if (beza < 0) continue;
+    const seterusnya = AWAL_JAKIM[i + 1];
+    const had = seterusnya ? hariUTC(...seterusnya.g.split('-').map(Number)) - hariUTC(gy, gm, gd) : 29;   // bulan terakhir: 29 hari pasti
+    return beza < had ? { d: beza + 1, m: e.m, y: e.y } : null;
+  }
+  return null;
+}
+
 export function tarikhHijrah({ y, m, d }, laras = 0) {
-  const t = new Date(Date.UTC(y, m - 1, d + laras, 12));
-  const bahagian = FORMAT_HIJRAH.formatToParts(t);
+  const rasmi = ikutJakim(y, m, d);
+  if (rasmi) return rasmi;
+  const h = ummAlQura(y, m, d + laras);
+  // Sebelum awal bulan JAKIM tetapi Umm al-Qura sudah masuk bulan itu: hari terakhir bulan sebelumnya
+  if (AWAL_JAKIM.some(e => e.y === h.y && e.m === h.m)) { const p = ummAlQura(y, m, d + laras - 1); return { ...p, d: p.d + 1 }; }
+  return h;
+}
+function ummAlQura(y, m, d) {
+  const bahagian = FORMAT_HIJRAH.formatToParts(new Date(Date.UTC(y, m - 1, d, 12)));
   const ambil = (jenis) => parseInt(bahagian.find(p => p.type === jenis).value, 10);
   return { d: ambil('day'), m: ambil('month'), y: ambil('year') };
+}
+
+// Hari Islam bertukar pada waktu Maghrib (sama seperti JomZikir). Kiraan matahari terbenam NOAA + 2 minit ihtiyat,
+// koordinat Kuala Lumpur. Pulangkan tarikh Masihi yang digunakan untuk tarikh Hijrah: esok jika sudah lepas Maghrib.
+export function maghribMinit({ y, m, d }, lat = 3.139, lon = 101.687) {
+  const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 1), r = Math.PI / 180;
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(dec)) - Math.tan(lat * r) * Math.tan(dec)) / r;
+  return Math.floor(720 - 4 * (lon - ha) - eq + 480 + 2);
+}
+export function tarikhUntukHijrah(now = Date.now()) {
+  const g = tarikhMalaysia(now);
+  const [hh, mm] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(now)).split(':').map(Number);
+  if (hh * 60 + mm < maghribMinit(g)) return { ...g, malam: false };
+  const t = new Date(Date.UTC(g.y, g.m - 1, g.d + 1, 12));
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), malam: true };
 }
 
 export function namaHariMasihi({ y, m, d }) { return HARI[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()]; }

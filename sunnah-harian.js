@@ -1,7 +1,7 @@
 // Sunnah harian Rasulullah SAW: satu sunnah sehari (pusingan 30 hari).
 // t = tajuk, b = cara amal / keterangan, r = rujukan hadis, doa = { ar, rumi, maksud } (pilihan)
 // Rujukan umum: "Sunnah dan Zikir Harian Nabi" (Dr. Abdullah bin Hamod Al-Furaih) dan kitab hadis yang dinyatakan.
-import { hariDalamTahun } from "./sejarah-islam.js";
+import { hariDalamTahun } from "./sejarah-islam.js?v=2";
 
 export const SUNNAH = [
   { t: 'Doa bangun tidur', b: 'Sebaik terjaga, usap muka dengan tangan untuk hilangkan kantuk, kemudian baca doa bangun tidur sebagai tanda syukur diberi peluang hidup sehari lagi.', r: 'Bukhari 6312',

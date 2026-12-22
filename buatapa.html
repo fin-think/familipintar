@@ -124,8 +124,8 @@ import { getFirestore, collection, getDocs, getDoc, doc, addDoc, setDoc, deleteD
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
 import { firebaseConfig, esc, mampatGambar } from "./kongsi.js?v=2";
-import { BULAN_HIJRAH, BULAN_MASIHI, tarikhMalaysia, tarikhHijrah, namaHariMasihi, peristiwaHariIni, hitungMundur } from "./sejarah-islam.js";
-import { sunnahHariIni } from "./sunnah-harian.js?v=2";
+import { BULAN_HIJRAH, BULAN_MASIHI, tarikhMalaysia, tarikhHijrah, tarikhUntukHijrah, namaHariMasihi, peristiwaHariIni, hitungMundur } from "./sejarah-islam.js?v=2";
+import { sunnahHariIni } from "./sunnah-harian.js?v=3";
 
 // Fasa ujian: admin sahaja. Tukar kepada false apabila dibuka kepada pengguna.
 const UJIAN_ADMIN = false;
@@ -148,9 +148,10 @@ const D = { user: null, admin: false, nama: '', kumpulan: [], posts: [], reaksi:
 const aktifHariIni = () => D.posts.some(p => Date.now() - p.created_at < 86400000);
 
 function tajukTarikh() {
-  const h = tarikhHijrah(g, laras);
+  const gh = tarikhUntukHijrah();   // selepas Maghrib = hari Islam seterusnya (sama seperti JomZikir)
+  const h = tarikhHijrah(gh, laras);
   $('tarikhMasihi').textContent = `${namaHariMasihi(g)}, ${g.d} ${BULAN_MASIHI[g.m - 1]} ${g.y}`;
-  $('tarikhHijrah').textContent = `${h.d} ${BULAN_HIJRAH[h.m - 1]} ${h.y} H`;
+  $('tarikhHijrah').textContent = `${gh.malam ? 'Malam ' : ''}${h.d} ${BULAN_HIJRAH[h.m - 1]} ${h.y} H`;
   $('larasNilai').textContent = laras === 0 ? 'Laras: 0' : `Laras: ${laras > 0 ? '+' : ''}${laras}`;
   return h;
 }
