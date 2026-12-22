@@ -17,7 +17,8 @@ const FORMAT_HIJRAH = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { time
 // (laras diabaikan), sama seperti JomZikir. Tambah baris baharu bila JAKIM umumkan bulan seterusnya.
 const AWAL_JAKIM = [
   { y: 1448, m: 7, g: '2026-12-11' },   // 1 Rejab 1448H
-  { y: 1448, m: 8, g: '2027-01-10' }    // 1 Syaaban 1448H
+  { y: 1448, m: 8, g: '2027-01-10' },   // 1 Syaaban 1448H
+  { y: 1448, m: 9, g: '2027-02-08' }    // 1 Ramadan 1448H (takwim JAKIM; tertakluk pengisytiharan Penyimpan Mohor Besar Raja-Raja)
 ];
 const hariUTC = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
 function ikutJakim(y, m, d) {
