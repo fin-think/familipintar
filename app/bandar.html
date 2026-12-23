@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bandar - Famili Pintar</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0d9488;--teal2:#0b6f67;--kuning:#ffc93c;--kuning2:#d99a12;--merah:#d9452b;--merah2:#a32f1a;--dakwat:#20343a;--lembut:#5d7278;--kertas:#fffaf0;--garis:#eadfc8;--hijau:#3f9b46}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#9bd7ee;font-family:"Baloo 2",Poppins,system-ui,sans-serif;color:var(--dakwat);touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f6fde;outline-offset:2px}
+#kanvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 18px 8px;border-radius:14px;background:var(--teal);color:#fff;font-weight:700;font-size:17px;line-height:1.15;box-shadow:inset 0 -4px 0 var(--teal2);text-align:center}
+.b:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--teal2)}
+.b.k{background:var(--kuning);color:#4a3200;box-shadow:inset 0 -4px 0 var(--kuning2)}
+.b.p{background:#fff;color:var(--dakwat);box-shadow:inset 0 0 0 2px var(--garis),inset 0 -5px 0 var(--garis)}
+.b:disabled{background:#e3ddcf;color:#7d7a70;box-shadow:none;cursor:default;transform:none}
+.b.penuh{width:100%}
+
+/* skrin mula */
+#mula{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:flex;padding:max(20px,env(safe-area-inset-top)) 16px 76px}
+#mula>div{margin:auto;width:100%;max-width:430px;background:var(--kertas);border-radius:22px;padding:20px 18px;box-shadow:0 10px 34px rgba(20,50,60,.28)}
+#mula h1{margin:0;font-size:34px;font-weight:800;line-height:1;color:var(--teal2)}
+#mula p{margin:6px 0 14px;font-size:16px;line-height:1.35;color:var(--lembut)}
+#mula .b{margin-top:10px}
+#fp-tempat:empty{display:none}
+#fp-kad input,#fp-kad select{font-size:16px!important}
+#nota{font-size:14px;color:var(--lembut);margin-top:10px;line-height:1.35}
+body.main .fp-kembali{display:none!important}
+
+/* paparan main */
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#hud button{pointer-events:auto}
+.atas{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.kad{background:rgba(255,250,240,.95);border-radius:14px;padding:6px 11px;box-shadow:0 2px 8px rgba(20,50,60,.2)}
+#duit{display:flex;align-items:center;gap:8px;text-align:left;min-height:48px}
+#duit i{width:26px;height:26px;border-radius:50%;background:var(--kuning);box-shadow:inset 0 0 0 3px var(--kuning2);flex:none}
+#duit b{display:block;color:var(--dakwat);font-size:20px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#duit span{font-size:12.5px;line-height:1.1;color:var(--lembut)}
+#badan{width:138px;font-size:12.5px;font-weight:700;line-height:1.1;min-height:48px;display:grid;gap:5px;align-content:center}
+.bar{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:5px}
+.bar u{display:block;height:10px;border-radius:5px;background:#e6dcc6;overflow:hidden}
+.bar u i{display:block;height:100%;border-radius:5px;background:var(--hijau);transition:width .3s}
+.bar.rendah u i{background:var(--merah)}
+#masa{text-align:right;white-space:nowrap;min-height:48px;line-height:1.05;font-size:12.5px;color:var(--lembut);font-variant-numeric:tabular-nums;display:grid;align-content:center}
+#masa b{display:block;font-size:18px;color:var(--dakwat)}
+#misi{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 62px);display:flex;align-items:center;gap:9px;max-width:min(430px,calc(100% - 20px));font-size:14.5px;font-weight:700;line-height:1.15;padding:7px 13px 7px 9px;background:var(--dakwat);color:#fff;border-radius:999px}
+#anak-panah{width:24px;height:24px;flex:none;transition:transform .1s linear}
+#kayu{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,250,240,.38);box-shadow:inset 0 0 0 3px rgba(255,250,240,.75);pointer-events:auto;touch-action:none}
+#kayu i{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:var(--kertas);box-shadow:0 3px 8px rgba(20,50,60,.35)}
+#kanan{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#aksi{font-size:18px;min-height:56px;padding:8px 20px 11px;box-shadow:inset 0 -4px 0 var(--kuning2),0 4px 12px rgba(20,50,60,.3)}
+#lompat{width:66px;height:66px;border-radius:50%;background:rgba(255,250,240,.92);font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(20,50,60,.28)}
+#lompat:active{background:var(--kuning)}
+.kekunci{display:none}
+@media (hover:hover) and (pointer:fine){#kayu{display:none}.kekunci{display:block;position:absolute;left:14px;bottom:14px;font-size:13.5px;font-weight:700}}
+#tirai{position:fixed;inset:0;background:var(--dakwat);opacity:0;pointer-events:none;transition:opacity .18s}
+#tirai.on{opacity:1}
+#roti{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 112px);transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(420px,92vw);pointer-events:none;z-index:9}
+#roti div{background:var(--dakwat);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;font-size:15.5px;line-height:1.25;text-align:center;animation:naik .22s ease-out}
+#roti .baik{background:var(--hijau)}#roti .buruk{background:var(--merah)}
+@keyframes naik{from{opacity:0;transform:translateY(10px)}}
+
+/* panel */
+#lapis{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,44,52,.38);z-index:5}
+#panel{width:100%;max-width:560px;max-height:86%;display:flex;flex-direction:column;background:var(--kertas);border-radius:22px 22px 0 0;animation:naik .2s ease-out}
+#lapis.cipta{background:none;pointer-events:none}#lapis.cipta #panel{pointer-events:auto;max-height:56%;box-shadow:0 -6px 26px rgba(20,50,60,.25)}
+#panel header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+#panel h2{margin:0;font-size:23px;line-height:1.1;font-weight:800;flex:1}
+#panel header small{display:block;font-size:14px;font-weight:500;color:var(--lembut);margin-top:3px}
+#tutup{width:44px;height:44px;border-radius:12px;background:#f0e6d1;font-size:22px;font-weight:700;line-height:1;flex:none}
+#isi{overflow:auto;touch-action:pan-y;padding:4px 16px max(18px,env(safe-area-inset-bottom));font-size:16px;line-height:1.35;-webkit-overflow-scrolling:touch}
+#isi p{margin:0 0 10px}
+@media(min-width:720px){#lapis{align-items:center}#panel{border-radius:22px}#lapis.cipta{justify-content:flex-end;padding-right:4vw}#lapis.cipta #panel{max-width:430px;max-height:88%}}
+@media(max-height:480px) and (orientation:landscape){#panel{max-height:96%}#lapis.cipta{justify-content:flex-end;align-items:stretch}#lapis.cipta #panel{max-width:54%;max-height:100%;border-radius:22px 0 0 22px}#kayu{width:108px;height:108px}#kayu i{left:27px;top:27px}#masa{margin-left:auto}#misi{left:calc(50% + 50px);top:max(12px,env(safe-area-inset-top));max-width:290px;font-size:13.5px}#roti{top:62px}}
+.baris{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1.5px solid var(--garis)}
+.baris:last-child{border-bottom:0}
+.baris>span:first-child{flex:1;min-width:0}
+.baris b{font-weight:700}.baris small{display:block;color:var(--lembut);font-size:14px;line-height:1.25}
+.baris .n{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.baris .b{min-width:82px}
+.ikon{font-size:30px;width:40px;text-align:center;flex:none!important}
+.tambah{color:#2c7a33}.tolak{color:var(--merah2)}
+.besar{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.jumlah{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:9px 0;border-top:2.5px solid var(--dakwat);margin-top:2px;font-variant-numeric:tabular-nums}
+.tajuk{font-weight:800;font-size:17px;margin:14px 0 2px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}.tiga .b{padding-left:6px;padding-right:6px}
+.info{background:#e4f3ef;border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.35;margin:10px 0}
+.awas{background:#fde8dc}
+.soal{font-size:21px;font-weight:700;line-height:1.25;margin:6px 0 14px!important}
+.tiga .b.jwb{min-height:62px;font-size:23px}
+.b.betul{background:var(--hijau);color:#fff;box-shadow:inset 0 -4px 0 #2c7a33}.b.salah{background:var(--merah);color:#fff;box-shadow:inset 0 -4px 0 var(--merah2)}
+.titik{display:flex;gap:6px}.titik i{width:16px;height:16px;border-radius:5px;background:#e6dcc6}.titik .y{background:var(--hijau)}.titik .x{background:var(--merah)}
+.kat{display:grid;grid-template-columns:96px 1fr 64px;gap:9px;align-items:center;padding:4px 0;font-size:15px}
+.kat u{height:14px;background:#eee4cf;border-radius:4px;overflow:hidden}.kat u i{display:block;height:100%;background:var(--merah)}.kat.m u i{background:var(--hijau)}.kat .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.pil{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 13px}
+.pil button{min-height:44px;padding:4px 15px;border-radius:12px;background:#f0e6d1;font-weight:700;font-size:15.5px}
+.pil button.on{background:var(--teal);color:#fff}
+.pil .w{width:44px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(32,52,58,.16)}
+.pil .w.on{box-shadow:0 0 0 3px var(--kertas),0 0 0 6px var(--teal)}
+.lekat{position:sticky;bottom:-18px;padding:8px 0 18px;margin-bottom:-18px;background:var(--kertas)}
+label.t,.lbl{font-weight:700;font-size:15px}
+#nama{width:100%;font:inherit;font-size:17px;padding:9px 13px;border:2px solid var(--garis);border-radius:12px;background:#fff;margin:4px 0 13px;user-select:text;-webkit-user-select:text}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="kanvas" aria-label="Bandar 3D"></canvas>
+
+<main id="mula"><div>
+  <h1>Famili Pintar</h1>
+  <p>Jaga duit, makan dan kesihatan kamu di bandar ini. Kamu mula dengan 5,000 token.</p>
+  <div id="fp-tempat"></div>
+  <button class="b k penuh" id="btnMain" disabled>Sedang buka bandar…</button>
+  <button class="b p penuh" id="btnSemula" hidden>Mula semula</button>
+  <div id="nota"></div>
+</div></main>
+
+<div id="hud" hidden>
+  <div class="atas">
+    <button class="kad" id="duit" aria-label="Buka dompet"><i></i><span><b id="tunai">0</b>Dompet</span></button>
+    <div class="kad" id="badan"><div class="bar" id="bK">Kenyang<u><i></i></u></div><div class="bar" id="bS">Sihat<u><i></i></u></div></div>
+    <button class="kad" id="masa" aria-label="Menu"><b id="jam">7:00</b><span id="hari">Hari 1</span></button>
+  </div>
+  <div id="misi"><svg id="anak-panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 20 12 16 4 20Z" fill="#ffc93c"/></svg><span id="misiTeks"></span></div>
+  <div id="kayu" aria-hidden="true"><i></i></div>
+  <div class="kad kekunci">WASD jalan · E pilih · Space lompat · heret untuk pusing</div>
+  <div id="kanan"><button class="b k" id="aksi" hidden></button><button id="lompat">Lompat</button></div>
+</div>
+<div id="lapis" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="tjk"><header><h2 id="tjk"></h2><button id="tutup" aria-label="Tutup">✕</button></header><div id="isi"></div></section></div>
+<div id="roti" aria-live="polite"></div>
+<div id="tirai"></div>
+
+<script src="../fpapp.js?v=4"></script>
+<script type="module">
+import * as E from './bandar-ekonomi.js?v=1';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA } from './bandar-3d.js?v=1';
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const n = x => Math.round(x).toLocaleString('en-US');
+const KUNCI = 'bandar', JAM_SAAT = 12;   // 1 jam game = 12 saat sebenar
+let D, s = null, pemilik = null, sedang = false, jeda = false, zonKini = null, keluaran = null, sedia = false;
+
+// ================= SIMPANAN =================
+// Tempatan: localStorage ikut anak. Akaun: medan fp_anak_<id>_bandar_simpan dalam mynasab_users/{uid}. Yang terbaru dipakai.
+const kini = () => FP.user && FP.anakDipilih ? { uid: FP.user.uid, id: FP.anakDipilih.id, nama: FP.anakDipilih.nama, jantina: FP.anakDipilih.jantina } : null;
+const kunciT = p => 'fp_bandar_' + (p ? p.uid + '_' + p.id : 'tetamu');
+const medan = p => 'fp_anak_' + p.id + '_' + KUNCI + '_simpan';
+let calon = null, tunda = 0, giliran = 0;
+const sah = x => x && x.v === 1 && x.watak && typeof x.tunai === 'number' ? x : null;
+function bacaT(p) { try { return sah(JSON.parse(localStorage.getItem(kunciT(p)))); } catch (e) { return null; } }
+function simpan(terus) {
+  if (!s) return; s.masa = Date.now(); const p = pemilik;
+  try { localStorage.setItem(kunciT(p), JSON.stringify(s)); } catch (e) {}
+  clearTimeout(tunda); if (!p) return;
+  const data = JSON.parse(JSON.stringify(s));
+  const hantar = () => { if (!FP.user || FP.user.uid !== p.uid) return; FP.fs.updateDoc(FP.fs.doc(FP.db, 'mynasab_users', p.uid), { [medan(p)]: data }).catch(e => { console.warn('Simpan game', e.message); roti('Belum dapat simpan ke akaun. Semak internet.', 'buruk'); }); };
+  if (terus) hantar(); else tunda = setTimeout(hantar, 5000);
+}
+async function muatCalon() {
+  const p = kini(), g = ++giliran; let c = bacaT(p);
+  if (p) { $('btnMain').disabled = true; const d = await FP.baca('mynasab_users', p.uid); if (g !== giliran) return; const a = sah(d && d[medan(p)]); if (a && (!c || (a.masa || 0) > (c.masa || 0))) c = a; }
+  calon = { p, s: c }; lukisMula();
+}
+function lukisMula() {
+  if (!sedia) return; const c = calon && calon.s, p = calon && calon.p;
+  $('btnMain').disabled = false; $('btnMain').textContent = c ? `Sambung hari ${c.hari}` : 'Cipta watak'; $('btnSemula').hidden = !c;
+  $('nota').textContent = p ? `Permainan ${p.nama || 'anak'} disimpan dalam akaun keluarga.` : 'Boleh main terus. Untuk simpan ke akaun dan Kalendar, minta ibu atau bapa log masuk dan pilih nama kamu.';
+}
+
+// ================= BUNYI =================
+let bisu = false, ac; try { bisu = localStorage.getItem('fp_bandar_bisu') === '1'; } catch (e) {}
+function bunyi(j) {
+  if (bisu) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const N = { syiling: [[880, 0], [1318, .07]], salah: [[220, 0], [165, .12]], naik: [[523, 0], [659, .1], [784, .2], [1046, .3]], klik: [[520, 0]], lompat: [[330, 0], [495, .06]] }[j] || [];
+    for (const [f, t] of N) { const o = ac.createOscillator(), g = ac.createGain(), m = ac.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.12, m); g.gain.exponentialRampToValueAtTime(.001, m + .18); o.connect(g).connect(ac.destination); o.start(m); o.stop(m + .2); } } catch (e) {}
+}
+function roti(t, k = '') { const d = document.createElement('div'); d.className = k; d.textContent = t; $('roti').append(d); while ($('roti').children.length > 2) $('roti').firstChild.remove(); setTimeout(() => d.remove(), 3400); }
+
+// ================= PANEL =================
+let A = {}, tutupKhas = null;
+function panel(tajuk, sub, html, aksi = {}, opt = {}) {
+  const sama = !$('lapis').hidden && $('tjk').dataset.t === tajuk, y = sama ? $('isi').scrollTop : 0;
+  jeda = true; A = aksi; tutupKhas = opt.tutup || null; $('tjk').dataset.t = tajuk; $('tjk').innerHTML = esc(tajuk) + (sub ? `<small>${esc(sub)}</small>` : ''); $('isi').innerHTML = html;
+  $('lapis').className = opt.kelas || ''; $('lapis').hidden = false; $('tutup').hidden = !!opt.kunci; $('isi').scrollTop = y; lepas();
+}
+function tutup() { const f = tutupKhas; tutupKhas = null; $('lapis').hidden = true; jeda = false; A = {}; if (f) f(); segar(); }
+$('tutup').onclick = tutup;
+$('lapis').addEventListener('click', e => { if (e.target === $('lapis') && !$('tutup').hidden) tutup(); });
+$('isi').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [f, ...x] = b.dataset.a.split(':'); if (A[f]) A[f](...x, b); });
+const btn = (a, t, k = '', mati = false) => `<button class="b ${k}" data-a="${a}"${mati ? ' disabled' : ''}>${t}</button>`;
+const brs = (l, v, k = '') => `<div class="baris"><span>${l}</span><span class="n ${k}">${v}</span></div>`;
+// Hasil tindakan: teks ralat -> toast merah; kosong -> berjaya
+function buat(ralat, baik, lukis) { if (ralat) { bunyi('salah'); roti(ralat, 'buruk'); } else { bunyi('syiling'); if (baik) roti(baik, 'baik'); simpan(); } segar(); if (lukis) lukis(); }
+
+// ---- Kedai makan ----
+function pMakan() {
+  panel('Kedai Makan', `Tunai ${n(s.tunai)} token · Kenyang ${Math.round(s.kenyang)} · Sihat ${Math.round(s.sihat)}`,
+    Object.entries(E.MAKANAN).map(([k, m]) => `<div class="baris"><span class="ikon">${m.ikon}</span><span style="flex:1"><b>${m.nama}</b><small>Kenyang +${m.kenyang} · Sihat ${m.sihat > 0 ? '+' + m.sihat : '−' + -m.sihat}</small></span>${btn('beli:' + k, n(m.harga), 'k', s.tunai < m.harga)}</div>`).join('') +
+    `<div class="info">Makan di rumah lebih murah: ${E.MASAK.harga} token sekali masak, tapi ambil masa 1 jam.</div>`,
+    { beli: k => buat(E.makan(s, k), E.MAKANAN[k].sihat < 0 ? 'Sedap, tapi kurang sihat.' : 'Alhamdulillah, kenyang.', pMakan) });
+}
+// ---- Kerja ----
+function pKerja() {
+  const p = E.pangkat(s), P = E.PANGKAT[p], h = E.halangKerja(s), naik = E.PANGKAT[p + 1];
+  panel('Pasar Mini', 'Kerja kamu: ' + P.nama,
+    `<p>Satu syif 4 jam. Jawab ${E.SYIF.soalan} soalan pelanggan. Gaji asas ${P.asas} token, tambah ${P.betul} token bagi setiap jawapan betul.</p>` +
+    brs('Syif hari ini', `${s.syif} / ${E.SYIF.had}`) + (naik ? brs(`Naik pangkat jadi ${naik.nama}`, `${naik.perlu - s.lulus} syif lagi`) : brs('Pangkat', 'Paling tinggi')) +
+    `<div class="info">Syif dikira untuk naik pangkat bila ${E.SYIF.lulus} jawapan atau lebih betul.</div>` + (h ? `<div class="info awas">${h}</div>` : '') + btn('mula', 'Mula syif', 'k penuh', !!h), { mula: () => syif(p) });
+}
+function syif(tahap) {
+  const hasil = []; let q, jawab = false;
+  const lukis = () => {
+    q = E.soalan(tahap); jawab = false;
+    panel(`Pelanggan ${hasil.length + 1}`, '', `<div class="titik">${Array.from({ length: E.SYIF.soalan }, (_, i) => `<i class="${hasil[i] === undefined ? '' : hasil[i] ? 'y' : 'x'}"></i>`).join('')}</div><p class="soal">${q.teks}</p><div class="tiga">${q.pilihan.map(x => btn('jwb:' + x, x, 'p jwb')).join('')}</div><div id="cara"></div>`,
+      { jwb: (x, b) => { if (jawab) return; jawab = true; const ok = +x === q.jawapan; hasil.push(ok); bunyi(ok ? 'syiling' : 'salah');
+          document.querySelectorAll('.jwb').forEach(e => { e.disabled = true; const v = +e.dataset.a.split(':')[1]; if (v === q.jawapan) e.classList.add('betul'); else if (e === b) e.classList.add('salah'); });
+          $('cara').innerHTML = `<div class="info ${ok ? '' : 'awas'}">${ok ? 'Betul. ' : 'Belum tepat. '}${q.cara}</div>` + btn('terus', hasil.length < E.SYIF.soalan ? 'Pelanggan seterusnya' : 'Tamat syif', 'k penuh'); $('isi').scrollTop = 1e4; },
+        terus: () => hasil.length < E.SYIF.soalan ? lukis() : habis() }, { kunci: true });
+  };
+  const habis = () => {
+    const b = hasil.filter(Boolean).length, r = E.tamatSyif(s, b); bunyi(r.naik ? 'naik' : 'syiling'); simpan(); segar();
+    panel('Syif tamat', '', `<div class="besar tambah">+${n(r.gaji)}</div><p>${b} daripada ${E.SYIF.soalan} jawapan betul.</p>` + (r.naik ? `<div class="info"><b>Tahniah, kamu naik pangkat jadi ${r.naik}.</b> Gaji lebih tinggi, soalan lebih mencabar.</div>` : '') + brs('Tunai sekarang', n(s.tunai)) + btn('ok', 'Terima gaji', 'k penuh'), { ok: tutup });
+  };
+  lukis();
+}
+// ---- Bank ----
+const amaun = f => [100, 500, 1000].map(x => btn(`${f}:${x}`, n(x), 'p')).join('');
+function pSimpan() {
+  panel('Simpanan', `Tunai ${n(s.tunai)} token`, `<div class="besar">${n(s.simpan)}</div><p>token dalam simpanan</p><div class="tajuk">Simpan</div><div class="tiga">${amaun('masuk')}</div>${btn('masuk:999999999', 'Simpan semua', 'penuh', !s.tunai)}<div class="tajuk">Keluarkan</div><div class="tiga">${amaun('keluar')}</div>
+    <div class="info">Bank mungkin beri hibah, iaitu hadiah, setiap 7 hari. Lagi banyak simpanan, lagi banyak hibah. Jumlahnya tidak dijanjikan.</div>${s.tunggakan ? `<div class="info awas">Bil tertunggak: ${n(s.tunggakan)} token</div>${btn('tunggak', 'Bayar bil tertunggak', 'k penuh', !s.tunai)}` : ''}`,
+    { masuk: a => +a < 1e8 && s.tunai < +a ? buat('Tunai tak cukup.') : buat(E.simpanMasuk(s, +a), 'Duit disimpan.', pSimpan), keluar: a => s.simpan < +a ? buat('Simpanan tak cukup.') : buat(E.simpanKeluar(s, +a), 'Duit dikeluarkan.', pSimpan), tunggak: () => { E.bayarTunggakan(s); buat('', 'Bil dibayar.', pSimpan); } });
+}
+function graf(a) { const lo = Math.min(...a), hi = Math.max(...a), w = 96, h = 34, t = a.map((v, i) => `${(a.length < 2 ? 1 : i / (a.length - 1)) * (w - 8) + 4},${hi === lo ? h / 2 : h - 5 - (v - lo) / (hi - lo) * (h - 10)}`); const naik = a[a.length - 1] >= a[0]; return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${t.join(' ')}" fill="none" stroke="${naik ? '#3f9b46' : '#d9452b'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${t[t.length - 1].split(',')[0]}" cy="${t[t.length - 1].split(',')[1]}" r="3.6" fill="${naik ? '#3f9b46' : '#d9452b'}"/></svg>`; }
+function pLabur() {
+  panel('Pelaburan', `Tunai ${n(s.tunai)} token`, `<div class="info" style="margin-top:0">Nilai pelaburan berubah setiap malam. Boleh untung, boleh rugi. Jangan letak semua duit di satu tempat.</div>` + Object.entries(E.LABUR).map(([k, a]) => {
+    const L = s.labur[k], v = E.nilaiLabur(s, k), b = v - L.kos;
+    return `<div class="baris" style="border:0;padding-bottom:0"><span><b>${a.nama}</b><small>Risiko ${a.risiko.toLowerCase()}. ${a.nota}</small></span>${graf(L.sejarah)}</div>` +
+      (L.kos ? `<div>Milik kamu: <b>${n(v)}</b> <span class="${b < 0 ? 'tolak' : 'tambah'}">(${b < 0 ? 'rugi ' + n(-b) : 'untung ' + n(b)})</span></div>` : '') +
+      `<div class="tiga" style="border-bottom:1.5px solid var(--garis);padding-bottom:12px">${btn(`beli:${k}:100`, 'Beli 100', 'p', s.tunai < 100)}${btn(`beli:${k}:500`, 'Beli 500', 'p', s.tunai < 500)}${btn(`jual:${k}`, 'Jual semua', 'k', !v)}</div>`; }).join(''),
+    { beli: (k, a) => buat(E.beliLabur(s, k, +a), `Beli ${E.LABUR[k].nama} ${a} token.`, pLabur), jual: k => { const r = E.jualLabur(s, k); buat(r.ralat, r.ralat ? '' : `Dapat ${n(r.dapat)} token, ${r.beza < 0 ? 'rugi ' + n(-r.beza) : 'untung ' + n(r.beza)}.`, pLabur); } });
+}
+function pBiaya() {
+  if (E.milik(s)) return pRumah();
+  panel('Beli rumah', `Tunai ${n(s.tunai)} token`, `<p>Bila rumah milik sendiri, tiada sewa lagi dan nilainya boleh naik.</p>` + ['kampung', 'teres'].map(k => { const R = E.RUMAH[k], b = E.kiraBiaya(k); return `<div class="tajuk">${R.nama}</div>${brs('Harga tunai', n(b.harga))}${brs('Atau deposit', `${n(b.deposit)}, kemudian ${n(b.ansuran)} sehari`)}<div class="dua">${btn('tunai:' + k, 'Beli tunai', 'p', s.tunai < b.harga)}${btn('lihat:' + k, 'Pembiayaan', 'k')}</div>`; }).join(''),
+    { tunai: k => sahkan('Beli ' + E.RUMAH[k].nama.toLowerCase() + '?', `Bayar ${n(E.RUMAH[k].harga)} token sekarang. Tunai tinggal ${n(s.tunai - E.RUMAH[k].harga)} token.`, 'Ya, beli', () => belirumah(k, 'tunai'), pBiaya), lihat: pTerma });
+}
+function pTerma(k) {
+  const b = E.kiraBiaya(k);
+  panel('Pembiayaan rumah', E.RUMAH[k].nama, `<p>Bank beli rumah ini dulu, kemudian jual kepada kamu dengan harga tetap. Kamu bayar sedikit setiap hari.</p>${brs('Harga rumah', n(b.harga))}${brs('Deposit kamu', '−' + n(b.deposit))}${brs('Untung bank (tetap)', '+' + n(b.untung))}<div class="jumlah"><span>Perlu dibayar</span><span>${n(b.jumlah)}</span></div>${brs('Ansuran', `${n(b.ansuran)} sehari, ${b.hari} hari`)}<div class="info">Jumlah ini tidak akan bertambah. Pastikan gaji kamu cukup untuk ansuran dan makan setiap hari.</div>${s.tunai < b.deposit ? `<div class="info awas">Deposit belum cukup. Perlu ${n(b.deposit - s.tunai)} token lagi.</div>` : ''}<div class="dua">${btn('balik', 'Fikir dulu', 'p')}${btn('setuju', 'Setuju', 'k', s.tunai < b.deposit)}</div>`, { balik: pBiaya, setuju: () => belirumah(k, 'biaya') });
+}
+function belirumah(k, c) { const r = E.beliRumah(s, k, c); if (r) return buat(r); D.setRumah(k); bunyi('naik'); simpan(true); tutup(); roti(`Tahniah, ${E.RUMAH[k].nama.toLowerCase()} kini milik kamu.`, 'baik'); }
+// ---- Rumah ----
+function pRumah() {
+  const R = E.RUMAH[s.rumah], m = E.milik(s);
+  if (m) return panel(R.nama, 'Milik kamu', brs('Nilai rumah', n(s.nilaiRumah)) + (s.baki ? brs('Baki pembiayaan', n(s.baki), 'tolak') + brs('Ansuran', n(s.ansuran) + ' sehari') : brs('Hutang rumah', 'Tiada')) + (s.baki ? `<div class="tajuk">Bayar lebih awal</div><div class="tiga">${btn('bayar:100', '100', 'p', s.tunai < 1)}${btn('bayar:500', '500', 'p', s.tunai < 500 && s.tunai < s.baki)}${btn('bayar:' + s.baki, 'Semua', 'k', s.tunai < s.baki)}</div>` : '') + `<div class="tajuk">Jual rumah</div><p>Kamu dapat ${n(s.nilaiRumah - s.baki)} token selepas tolak hutang, dan pindah ke bilik sewa.</p>` + btn('jual', 'Jual rumah', 'p penuh', s.nilaiRumah < s.baki),
+    { bayar: a => buat(E.bayarBaki(s, +a), s.baki ? 'Hutang rumah berkurang.' : 'Rumah habis dibayar.', pRumah), jual: () => sahkan('Jual rumah ini?', `Kamu dapat ${n(s.nilaiRumah - s.baki)} token.`, 'Ya, jual', () => { buat(E.jualRumah(s), 'Rumah dijual.'); D.setRumah(s.rumah); tutup(); }, pRumah) });
+  panel('Pilih rumah', 'Sekarang: ' + R.nama, ['bilik', 'sewa'].map(k => { const r = E.RUMAH[k]; return `<div class="baris"><span><b>${r.nama}</b><small>Sewa ${r.sewa} sehari · Tidur: Sihat +${r.rehat}</small></span>${s.rumah === k ? '<span class="n tambah">Di sini</span>' : btn('sewa:' + k, 'Pindah', 'p')}</div>`; }).join('') + ['kampung', 'teres'].map(k => { const r = E.RUMAH[k]; return `<div class="baris"><span><b>${r.nama}</b><small>Beli ${n(r.harga)} · Tidur: Sihat +${r.rehat}</small></span><span class="n">Di Bank</span></div>`; }).join('') + `<div class="info">Mahu beli rumah? Pergi ke kaunter Rumah di Bank.</div>`, { sewa: k => { buat(E.sewa(s, k), 'Kamu pindah ke ' + E.RUMAH[k].nama.toLowerCase() + '.', pRumah); D.setRumah(s.rumah); } });
+}
+function pDapur() {
+  const j = E.bolehJiran(s);
+  panel('Dapur', `Kenyang ${Math.round(s.kenyang)} · Sihat ${Math.round(s.sihat)}`, `<div class="baris"><span class="ikon">🍲</span><span style="flex:1"><b>Masak sendiri</b><small>Kenyang +${E.MASAK.kenyang} · Sihat +${E.MASAK.sihat} · 1 jam</small></span>${btn('masak', n(E.MASAK.harga), 'k', s.tunai < E.MASAK.harga)}</div>` + (j ? `<div class="baris"><span class="ikon">🥘</span><span style="flex:1"><b>Jiran hantar lauk</b><small>Duit kamu hampir habis. Jiran mahu bantu.</small></span>${btn('jiran', 'Terima', 'k')}</div>` : ''), { masak: () => buat(E.masak(s), 'Siap masak. Jimat dan sihat.', pDapur), jiran: () => buat(E.makanJiran(s), 'Alhamdulillah, jiran yang baik.', pDapur) });
+}
+function sahkan(t, teks, ya, f, balik) { panel(t, '', `<p>${teks}</p><div class="dua">${btn('tidak', 'Tidak', 'p')}${btn('ya', ya, 'k')}</div>`, { ya: f, tidak: balik || tutup }); }
+function pTidur() { sahkan('Tidur sekarang?', `Hari ${s.hari} akan tamat.${s.jam < 17 ? ' Hari masih awal, kamu masih boleh kerja.' : ''}${s.kenyang < 25 ? ' Perut kamu lapar, jadi rehat kurang berkesan.' : ''}`, 'Ya, tidur', () => malam(true)); }
+
+// ---- Malam & laporan ----
+function malam(diRumah) {
+  const L = E.tidur(s, diRumah); bunyi('naik'); $('roti').innerHTML = ''; tirai(() => { if (!diRumah || L.pengsan) D.masuk('rumah'); D.setWaktu(s.jam); segar(true); });
+  if (L.minggu && pemilik && FP.anakDipilih && FP.anakDipilih.id === pemilik.id) FP.catat({ tahap: 'minggu', label: 'Minggu ' + L.minggu.no, skor: L.minggu.jumlah, jumlah: 100 });
+  simpan(true);
+  const awal = L.pengsan ? `<div class="info awas">Kesihatan kamu jatuh ke 0 dan kamu dirawat di klinik. Makan elok setiap hari supaya tidak jatuh sakit.</div>` : L.lewat ? `<div class="info awas">Dah pukul 10 malam dan kamu belum balik. Tidur di luar kurang rehat.</div>` : '';
+  const pinjam = L.bayar.reduce((j, b) => j + b.simpan, 0), kurang = L.bayar.reduce((j, b) => j + b.kurang, 0);
+  panel(`Hari ${L.hari} tamat`, '', awal + L.bayar.map(b => brs(b.nota, '−' + n(b.jumlah), 'tolak')).join('') + (L.jelas ? brs('Bil lama dibayar', '−' + n(L.jelas), 'tolak') : '') + (L.hibah ? brs('Hibah bank', '+' + n(L.hibah), 'tambah') : '') + (!L.bayar.length && !L.hibah ? '<p>Tiada bayaran malam ini. Rumah milik sendiri.</p>' : '') +
+    (pinjam ? `<div class="info">Tunai tak cukup, jadi ${n(pinjam)} token diambil dari simpanan.</div>` : '') + (kurang ? `<div class="info awas">Duit tak cukup. ${n(kurang)} token jadi bil tertunggak.</div>` : '') + (L.langsai ? `<div class="info">Rumah kamu habis dibayar. Tiada ansuran lagi.</div>` : '') + brs('Nilai bersih', n(E.nilaiBersih(s))) + btn('ok', L.minggu ? 'Lihat laporan minggu' : `Selamat pagi, hari ${s.hari}`, 'k penuh'),
+    { ok: () => L.minggu ? pMinggu(L.minggu) : pagi() }, { kunci: true });
+}
+function pagi() { tutup(); misi(); }
+function nasihat(m) {
+  const k = m.keluar, j = Object.values(k).reduce((a, b) => a + b, 0) || 1, masuk = Object.values(m.masuk).reduce((a, b) => a + b, 0);
+  if (!m.bil) return 'Jelaskan bil tertunggak dulu sebelum beli benda lain.';
+  if (m.badan < 18) return 'Kesihatan rendah. Pilih nasi dan sayur, kurangkan air manis.';
+  if (j > masuk) return 'Belanja lebih besar daripada pendapatan. Tambah syif atau masak di rumah.';
+  if ((k.Makan || 0) / j > .5) return 'Lebih separuh belanja kamu untuk makan. Cuba masak di rumah.';
+  if (!s.simpan) return 'Simpan sebahagian gaji di bank supaya ada duit kecemasan.';
+  return 'Bagus. Pendapatan kamu lebih besar daripada belanja.';
+}
+function kategori(o, k) { const e = Object.entries(o).sort((a, b) => b[1] - a[1]), m = e.length ? e[0][1] : 1; return e.map(([a, b]) => `<div class="kat ${k}"><span>${esc(a)}</span><u><i style="width:${b / m * 100}%"></i></u><span class="n">${n(b)}</span></div>`).join('') || '<p>Belum ada.</p>'; }
+function pMinggu(m) {
+  bunyi('naik');
+  panel(`Laporan minggu ${m.no}`, '', `<div class="besar">${m.jumlah}<span style="font-size:20px"> / 100</span></div><p>Skor minggu ini</p>${brs('Nilai bersih ' + (m.beza < 0 ? 'turun ' : 'naik ') + n(Math.abs(m.beza)), m.duit + ' / 50')}${brs('Kesihatan', m.badan + ' / 30')}${brs('Bil dibayar', m.bil + ' / 20')}<div class="tajuk">Duit masuk</div>${kategori(m.masuk, 'm')}<div class="tajuk">Duit keluar</div>${kategori(m.keluar, '')}<div class="info">${nasihat(m)}</div>${btn('ok', `Selamat pagi, hari ${s.hari}`, 'k penuh')}`, { ok: pagi }, { kunci: true });
+}
+// ---- Dompet & menu ----
+function pDompet(tab = 'harta') {
+  const t = `<div class="pil"><button data-a="tab:harta" class="${tab === 'harta' ? 'on' : ''}">Harta dan hutang</button><button data-a="tab:belanja" class="${tab === 'belanja' ? 'on' : ''}">Duit masuk keluar</button></div>`;
+  const h = tab === 'harta' ? `${brs('Tunai', n(s.tunai))}${brs('Simpanan bank', n(s.simpan))}${brs('Pelaburan', n(E.nilaiLabur(s)))}${s.nilaiRumah ? brs(E.RUMAH[s.rumah].nama, n(s.nilaiRumah)) : ''}${s.baki ? brs('Hutang rumah', '−' + n(s.baki), 'tolak') : ''}${s.tunggakan ? brs('Bil tertunggak', '−' + n(s.tunggakan), 'tolak') : ''}<div class="jumlah"><span>Nilai bersih</span><span>${n(E.nilaiBersih(s))}</span></div><div class="info">Nilai bersih ialah semua harta kamu tolak semua hutang.</div>`
+    : `<div class="tajuk" style="margin-top:0">Masuk minggu ini</div>${kategori(s.minggu.masuk, 'm')}<div class="tajuk">Keluar minggu ini</div>${kategori(s.minggu.keluar, '')}<div class="tajuk">Terkini</div>${s.log.slice(0, 12).map(x => brs(`${esc(x.n)}<small>Hari ${x.h}</small>`, (x.a < 0 ? '−' : '+') + n(Math.abs(x.a)), x.a < 0 ? 'tolak' : 'tambah')).join('') || '<p>Belum ada.</p>'}`;
+  panel('Dompet', '', t + h, { tab: pDompet });
+}
+function pMenu() {
+  panel('Menu', `Hari ${s.hari}`, `<div style="display:grid;gap:10px">${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('henti', 'Simpan dan berhenti', 'k penuh')}</div><div class="info">Bil air dan elektrik datang setiap 7 hari. Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
+    { bunyi: () => { bisu = !bisu; try { localStorage.setItem('fp_bandar_bisu', bisu ? '1' : ''); } catch (e) {} pMenu(); }, henti: () => { simpan(true); tutup(); henti(); } });
+}
+
+// ================= CIPTA WATAK =================
+function cipta(w, siap, batal) {
+  w = { ...w }; let nama = w.nama || ''; D.setWatak(w); D.setMod('cipta');
+  const muatBingkai = () => { const lebar = innerWidth >= 720 || (innerHeight <= 480 && innerWidth > innerHeight); D.bingkai(lebar ? .24 : 0, lebar ? 0 : .27); };
+  muatBingkai(); addEventListener('resize', muatBingkai);
+  const selesai = () => { removeEventListener('resize', muatBingkai); D.bingkai(0, 0); };
+  const pil = (l, k, a) => `<div class="lbl">${l}</div><div class="pil">${a.map(([v, t]) => `<button data-a="set:${k}:${v}" class="${w[k] === v ? 'on' : ''}" aria-pressed="${w[k] === v}">${t}</button>`).join('')}</div>`;
+  const war = (l, k, a) => `<div class="lbl">${l}</div><div class="pil">${a.map((v, i) => `<button data-a="set:${k}:${v}" class="w ${w[k] === v ? 'on' : ''}" style="background:${v}" aria-label="${l} ${i + 1}" aria-pressed="${w[k] === v}"></button>`).join('')}</div>`;
+  const lukis = () => {
+    const J = w.jantina;
+    panel('Watak kamu', '', `<label class="t" for="nama">Nama</label><input id="nama" maxlength="14" autocomplete="off" value="${esc(nama)}" placeholder="Nama panggilan">${pil('Saya', 'jantina', [['L', 'Lelaki'], ['P', 'Perempuan']])}${war('Warna kulit', 'kulit', PILIHAN.kulit)}${pil('Kepala', 'kepala', PILIHAN.kepala[J])}${w.kepala === 'tudung' || w.kepala === 'topi' ? war(w.kepala === 'topi' ? 'Warna topi' : 'Warna tudung', 'warnaKepala', PILIHAN.baju) : ''}${w.kepala !== 'tudung' ? pil('Rambut', 'rambut', PILIHAN.rambut[J]) + war('Warna rambut', 'warnaRambut', PILIHAN.warnaRambut) : ''}${pil('Pakaian', 'gaya', PILIHAN.gaya[J])}${war('Warna baju', 'baju', PILIHAN.baju)}${w.gaya === 'kasual' ? war('Warna seluar', 'seluar', PILIHAN.seluar) : ''}<div class="lekat">${btn('siap', siap.teks, 'k penuh')}</div>`,
+      { set: (k, v) => { nama = $('nama').value; if (k === 'jantina') { if (v !== w.jantina) w = { ...WATAK_LALAI[v], kulit: w.kulit }; } else w[k] = v; bunyi('klik'); D.setWatak(w); lukis(); },
+        siap: () => { w.nama = $('nama').value.trim(); selesai(); siap.f(w); } }, { kelas: 'cipta', kunci: !batal, tutup: batal ? () => { selesai(); batal(); } : null });
+  };
+  lukis();
+}
+
+// ================= ALIRAN =================
+function tirai(f) { $('tirai').classList.add('on'); setTimeout(() => { f(); $('tirai').classList.remove('on'); }, 190); }
+function mulaMain(simpanan, p) {
+  s = simpanan; pemilik = p; sedang = true; document.body.classList.add('main'); $('mula').hidden = true; $('hud').hidden = false; $('lapis').hidden = true; tutupKhas = null; jeda = false;
+  D.setWatak(s.watak); D.setRumah(s.rumah); D.keMula(); D.setWaktu(s.jam); D.setMod('main'); misi(true); segar(true); simpan();
+}
+function henti() { sedang = false; s = null; document.body.classList.remove('main'); $('hud').hidden = true; $('mula').hidden = false; D.keMula(); D.setMod('mula'); D.setWaktu(9); muatCalon(); }
+function watakBaru(p) {
+  const j = p && /^(P|perempuan)/i.test(p.jantina || '') ? 'P' : 'L';
+  $('mula').hidden = true; document.body.classList.add('main'); D.keMula();
+  cipta({ ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Masuk bandar', f: w => { $('lapis').hidden = true; mulaMain(E.baru(w), p); simpan(true); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
+}
+$('btnMain').onclick = () => { bunyi('klik'); const c = calon || { p: null, s: null }; c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); };
+$('btnSemula').onclick = () => { if (confirm('Mula semula dari hari 1? Permainan sekarang akan diganti.')) watakBaru(calon.p); };
+$('duit').onclick = () => pDompet(); $('masa').onclick = pMenu;
+
+function misi(senyap) {
+  const siap = E.semakMisi(s); if (siap.length && !senyap) { bunyi('naik'); roti('Misi siap: ' + siap[siap.length - 1].teks, 'baik'); simpan(); }
+  const m = E.MISI[s.misi]; $('misi').hidden = !m; if (m) $('misiTeks').textContent = m.teks; D.setSasaran(m ? m.ke : null);
+}
+let tunaiLama = null;
+function segar(paksa) {
+  if (!s) return; if (tunaiLama !== s.tunai || paksa) { tunaiLama = s.tunai; $('tunai').textContent = n(s.tunai); }
+  for (const [id, v] of [['bK', s.kenyang], ['bS', s.sihat]]) { const e = $(id); e.querySelector('i').style.width = v + '%'; e.classList.toggle('rendah', v < 30); e.title = Math.round(v) + '/100'; }
+  const m = Math.floor(s.jam * 6) * 10, j = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); $('jam').textContent = `${(j + 11) % 12 + 1}:${mm}`; $('hari').textContent = `${j < 12 ? 'pagi' : j < 14 ? 'tgh hari' : j < 19 ? 'petang' : 'malam'}, hari ${s.hari}`;
+  D.setWaktu(s.jam); if ($('lapis').hidden) misi();
+}
+const AKSI = { pesan: pMakan, syif: pKerja, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
+  almari: () => { const lama = s.watak; cipta(lama, { teks: 'Pakai', f: w => { s.watak = w; $('lapis').hidden = true; tutupKhas = null; jeda = false; D.setMod('main'); simpan(); } }, () => { D.setWatak(lama); D.setMod('main'); }); } };
+let pindahan = false;
+function laku() {
+  if (!sedang || jeda || pindahan || !zonKini) return; const id = zonKini.id; bunyi('klik');
+  if (id.startsWith('masuk:') || id === 'keluar') { pindahan = true; tirai(() => { id === 'keluar' ? D.keluar() : D.masuk(id.slice(6)); pindahan = false; D.setWaktu(s.jam); }); return; }
+  AKSI[id]();
+}
+$('aksi').onclick = laku; $('lompat').onpointerdown = e => { e.preventDefault(); if (!jeda && D.lompat()) bunyi('lompat'); };
+
+// ================= KAWALAN =================
+const K = new Set(); let kayuId = null; const kayu = $('kayu'), tombol = kayu.firstElementChild;
+function lepas() { K.clear(); kayuId = null; if (D) D.arah.x = D.arah.y = 0; tombol.style.transform = ''; }
+const KEKUNCI = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+function kiraKekunci() { if (kayuId !== null) return; let x = 0, y = 0; K.forEach(k => { x += KEKUNCI[k][0]; y += KEKUNCI[k][1]; }); const m = Math.hypot(x, y) || 1; D.arah.x = x / m; D.arah.y = y / m; }
+addEventListener('keydown', e => {
+  if (!sedang || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Escape' && jeda && !$('tutup').hidden) return tutup();
+  if (jeda) return;
+  if (KEKUNCI[e.code]) { K.add(e.code); kiraKekunci(); e.preventDefault(); }
+  else if (e.code === 'Space') { e.preventDefault(); if (D.lompat()) bunyi('lompat'); }
+  else if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); laku(); }
+});
+addEventListener('keyup', e => { if (K.delete(e.code)) kiraKekunci(); });
+addEventListener('blur', lepas);
+kayu.addEventListener('pointerdown', e => { kayuId = e.pointerId; kayu.setPointerCapture(kayuId); gerakKayu(e); });
+kayu.addEventListener('pointermove', e => { if (e.pointerId === kayuId) gerakKayu(e); });
+for (const ev of ['pointerup', 'pointercancel']) kayu.addEventListener(ev, e => { if (e.pointerId === kayuId) lepas(); });
+function gerakKayu(e) { const r = kayu.getBoundingClientRect(), R = r.width * .38; let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; const m = Math.hypot(x, y); if (m > R) { x *= R / m; y *= R / m; } tombol.style.transform = `translate(${x}px,${y}px)`; D.arah.x = x / R; D.arah.y = -y / R; }
+let heret = null; const kv = $('kanvas');
+kv.addEventListener('pointerdown', e => { if (document.activeElement) document.activeElement.blur(); heret = { id: e.pointerId, x: e.clientX }; });
+kv.addEventListener('pointermove', e => { if (heret && heret.id === e.pointerId) { D.pusing((heret.x - e.clientX) * .006); heret.x = e.clientX; } });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { heret = null; });
+document.addEventListener('contextmenu', e => { if (sedang) e.preventDefault(); });
+
+// ================= GELUNG =================
+let akhir = 0, bil = 0, amaran = 0;
+function langkah(dt) {
+  if (sedang && !jeda && !pindahan) {
+    const k = s.kenyang, h = s.sihat; E.lalu(s, dt / JAM_SAAT);
+    if (k >= 25 && s.kenyang < 25) roti('Perut dah lapar. Cari makanan.', 'buruk'); if (h >= 30 && s.sihat < 30) roti('Kesihatan rendah. Makan dan rehat.', 'buruk');
+    if (s.jam >= 21 && amaran !== s.hari) { amaran = s.hari; roti('Dah pukul 9 malam. Jom balik rumah.'); }
+    if (s.jam >= E.JAM_TAMAT || s.sihat <= 0) return malam(D.tempat === 'rumah');
+  }
+  D.update(dt, sedang && !jeda && !pindahan);
+  if (++bil % 6 === 0 && sedang) {
+    if (!jeda) segar();
+    const z = jeda || pindahan ? null : D.zonDekat(); if (z !== zonKini) { zonKini = z; $('aksi').hidden = !z; if (z) $('aksi').textContent = z.label; }
+    const a = D.arahSasaran(); if (a !== null) $('anak-panah').style.transform = `rotate(${a}rad)`;
+  }
+}
+function gelung(t) { requestAnimationFrame(gelung); const dt = (t - akhir) / 1000; akhir = t; if (document.hidden) return; langkah(Math.min(.05, dt)); if (!jeda || !sedang || bil % 2 === 0) D.render(); D.prestasi(dt); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { lepas(); if (sedang) simpan(true); } });
+addEventListener('pagehide', () => { if (sedang) simpan(true); });
+
+// ================= MULA =================
+try {
+  await Promise.race([document.fonts.load('800 40px "Baloo 2"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+  D = ciptaDunia(kv); D.setMod('mula'); sedia = true; calon = { p: null, s: bacaT(null) }; lukisMula(); requestAnimationFrame(t => { akhir = t; gelung(t); });
+} catch (e) { console.error(e); $('btnMain').textContent = 'Peranti ini tidak menyokong 3D'; $('nota').textContent = 'Cuba buka dengan Chrome atau Safari versi terbaru.'; }
+FP.sediaAnak({ kunci: KUNCI, hantar: 'Urus duit', letak: '#fp-tempat', umurMin: 6, umurMaks: 14, pilihAnak: () => {
+  if (sedang) { const p = kini(); if ((p && p.id) !== (pemilik && pemilik.id) && p) roti(`Akaun dah sambung. Untuk main sebagai ${p.nama}, tekan masa di atas kanan dan pilih Simpan dan berhenti.`); return; }
+  muatCalon();
+} });
+window.__uji = { get s() { return s; }, get D() { return D; }, langkah, NAMA };
+</script>
+<link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
+</body>
+</html>
