@@ -141,7 +141,7 @@ select{padding:9px 10px;font-size:14px;border-width:1.5px}
 }
 </style>
 <script src="huruf.js?v=1"></script>
-<script src="jomsolat-kira.js?v=4"></script>
+<script src="jomsolat-kira.js?v=5"></script>
 <script src="/pwa.js?v=2" defer></script>
 <link rel="stylesheet" href="/kembali.css">
 </head>
@@ -650,7 +650,7 @@ const JS_TAHAP = [['Mudah', 55], ['Sederhana', 80], ['Mencabar', 120]];
 const jsCadangan = (hari, kadar) => Math.max(100, Math.round(hari * kadar * 0.85 / 50) * 50);
 function jsPanduan() {
   return `<details class="js-pand"><summary>Panduan mata untuk ibu bapa</summary>
-    <table><tr><th>Setiap waktu fardu</th><th>Mata</th></tr><tr><td>Solat dalam waktu</td><td>10</td></tr><tr><td>Awal waktu (30 minit pertama)</td><td>+5</td></tr><tr><td>Subuh (bonus)</td><td>+5</td></tr><tr><td>Berjemaah dengan ibu/ayah (anda sahkan)</td><td>+5</td></tr><tr><td>Berjemaah di masjid/surau (anda sahkan)</td><td>+10</td></tr><tr><td>Qada (terlepas)</td><td>5 sahaja</td></tr><tr><td>Solat sunat</td><td>3 (Dhuha 5, Tahajjud/Tarawih 8)</td></tr><tr><td>Setiap 7 hari penuh berturut-turut</td><td>+50</td></tr><tr><td>30 hari penuh berturut-turut</td><td>+300</td></tr></table>
+    <table><tr><th>Setiap waktu fardu</th><th>Mata</th></tr><tr><td>Solat dalam waktu</td><td>10</td></tr><tr><td>Awal waktu (30 minit pertama)</td><td>+5</td></tr><tr><td>Subuh (bonus)</td><td>+5</td></tr><tr><td>Berjemaah dengan ibu/ayah (anda sahkan)</td><td>+5</td></tr><tr><td>Berjemaah di masjid/surau (anda sahkan)</td><td>+10</td></tr><tr><td>Qada (terlepas)</td><td>5 sahaja</td></tr><tr><td>Lupa rekod (anda sahkan)</td><td>8 (10 tolak 2)</td></tr><tr><td>Solat sunat</td><td>3 (Dhuha 5, Tahajjud/Tarawih 8)</td></tr><tr><td>Setiap 7 hari penuh berturut-turut</td><td>+50</td></tr><tr><td>30 hari penuh berturut-turut</td><td>+300</td></tr></table>
     <table><tr><th>Mata sehari</th><th>7 hari</th><th>14 hari</th><th>30 hari</th></tr>
       ${[['5 waktu biasa', 55], ['5 waktu awal waktu', 80], ['+ jemaah & sunat', 120], ['Maksimum', 164]].map(r => `<tr><td>${r[0]} (${r[1]})</td>${[7, 14, 30].map(d => `<td>${jsN(r[1] * d + Math.floor(d / 7) * 50 + (d >= 30 ? 300 : 0))}</td>`).join('')}</tr>`).join('')}</table>
     <p>Cara tetapkan: <b>bilangan hari misi × mata sehari tahap yang anda mahu</b>. Cadangan app ambil 85% supaya ada ruang untuk hari terlepas. Untuk adik-beradik berlumba, beri <b>tempoh dan tahap yang sama</b>; kedudukan dikira ikut % sasaran, jadi adil walaupun umur berbeza.</p></details>`;
@@ -753,7 +753,7 @@ function jsLukis(a) {
   // Menunggu pengesahan
   const m = JSK.menunggu(c.hari, ib.sah || {});
   if (m.length) h += `<div class="box" style="border-color:#f0d49a;background:#fff8e8"><h2>Perlu disahkan</h2><p class="s">Solat berjemaah, atau solat yang anak kata dah buat tapi lupa rekod. Sahkan untuk beri mata.</p>` +
-    m.slice(0, 10).map(r => `<div class="js-row"><span><b>${JSK.NAMA[r.w]}</b> ${jsTkh(r.t).replace(/ \d{4}$/, '')} · ${r.lupa ? 'dah solat, lupa rekod (+10)' : r.jm === 'masjid' ? 'di masjid/surau (+10)' : 'dengan ibu/ayah (+5)'}</span><span style="display:flex;gap:6px;flex:none"><button class="js-b" data-js="sah" data-k="${r.t}_${r.w}" data-v="1">Sahkan</button><button class="js-b g" data-js="sah" data-k="${r.t}_${r.w}" data-v="0">Bukan</button></span></div>`).join('') + `</div>`;
+    m.slice(0, 10).map(r => `<div class="js-row"><span><b>${JSK.NAMA[r.w]}</b> ${jsTkh(r.t).replace(/ \d{4}$/, '')} · ${r.lupa ? 'dah solat, lupa rekod (+8)' : r.jm === 'masjid' ? 'di masjid/surau (+10)' : 'dengan ibu/ayah (+5)'}</span><span style="display:flex;gap:6px;flex:none"><button class="js-b" data-js="sah" data-k="${r.t}_${r.w}" data-v="1">Sahkan</button><button class="js-b g" data-js="sah" data-k="${r.t}_${r.w}" data-v="0">Bukan</button></span></div>`).join('') + `</div>`;
   // Hajat
   const hj = kid.hajat;
   const misiNama = ib.misi_nama || JS_MISI_LALAI[0], misiAkhir = ib.misi_akhir || JS_MISI_LALAI[1];
@@ -1062,6 +1062,6 @@ document.addEventListener('change', e => {
   }
 })();
 </script>
-<script src="cara-guna.js?v=11" data-app="mykids" defer></script>
+<script src="cara-guna.js?v=12" data-app="mykids" defer></script>
 </body>
 </html>

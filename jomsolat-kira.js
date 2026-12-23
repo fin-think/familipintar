@@ -9,7 +9,7 @@
     maghrib: [['badiyah', "Ba'diyah Maghrib", 3]],
     isyak: [['badiyah', "Ba'diyah Isyak", 3], ['witir', 'Witir', 3], ['tarawih', 'Tarawih', 8]]
   };
-  var M = { fardu: 10, awal: 5, subuh: 5, ibubapa: 5, masjid: 10, qada: 5, minggu: 50, bulan: 300 };
+  var M = { fardu: 10, awal: 5, subuh: 5, ibubapa: 5, masjid: 10, qada: 5, minggu: 50, bulan: 300, lupaTolak: 2 };
   var RAYA = '2027-03-10';           // 30 Ramadhan 1448H (anggaran)
   var RAMADHAN = ['2027-02-09', '2027-03-10'];
 
@@ -37,14 +37,14 @@
 
   /* Tolakan lewat: minit selepas masuk waktu -> 0-30: 0 (awal +5), 31-60: -1, 61-120: -2, >120: -3 */
   function tahapLewat(minit) { return minit <= 30 ? 0 : minit <= 60 ? 1 : minit <= 120 ? 2 : 3; }
-  /* Lupa rekod (dah solat tapi lupa tekan): +10 selepas ibu bapa sahkan; sunat pun dikira selepas disahkan */
+  /* Lupa rekod (dah solat tapi lupa tekan): +8 (10 tolak 2) selepas ibu bapa sahkan; sunat pun dikira selepas disahkan */
   function lupaSah(t, w, sah) { return !!(sah && sah[kunci(t, w)] === true); }
 
   /* Mata satu waktu. sah: peta pengesahan ibu bapa {'YYYY-MM-DD_asar': true|false} */
   function mataWaktu(t, w, e, sah) {
     if (!e) return 0;
     var m = 0;
-    if (e.lupa) { if (!lupaSah(t, w, sah)) return 0; m += M.fardu; }
+    if (e.lupa) { if (!lupaSah(t, w, sah)) return 0; m += M.fardu - M.lupaTolak; }   // lupa rekod: 10 - 2 (tak bertanggungjawab rekod)
     else if (e.qada) m += M.qada;
     else {
       m += M.fardu + (e.awal ? M.awal : 0) - (+e.lewat || 0) + (w === 'subuh' ? M.subuh : 0);
