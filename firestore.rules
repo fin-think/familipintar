@@ -581,6 +581,26 @@ match /nowsihat_klien/{pid} {
     }
 
     // ===== SKOR GAME ANAK -> KALENDAR FP =====
+    // Kalendar FP: acara sendiri (temu janji doktor, outstation, sekolah anak, lain-lain)
+    match /kalendar_acara/{id} {
+      function acaraOk(d) {
+        return d.keys().hasOnly(['uid','jenis','tajuk','untuk','untuk_nama','mula','tamat','masa','lokasi','nota','ingat','oleh','dicipta','dikemas'])
+          && d.uid == request.auth.uid
+          && d.jenis in ['doktor','outstation','sekolah','lain']
+          && d.tajuk is string && d.tajuk.size() > 0 && d.tajuk.size() <= 80
+          && d.untuk is string && d.untuk.size() <= 60
+          && d.mula is string && d.mula.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.tamat is string && d.tamat.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && d.tamat >= d.mula
+          && (!('lokasi' in d) || (d.lokasi is string && d.lokasi.size() <= 100))
+          && (!('nota' in d) || (d.nota is string && d.nota.size() <= 300))
+          && (!('ingat' in d) || d.ingat is bool);
+      }
+      allow read: if login() && resource.data.uid == request.auth.uid;
+      allow create: if login() && acaraOk(request.resource.data);
+      allow update: if login() && resource.data.uid == request.auth.uid && acaraOk(request.resource.data);
+      allow delete: if login() && resource.data.uid == request.auth.uid;
+    }
+
     match /skor_anak/{id} {
       allow read: if login() && resource.data.uid == request.auth.uid;
       allow create: if login()

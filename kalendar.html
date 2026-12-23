@@ -29,6 +29,14 @@
   .ev { display:flex; gap:.7rem; align-items:flex-start; padding:.7rem 0; border-top:1px solid #f1f5f9; }
   .ev:first-child { border-top:0; }
   @media (min-width:1024px) { .hari { aspect-ratio:auto; height:76px; } }
+  dialog.acara { border:0; border-radius:1.25rem; padding:0; width:min(94vw,440px); max-height:92vh; }
+  dialog.acara::backdrop { background:rgba(15,23,42,.55); }
+  .acara label { display:block; font-size:.72rem; font-weight:800; color:#475569; margin:.7rem 0 .25rem; }
+  .acara input, .acara select, .acara textarea { width:100%; border:1px solid #cbd5e1; border-radius:.7rem; padding:.55rem .7rem; font-size:.9rem; background:#fff; }
+  .jenis-b { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.4rem; }
+  .jenis-b button { border:1.5px solid #e2e8f0; border-radius:.8rem; padding:.5rem .2rem; font-size:.68rem; font-weight:800; color:#334155; background:#f8fafc; display:flex; flex-direction:column; align-items:center; gap:.25rem; }
+  .jenis-b button i { font-size:1rem; }
+  .jenis-b button.aktif { border-color:#0891b2; background:#ecfeff; color:#0e7490; }
   .ev .ik { width:2.1rem; height:2.1rem; border-radius:.7rem; display:flex; align-items:center; justify-content:center; flex:none; color:#fff; font-size:.9rem; }
 </style>
 <link rel="stylesheet" href="/kembali.css">
@@ -38,7 +46,7 @@
   <div class="px-4 md:px-8 pt-5 pb-6">
     <a href="index.html" class="fp-kembali gelap"><span aria-hidden="true">←</span> Kembali</a>
     <h1 class="text-2xl font-extrabold mt-2"><i class="fa-regular fa-calendar-days"></i> Kalendar Famili Pintar</h1>
-    <p class="text-teal-100 text-sm mt-1">Semua jadual keluarga dalam satu tempat: weCare, goTravel, hari jadi, skor anak, cuti dan hari kebesaran Islam.</p>
+    <p class="text-teal-100 text-sm mt-1">Semua jadual keluarga dalam satu tempat: acara anda, weCare, goTravel, hari jadi, skor anak, cuti dan hari kebesaran Islam.</p>
   </div>
 </header>
 
@@ -59,7 +67,10 @@
 
   <div class="space-y-4 lg:sticky lg:top-4">
   <section class="kad">
-    <h2 id="tajukHari" class="font-extrabold text-slate-800"></h2>
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="tajukHari" class="font-extrabold text-slate-800"></h2>
+      <button id="btnTambahAcara" class="hidden shrink-0 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold px-3 py-2 rounded-full"><i class="fa-solid fa-plus"></i> Tambah acara</button>
+    </div>
     <div id="senarai" class="mt-1"></div>
   </section>
 
@@ -75,10 +86,40 @@
   </div>
 </main>
 
+<dialog id="dlgAcara" class="acara">
+  <form id="borangAcara" method="dialog" class="p-5">
+    <div class="flex items-center justify-between">
+      <h3 id="tajukDlg" class="font-extrabold text-slate-800 text-lg">Tambah acara</h3>
+      <button type="button" id="tutupAcara" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500" aria-label="Tutup">✕</button>
+    </div>
+    <label>Jenis</label>
+    <div id="pilihJenis" class="jenis-b"></div>
+    <label for="aTajuk">Tajuk</label>
+    <input id="aTajuk" maxlength="80" placeholder="Contoh: Rawatan gigi, Kursus di Johor">
+    <label for="aUntuk">Untuk siapa</label>
+    <select id="aUntuk"></select>
+    <div class="grid grid-cols-2 gap-2">
+      <div><label for="aMula">Tarikh</label><input type="date" id="aMula" required></div>
+      <div><label for="aMasa">Masa (pilihan)</label><input type="time" id="aMasa"></div>
+    </div>
+    <div id="kotakTamat"><label for="aTamat">Hingga tarikh (jika lebih sehari)</label><input type="date" id="aTamat"></div>
+    <label for="aLokasi">Lokasi (pilihan)</label>
+    <input id="aLokasi" maxlength="100" placeholder="Contoh: Klinik Kesihatan Presint 9">
+    <label for="aNota">Nota (pilihan)</label>
+    <textarea id="aNota" rows="2" maxlength="300" placeholder="Contoh: Bawa kad temu janji"></textarea>
+    <label class="!flex items-center gap-2 !text-sm !font-semibold !text-slate-700 !mt-3"><input type="checkbox" id="aIngat" class="!w-auto" checked> Peringatan push (malam sebelum &amp; pagi hari acara)</label>
+    <p id="ralatAcara" class="text-xs text-red-600 mt-2 hidden"></p>
+    <div class="flex gap-2 mt-4">
+      <button type="button" id="padamAcara" class="hidden px-4 py-2.5 rounded-xl border border-red-200 text-red-600 font-bold text-sm"><i class="fa-solid fa-trash"></i></button>
+      <button type="submit" id="simpanAcara" class="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold py-2.5 rounded-xl">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, getDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, doc, query, where, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 import { firebaseConfig, esc } from "./kongsi.js?v=2";
 import { BULAN_MASIHI, tarikhMalaysia, hitungMundur } from "./sejarah-islam.js?v=2";
 import { tentukanKumpulan } from "./kumpulan.js?v=3";
@@ -94,6 +135,7 @@ const tulisLS = (k, v) => { try { v === null ? localStorage.removeItem(k) : loca
 
 // Sumber & warna
 const SUMBER = {
+  acara:    { n: 'Acara',       w: '#0891b2', ik: 'fa-calendar-check' },
   wecare:   { n: 'weCare',      w: '#0d9488', ik: 'fa-hand-holding-heart' },
   gotravel: { n: 'goTravel',    w: '#2563eb', ik: 'fa-plane' },
   harijadi: { n: 'Hari jadi',   w: '#db2777', ik: 'fa-cake-candles' },
@@ -106,7 +148,7 @@ const KUNCI_TAPIS = 'fp_kalendar_tapis';
 let tapis = {}; try { tapis = JSON.parse(bacaLS(KUNCI_TAPIS) || '{}'); } catch (e) {}
 const hidup = (s) => tapis[s] !== false;
 
-const K = { y: g0.y, m: g0.m, pilih: HARI_INI, wecare: [], trips: [], dob: [], rutin: [], haid: new Set(), jangka: new Set(), islam: [], skor: new Map(), skorBulan: new Set(), uid: null, cuti: { umum: [], sekolah: {}, kumpulanA: ['Kedah', 'Kelantan', 'Terengganu'] }, negeriMyNasab: '' };
+const K = { acara: [], ahli: [], y: g0.y, m: g0.m, pilih: HARI_INI, wecare: [], trips: [], dob: [], rutin: [], haid: new Set(), jangka: new Set(), islam: [], skor: new Map(), skorBulan: new Set(), uid: null, cuti: { umum: [], sekolah: {}, kumpulanA: ['Kedah', 'Kelantan', 'Terengganu'] }, negeriMyNasab: '' };
 
 // ---------- Cuti (data & pilihan negeri dikongsi dengan weCare / goTravel) ----------
 const NEGERI = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya'];
@@ -131,6 +173,10 @@ function eventPada(k) {
     K.cuti.umum.filter(c => c.t === k && cutiBerlaku(c, n)).forEach(c => ev.push({ s: 'cuti', t: c.n, sub: 'Cuti umum' + (c.nota ? ' · ' + c.nota : ''), cuti: true }));
     if (paparSekolah()) (K.cuti.sekolah[kumpulanSekolah()] || []).filter(c => k >= c.m && k <= c.h && cutiBerlaku(c, n)).forEach(c => ev.push({ s: 'cuti', t: c.n, sub: `Cuti sekolah · ${c.m.split('-').reverse().join('/')} hingga ${c.h.split('-').reverse().join('/')}`, sekolah: true }));
   }
+  if (hidup('acara')) K.acara.filter(a => a.mula && k >= a.mula && k <= (a.tamat || a.mula)).sort((a, b) => String(a.masa || '99').localeCompare(String(b.masa || '99'))).forEach(a => {
+    const j = JENIS_ACARA[a.jenis] || JENIS_ACARA.lain, hari = a.tamat && a.tamat !== a.mula ? (k === a.mula ? 'Hari pertama' : k === a.tamat ? 'Hari terakhir' : 'Sedang berlangsung') : '';
+    ev.push({ s: 'acara', ik: j.ik, t: a.tajuk || j.n, sub: [k === a.mula ? a.masa : '', a.untuk_nama, hari, a.lokasi].filter(Boolean).join(' · '), acara: a.id });
+  });
   if (hidup('islam')) K.islam.filter(e => e.k === k).forEach(e => ev.push({ s: 'islam', t: e.n, sub: e.h, url: 'buatapa.html' }));
   if (hidup('harijadi')) K.dob.filter(x => x.mmdd === k.slice(5)).forEach(x => ev.push({ s: 'harijadi', t: 'Hari jadi ' + x.nama, sub: x.lahir ? `Genap ${y - x.lahir} tahun` : '', url: 'mynasab/index.html' }));
   if (hidup('gotravel')) K.trips.filter(t => k >= t.go && k <= (t.back || t.go)).forEach(t => ev.push({ s: 'gotravel', t: t.nama, sub: k === t.go ? 'Hari bertolak' : k === t.back ? 'Hari pulang' : 'Dalam percutian', url: t.url }));
@@ -182,13 +228,98 @@ function lukisSenarai() {
   $('tajukHari').textContent = `${NAMA_HARI[dow]}, ${d} ${BULAN_MASIHI[m - 1]} ${y}${K.pilih === HARI_INI ? ' (hari ini)' : ''}`;
   const ev = eventPada(K.pilih);
   $('senarai').innerHTML = ev.length ? ev.map(e => {
-    const v = SUMBER[e.s], isi = `<div class="ik" style="background:${v.w}"><i class="fa-solid ${v.ik}"></i></div><div class="min-w-0 flex-1"><div class="font-bold text-slate-800 text-[.95rem]">${esc(e.t)}</div><div class="text-xs text-slate-500">${esc(v.n)}${e.sub ? ' · ' + esc(e.sub) : ''}</div></div>`;
+    const v = SUMBER[e.s], isi = `<div class="ik" style="background:${v.w}"><i class="fa-solid ${e.ik || v.ik}"></i></div><div class="min-w-0 flex-1"><div class="font-bold text-slate-800 text-[.95rem]">${esc(e.t)}</div><div class="text-xs text-slate-500">${esc(v.n)}${e.sub ? ' · ' + esc(e.sub) : ''}</div></div>`;
+    if (e.acara) return `<button type="button" class="ev w-full text-left" data-acara="${esc(e.acara)}">${isi}<i class="fa-solid fa-pen text-slate-300 self-center text-xs"></i></button>`;
     return e.url ? `<a class="ev" href="${e.url}">${isi}<i class="fa-solid fa-chevron-right text-slate-300 self-center"></i></a>` : `<div class="ev">${isi}</div>`;
   }).join('') : '<p class="text-sm text-slate-500 py-2">Tiada jadual pada hari ini.</p>';
+  $('senarai').querySelectorAll('[data-acara]').forEach(b => b.onclick = () => bukaAcara(K.acara.find(a => a.id === b.dataset.acara)));
 }
 $('sebelum').onclick = () => { K.m--; if (K.m < 1) { K.m = 12; K.y--; } lukis(); muatSkor(); };
 $('selepas').onclick = () => { K.m++; if (K.m > 12) { K.m = 1; K.y++; } lukis(); muatSkor(); };
 $('keHariIni').onclick = () => { K.y = g0.y; K.m = g0.m; K.pilih = HARI_INI; lukis(); };
+
+// ---------- Acara sendiri (temu janji doktor, outstation, sekolah anak) ----------
+// kalendar_acara/{id} = { uid, jenis, tajuk, untuk, untuk_nama, mula, tamat, masa, lokasi, nota, ingat, oleh, dicipta, dikemas }
+// Induk & pasangan berkongsi satu akaun, jadi kedua-duanya nampak dan boleh ubah semua acara. Peringatan push: fungsi peringatanAcara.
+const JENIS_ACARA = {
+  doktor:     { n: 'Temu janji doktor', ik: 'fa-user-doctor' },
+  outstation: { n: 'Outstation / kursus', ik: 'fa-briefcase' },
+  sekolah:    { n: 'Sekolah anak', ik: 'fa-school' },
+  lain:       { n: 'Lain-lain', ik: 'fa-calendar-check' }
+};
+const A = { id: null, jenis: 'doktor' };
+function pilihJenis(j) {
+  A.jenis = j;
+  $('pilihJenis').innerHTML = Object.entries(JENIS_ACARA).map(([k, v]) => `<button type="button" data-j="${k}" class="${k === j ? 'aktif' : ''}"><i class="fa-solid ${v.ik}"></i>${v.n.split(' / ')[0].replace('Temu janji ', '')}</button>`).join('');
+  $('pilihJenis').querySelectorAll('button').forEach(b => b.onclick = () => pilihJenis(b.dataset.j));
+  $('aTajuk').placeholder = { doktor: 'Contoh: Rawatan gigi, Pemeriksaan bulanan', outstation: 'Contoh: Kursus di Johor', sekolah: 'Contoh: Mesyuarat PIBG, Hari sukan', lain: 'Contoh: Kenduri, Servis kereta' }[j];
+}
+function bukaAcara(a) {
+  A.id = a ? a.id : null;
+  $('tajukDlg').textContent = a ? 'Ubah acara' : 'Tambah acara';
+  $('aUntuk').innerHTML = K.ahli.map(x => `<option value="${esc(x.v)}">${esc(x.n)}</option>`).join('');
+  pilihJenis(a ? a.jenis || 'lain' : 'doktor');
+  $('aTajuk').value = a ? a.tajuk || '' : '';
+  $('aUntuk').value = a ? a.untuk : (K.ahli[0] || {}).v || 'keluarga';
+  if (a && ![...$('aUntuk').options].some(o => o.value === a.untuk)) $('aUntuk').insertAdjacentHTML('beforeend', `<option value="${esc(a.untuk)}">${esc(a.untuk_nama || a.untuk)}</option>`), $('aUntuk').value = a.untuk;
+  $('aMula').value = a ? a.mula : K.pilih;
+  $('aTamat').value = a && a.tamat !== a.mula ? a.tamat || '' : '';
+  $('aMasa').value = a ? a.masa || '' : '';
+  $('aLokasi').value = a ? a.lokasi || '' : '';
+  $('aNota').value = a ? a.nota || '' : '';
+  $('aIngat').checked = a ? a.ingat !== false : true;
+  $('padamAcara').classList.toggle('hidden', !a);
+  $('ralatAcara').classList.add('hidden');
+  $('dlgAcara').showModal();
+}
+const ralatAcara = (t) => { $('ralatAcara').textContent = t; $('ralatAcara').classList.remove('hidden'); };
+$('btnTambahAcara').onclick = () => bukaAcara(null);
+$('tutupAcara').onclick = () => $('dlgAcara').close();
+$('borangAcara').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const mula = $('aMula').value, tamat = $('aTamat').value || mula, ahli = K.ahli.find(x => x.v === $('aUntuk').value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(mula)) return ralatAcara('Sila pilih tarikh.');
+  if (tamat < mula) return ralatAcara('Tarikh tamat mesti selepas tarikh mula.');
+  if (tamat > mula && (Date.parse(tamat) - Date.parse(mula)) / 864e5 > 60) return ralatAcara('Tempoh maksimum 60 hari.');
+  const d = {
+    uid: K.uid, jenis: A.jenis, tajuk: $('aTajuk').value.trim().slice(0, 80) || JENIS_ACARA[A.jenis].n,
+    untuk: $('aUntuk').value, untuk_nama: ahli ? ahli.n.replace(/ \(saya\)$/, '') : ($('aUntuk').selectedOptions[0] || {}).text || '',
+    mula, tamat, masa: $('aMasa').value || '', lokasi: $('aLokasi').value.trim().slice(0, 100), nota: $('aNota').value.trim().slice(0, 300),
+    ingat: $('aIngat').checked, oleh: (window.Peranan && Peranan.mod) || 'induk', dikemas: new Date().toISOString()
+  };
+  $('simpanAcara').disabled = true;
+  try {
+    if (A.id) { await updateDoc(doc(db, 'kalendar_acara', A.id), d); K.acara = K.acara.map(x => x.id === A.id ? { ...x, ...d } : x); }
+    else { d.dicipta = d.dikemas; const r = await addDoc(collection(db, 'kalendar_acara'), d); K.acara.push({ ...d, id: r.id }); }
+    tapis.acara = true; tulisLS(KUNCI_TAPIS, JSON.stringify(tapis)); lukisPenapis();
+    K.pilih = mula; const [yy, mm] = mula.split('-').map(Number); K.y = yy; K.m = mm;
+    $('dlgAcara').close(); lukis();
+  } catch (e) { console.warn('[Kalendar] simpan acara', e); ralatAcara('Gagal simpan. Semak sambungan internet dan cuba lagi.'); }
+  finally { $('simpanAcara').disabled = false; }
+};
+$('padamAcara').onclick = async () => {
+  if (!A.id || !confirm('Padam acara ini?')) return;
+  try { await deleteDoc(doc(db, 'kalendar_acara', A.id)); K.acara = K.acara.filter(x => x.id !== A.id); $('dlgAcara').close(); lukis(); }
+  catch (e) { ralatAcara('Gagal padam. Cuba lagi.'); }
+};
+async function muatAcara(uid) {
+  K.acara = (await getDocs(query(collection(db, 'kalendar_acara'), where('uid', '==', uid)))).docs.map(d => ({ ...d.data(), id: d.id }));
+}
+// Senarai "Untuk siapa": induk, pasangan, anak (dari myNasab) dan Keluarga
+function sediaAhli(nodSaya, info) {
+  const pendek = (t) => String(t || '').trim().split(/\s+/).slice(0, 2).join(' ');
+  const akar = nodSaya.find(n => n.is_root), psg = nodSaya.find(n => /^(suami|isteri)\b/i.test(n.relationship || '') && !n.is_root);
+  const namaInduk = pendek((info && info.induk && info.induk.nama) || (akar && akar.name)) || 'Induk';
+  const namaPsg = pendek((info && info.pasangan && info.pasangan.nama) || (psg && psg.name));
+  const saya = (window.Peranan && Peranan.mod === 'pasangan') ? 'pasangan' : 'induk';
+  const senarai = [{ v: 'induk', n: namaInduk + (saya === 'induk' ? ' (saya)' : '') }];
+  if (namaPsg) senarai.push({ v: 'pasangan', n: namaPsg + (saya === 'pasangan' ? ' (saya)' : '') });
+  if (saya === 'pasangan' && senarai.length > 1) senarai.reverse();
+  nodSaya.filter(n => /^anak\b/i.test(n.relationship || '') && !/saudara|menantu|angkat saudara/i.test(n.relationship || '') && n.status !== 'meninggal' && n.name)
+    .forEach(n => senarai.push({ v: 'anak:' + n.id, n: pendek(n.name) }));
+  senarai.push({ v: 'keluarga', n: 'Keluarga (semua)' });
+  K.ahli = senarai;
+}
 
 // ---------- Muat data ----------
 const bacaNod = async (uid) => { try { const s = await getDocs(query(collection(db, 'mynasab_nodes'), where('owner_uid', '==', uid))); return s.docs.map(d => ({ ...d.data(), id: d.id })); } catch (e) { return []; } };
@@ -252,7 +383,7 @@ function muatHariJadi(nod) {
 // "Benarkan suami lihat" (haid.kongsi). Rutin senaman tidak dipapar dalam Kalendar FP.
 async function muatRutin(uid) {
   let per = 'induk', adaPasangan = false;
-  try { const inf = await Peranan.muat(db, uid, { collection, query, where, getDocs }); per = Peranan.mod === 'pasangan' ? 'pasangan' : 'induk'; adaPasangan = !!(inf && inf.ada); } catch (e) {}
+  try { const inf = await Peranan.muat(db, uid, { collection, query, where, getDocs }); K.peranan = inf; per = Peranan.mod === 'pasangan' ? 'pasangan' : 'induk'; adaPasangan = !!(inf && inf.ada); } catch (e) {}
   const tambah = (k0, n) => new Date(Date.parse(k0 + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
   const beza = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
   const isiKitaran = (x) => {
@@ -293,6 +424,8 @@ function muatIslam(laras) {
 
 (async () => {
   try { const r = await fetch('/cuti-malaysia.json?v=' + HARI_INI); if (r.ok) { const d = await r.json(); K.cuti = { umum: d.umum || [], sekolah: d.sekolah || {}, kumpulanA: d.kumpulanA || K.cuti.kumpulanA }; } } catch (e) {}
+  const tq = new URLSearchParams(location.search).get('t');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(tq || '')) { K.pilih = tq; [K.y, K.m] = tq.split('-').map(Number); }
   muatIslam(0); pilihanCuti(); lukisPenapis(); lukis();
 })();
 
@@ -307,8 +440,10 @@ onAuthStateChanged(auth, async (u) => {
     cuba('Hari jadi', async () => { nodSaya = await bacaNod(u.uid); const akar = nodSaya.find(n => n.is_root); K.negeriMyNasab = (akar && akar.state) || ''; muatHariJadi(nodSaya); pilihanCuti(); }),
     cuba('goTravel', () => muatTrips(u.uid)),
     cuba('meTime', () => muatRutin(u.uid)),
-    cuba('Skor anak', () => { K.uid = u.uid; return muatSkor(); })
+    cuba('Skor anak', () => { K.uid = u.uid; return muatSkor(); }),
+    cuba('Acara', () => muatAcara(u.uid))
   ]);
+  sediaAhli(nodSaya, K.peranan); $('btnTambahAcara').classList.remove('hidden');
   await Promise.all([cuba('weCare', () => muatWeCare(u.uid, nodSaya)), cuba('Hari jadi keluarga', () => muatHariJadiBesar(u.uid, nodSaya))]);
   $('status').innerHTML = gagal.length ? `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Tidak dapat memuatkan: ${gagal.join(', ')}. Cuba muat semula halaman.` : 'Tekan tarikh untuk lihat butiran. Tekan label di atas untuk tapis.';
 });
