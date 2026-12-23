@@ -47,3 +47,8 @@ function main(tinggal, kerja, syif, betul, hari) {
 for (const t of ['ibubapa', 'bilik', 'hotel']) { main(t, 'kerja', 2, 4, 42); main(t, 'kerja', 1, 4, 42); }
 main('bilik', 'makan', 2, 4, 42); main('bilik', 'bank', 2, 4, 42);
 console.log('LULUS');
+// solat: sekali bagi setiap waktu, hadiah masjid lebih, bonus cukup 5, terlepas tiada hukuman
+s = E.baru({}); s.jam = 13; assert(E.halangSolat(s)); s.jam = 13.3; assert.equal(E.halangSolat(s), ''); assert.equal(E.selesaiSolat(s, 'zohor', true).hadiah, 10); assert.equal(E.selesaiSolat(s, 'zohor', true), null); assert.equal(s.tunai, 5010);
+E.tidur(s, true, r); assert.equal(s.jam, 6); let jum = 0; for (const [w, j] of [['subuh', 6.1], ['zohor', 13.5], ['asar', 17], ['maghrib', 19.5], ['isyak', 21]]) { s.jam = j; const x = E.selesaiSolat(s, w, false); jum += x.hadiah + x.penuh; } assert.equal(jum, 35);
+s = E.baru({}); s.jam = 16.4; s.mkn = { sarapan: 1, tengah: 1 }; const sebelum = s.sihat; E.lalu(s, .2); assert.equal(s.solat.zohor, -1); assert.equal(s.sihat, sebelum);
+console.log('LULUS solat');

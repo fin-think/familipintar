@@ -5,7 +5,7 @@
 
 // ---------------- TETAPAN ----------------
 export const MODAL = { ibubapa: 2000, bilik: 5000, hotel: 5000 };   // diberi sekali sahaja, ikut pilihan mula
-export const JAM_MULA = 7, JAM_TAMAT = 22;
+export const JAM_MULA = 6, JAM_TAMAT = 22;
 export const RUMAH = {
   ibubapa: { nama: 'Rumah mak ayah', sewa: 0, rehat: 16, bil: 0 },
   hotel:   { nama: 'Hotel',         sewa: 120, rehat: 20, bil: 0 },
@@ -41,6 +41,15 @@ export const WAKTU = {   // terlepas satu waktu makan: sihat -8
   tengah:  { nama: 'Makan tengah hari', pendek: 'Tgh hari', dari: 12, hingga: 15 },
   malam:   { nama: 'Makan malam', pendek: 'Malam', dari: 19, hingga: 22 }
 };
+// Waktu solat: anggaran untuk game sahaja, bukan waktu sebenar. Tiada hukuman jika terlepas.
+export const SOLAT = {
+  subuh:   { nama: 'Subuh',   rakaat: 2, dari: 6,     hingga: 7 },
+  zohor:   { nama: 'Zohor',   rakaat: 4, dari: 13.25, hingga: 16.5 },
+  asar:    { nama: 'Asar',    rakaat: 4, dari: 16.5,  hingga: 19.25 },
+  maghrib: { nama: 'Maghrib', rakaat: 3, dari: 19.25, hingga: 20.5 },
+  isyak:   { nama: 'Isyak',   rakaat: 4, dari: 20.5,  hingga: 22 }
+};
+export const HADIAH_SOLAT = { rumah: 5, masjid: 10, cukup5: 10 };   // token, sekali bagi setiap waktu
 export const TERLEPAS = 8, CUKUP_MAKAN = 25;   // hidangan dengan kenyang 25 ke atas dikira satu waktu makan
 export const SYIF = { jam: 4, soalan: 5, had: 2, lulus: 3 };
 export const LABUR = {
@@ -54,18 +63,18 @@ export const KOS_PENGSAN = 250;
 const bulat = Math.round;
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
-export function baru(watak, tinggal = 'bilik') {
+export function baru(watak, tinggal = 'bilik') {   // hari pertama bermula pukul 7 pagi, selepas Subuh
   const modal = MODAL[tinggal];
   const labur = {};
   Object.keys(LABUR).forEach(k => { labur[k] = { harga: 100, unit: 0, kos: 0, sejarah: [100] }; });
   return {
-    v: 2, watak, hari: 1, jam: JAM_MULA, tunai: modal, simpan: 0, kenyang: 80, sihat: 100,
+    v: 2, watak, hari: 1, jam: 7, tunai: modal, simpan: 0, kenyang: 80, sihat: 100,
     rumah: tinggal, nilaiRumah: 0, baki: 0, ansuran: 0, tunggakan: 0,
-    labur, syif: 0, kerja: '', mohon: '', lulus: { kerja: 0, makan: 0, bank: 0 }, mkn: {}, hariSimpan: 0, simpanAkhir: 0, hariLabur: 0, lawat: 0, bakti: 0, baktiHari: 0, sihatMakan: 0, jiran: 0, pengsan: 0,
+    labur, syif: 0, kerja: '', mohon: '', lulus: { kerja: 0, makan: 0, bank: 0 }, mkn: {}, solat: {}, hariSimpan: 0, simpanAkhir: 0, hariLabur: 0, lawat: 0, bakti: 0, baktiHari: 0, sihatMakan: 0, jiran: 0, pengsan: 0,
     log: [], minggu: mingguBaru(modal), siap: {}
   };
 }
-function mingguBaru(mula) { return { mula, masuk: {}, keluar: {}, untungBank: 0 }; }
+function mingguBaru(mula) { return { mula, masuk: {}, keluar: {}, untungBank: 0, solat: 0 }; }
 
 export function nilaiLabur(s, k) {
   if (k) return Math.floor(s.labur[k].unit * s.labur[k].harga);
@@ -102,6 +111,7 @@ export function tandaMakan(s) { const w = waktuKini(s); if (w) s.mkn[w] = 1; ret
 export function lalu(s, jam) {
   const dulu = s.jam, lepas = []; s.jam += jam;
   for (const k in WAKTU) if (dulu < WAKTU[k].hingga && s.jam >= WAKTU[k].hingga && !s.mkn[k]) { s.mkn[k] = -1; s.sihat -= TERLEPAS; lepas.push(k); }
+  s.solat = s.solat || {}; for (const k in SOLAT) if (dulu < SOLAT[k].hingga && s.jam >= SOLAT[k].hingga && !s.solat[k]) s.solat[k] = -1;
   s.kenyang = apit(s.kenyang - 4.5 * jam, 0, 100);
   if (s.kenyang <= 0) s.sihat -= 4 * jam; else if (s.kenyang < 25) s.sihat -= jam;
   s.sihat = apit(s.sihat, 0, 100); return lepas;
@@ -141,6 +151,23 @@ export function bagiMakAyah(s, a) {   // sekali sehari menambah sedikit kesihata
   if (!belanja(s, a, 'Mak ayah', 'Bagi mak ayah')) return 'Tunai tak cukup.';
   s.bakti += a; if (s.baktiHari !== s.hari) { s.baktiHari = s.hari; s.sihat = apit(s.sihat + 3, 0, 100); } return '';
 }
+
+// ---------------- SOLAT ----------------
+export const waktuSolat = s => Object.keys(SOLAT).find(k => s.jam >= SOLAT[k].dari && s.jam < SOLAT[k].hingga) || '';
+export const bilSolat = s => Object.values(s.solat || {}).filter(v => v === 1).length;
+export function halangSolat(s) {
+  const w = waktuSolat(s); if (w) return s.solat[w] === 1 ? `Kamu dah solat ${SOLAT[w].nama}.` : '';
+  const k = Object.keys(SOLAT).find(x => SOLAT[x].dari > s.jam); return `Belum masuk waktu ${SOLAT[k || 'subuh'].nama}.`;
+}
+export function selesaiSolat(s, w, diMasjid) {
+  if (!SOLAT[w] || s.solat[w] === 1) return null;
+  s.solat[w] = 1; s.minggu.solat = (s.minggu.solat || 0) + 1;
+  const hadiah = diMasjid ? HADIAH_SOLAT.masjid : HADIAH_SOLAT.rumah, penuh = bilSolat(s) === 5 ? HADIAH_SOLAT.cukup5 : 0;
+  terima(s, hadiah + penuh, 'Hadiah', 'Hadiah mak ayah');
+  return { hadiah, penuh, bil: bilSolat(s), lepas: lalu(s, .25) };
+}
+// Waktu solat yang akan habis sepenuhnya semasa syif
+export const solatDalamSyif = s => Object.keys(SOLAT).find(k => SOLAT[k].hingga > s.jam && SOLAT[k].hingga <= s.jam + SYIF.jam && !s.solat[k]) || '';
 
 // ---------------- KERJA ----------------
 export function pangkat(s, k = s.kerja) { let p = 0; PANGKAT.forEach((x, i) => { if ((s.lulus[k] || 0) >= x.perlu) p = i; }); return p; }
@@ -258,7 +285,8 @@ export function tidur(s, diRumah = true, r = Math.random) {
   const R = RUMAH[s.rumah], L = { hari: s.hari, bayar: [], hibah: 0, pengsan: false, minggu: null, lewat: !diRumah };
   if (s.jam < JAM_TAMAT) lalu(s, JAM_TAMAT - s.jam);
   L.lepas = Object.keys(WAKTU).filter(k => s.mkn[k] === -1);
-  if (nilaiLabur(s)) s.hariLabur++;   // baki hari tetap berlalu: tidur awal tanpa makan tidak menjimatkan
+  if (nilaiLabur(s)) s.hariLabur++;
+  L.solat = bilSolat(s);   // baki hari tetap berlalu: tidur awal tanpa makan tidak menjimatkan
   if (s.tunggakan && s.tunai) L.jelas = bayarTunggakan(s);
   if (R.sewa) L.bayar.push(wajib(s, R.sewa, 'Rumah', { bilik: 'Sewa bilik', hotel: 'Bilik hotel' }[s.rumah] || 'Sewa rumah'));
   if (s.baki) { const a = Math.min(s.ansuran, s.baki); s.baki -= a; L.bayar.push(wajib(s, a, 'Rumah', 'Ansuran rumah')); if (!s.baki) { s.ansuran = 0; L.langsai = true; } }
@@ -279,10 +307,10 @@ export function tidur(s, diRumah = true, r = Math.random) {
     L.hibah = Math.floor(s.simpan * (.005 + r() * .01));
     if (L.hibah) { s.simpan += L.hibah; catat(s, L.hibah, 'Hibah', 'Hibah bank'); }
     const k = skorMinggu(s);
-    L.minggu = { no: s.hari / 7, ...k, nilai: nilaiBersih(s), masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
+    L.minggu = { no: s.hari / 7, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
     s.minggu = mingguBaru(nilaiBersih(s));
   }
-  s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
+  s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
   return L;
 }
 
