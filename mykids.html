@@ -186,6 +186,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
+// Pautan ujian ke game anak (app/bandar.html), bawah tab Dunia. Buang baris ini dan '+ PAUTAN_GAME' untuk padam.
+const PAUTAN_GAME = '<a href="app/bandar.html" style="display:inline-block;padding:12px 4px;font-size:12px;color:var(--mut);text-decoration:underline">kidspintar in progress</a>';
 const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html", URL_MYTADBIR = "mytadbir.html";
 const URL_JURNAL = "myjurnal.html?bahagian=utama#anakku"; // Tambahan URL direct ke Timeline Zuriat
 
@@ -385,7 +387,7 @@ function render() {
   document.getElementById('tS').className = 's' + (S.tab==='solat'?' on':'');
   if (S.tab==='solat') { muatSolat(a); muatZikir(a); return; }
   document.getElementById('isiZikir').innerHTML = '';
-  document.getElementById('isi').innerHTML = S.tab==='dunia' ? dunia(a,u,tp[0]) : akhirat(u);
+  document.getElementById('isi').innerHTML = S.tab==='dunia' ? dunia(a,u,tp[0]) + PAUTAN_GAME : akhirat(u);
 }
 
 const URL_PERS = "app/mypersonalitikids.html";
