@@ -89,6 +89,20 @@
         ['Tersalah rekod', 'Tekan <b>✏️</b> untuk edit atau <b>✕</b> untuk padam; baki simpanan dilaras semula. Jumlah rekod keluar/pindah simpanan dan emas (gram) tidak boleh diedit: padam dan rekod semula.']
       ]
     },
+    kalendar: {
+      tajuk: 'Cara Guna Kalendar FP',
+      intro: 'Semua jadual keluarga dalam satu kalendar: acara anda, weCare, goTravel, hari jadi, skor anak, cuti dan hari kebesaran Islam.',
+      langkah: [
+        ['Lihat jadual', 'Tekan mana-mana <b>tarikh</b> untuk lihat butiran hari itu. Titik berwarna di bawah tarikh menunjukkan ada jadual.'],
+        ['Tambah acara', 'Pilih tarikh, kemudian tekan <b>+ Tambah acara</b>. Pilih jenis: <b>Doktor</b>, <b>Outstation</b>, <b>Sekolah</b> atau <b>Lain</b>.'],
+        ['Untuk siapa', 'Pilih acara untuk <b>anda</b>, <b>pasangan</b>, <b>anak</b> atau <b>Keluarga</b>. Anda dan pasangan nampak semua acara.'],
+        ['Lebih sehari', 'Untuk outstation atau kursus, isi <b>Hingga tarikh</b>. Acara dipaparkan pada setiap hari dalam tempoh itu.'],
+        ['Peringatan', 'Notifikasi dihantar <b>9 malam</b> sebelum acara dan <b>7 pagi</b> pada hari acara. Buang tanda <b>Peringatan push</b> jika tidak mahu.'],
+        ['Ubah atau padam', 'Tekan acara dalam senarai hari itu untuk ubah butiran, atau tekan 🗑 untuk padam.'],
+        ['Tapis', 'Tekan label di atas kalendar (Acara, weCare, Hari jadi, Cuti dan lain-lain) untuk sorok atau papar jenis jadual.'],
+        ['Cuti negeri', 'Pilih negeri anda di <b>Cuti ikut negeri</b>, dan tanda <b>Cuti sekolah</b> untuk papar cuti persekolahan.']
+      ]
+    },
     buatapa: {
       tajuk: 'Cara Guna Buat Apa Hari Ini',
       intro: 'Laman keluarga untuk berkongsi cerita dan gambar, ganti grup WhatsApp keluarga.',
