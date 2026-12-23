@@ -58,6 +58,14 @@ export const LABUR = {
   robot: { nama: 'Kilang Robot', risiko: 'Tinggi',    mu: 0.004,  sigma: 0.065, nota: 'Boleh naik banyak, boleh jatuh banyak.' }
 };
 export const KOS_PENGSAN = 250;
+// Haiwan peliharaan. asal: hadiah (mak ayah), beli (Kedai Haiwan), jumpa (di padang). Tiada haiwan mati: jika diabaikan, Kedai Haiwan jaga.
+export const PET = {
+  kucing:  { nama: 'Kucing',  harga: 300, cadang: 'Boyen' }, arnab: { nama: 'Arnab', harga: 150, cadang: 'Gebu' },
+  hamster: { nama: 'Hamster', harga: 80,  cadang: 'Koko' },  burung: { nama: 'Burung', harga: 100, cadang: 'Ciko' }
+};
+export const JAGA = { had: 3, pek: 12, hidangan: 5, mula: 3, sehari: 60, sekali: 45, hadiah: 4, ambilSemula: 50 };   // hadiah = token bagi setiap markah (3 markah sehari)
+// Soalan kerja ikut umur: 13-15 naik satu tahap, 16-18 naik dua tahap
+export const tahapSoalan = (s, p) => Math.min(3, p + ((s.umur || 0) >= 16 ? 2 : (s.umur || 0) >= 13 ? 1 : 0));
 
 // ---------------- ASAS ----------------
 const bulat = Math.round;
@@ -168,6 +176,38 @@ export function selesaiSolat(s, w, diMasjid) {
 }
 // Waktu solat yang akan habis sepenuhnya semasa syif
 export const solatDalamSyif = s => Object.keys(SOLAT).find(k => SOLAT[k].hingga > s.jam && SOLAT[k].hingga <= s.jam + SYIF.jam && !s.solat[k]) || '';
+
+// ---------------- HAIWAN ----------------
+export function ambilPet(s, jenis, nama, asal) {
+  s.pet = s.pet || []; const P = PET[jenis]; if (!P) return 'Haiwan tidak dijumpai.';
+  if (s.pet.length >= JAGA.had) return `Kamu dah jaga ${JAGA.had} haiwan. Cukup dulu.`;
+  if (asal === 'beli' && !belanja(s, P.harga, 'Haiwan', 'Beli ' + P.nama.toLowerCase())) return 'Tunai tak cukup.';
+  s.pet.push({ jenis, nama: String(nama || P.cadang).slice(0, 12), asal, sejak: s.hari, kenyang: 70, kasih: 50, mkn: 0, main: 0, bersih: 0 });
+  s.stokPet = (s.stokPet || 0) + JAGA.mula; if (asal !== 'beli') s[asal + 'Pet'] = 1; return '';
+}
+export function beliMakananPet(s) { if (!belanja(s, JAGA.pek, 'Haiwan', 'Makanan haiwan')) return 'Tunai tak cukup.'; s.stokPet = (s.stokPet || 0) + JAGA.hidangan; return ''; }
+export function beriPet(s, i) {
+  const p = s.pet[i]; if (p.kenyang >= 95) return `${p.nama} masih kenyang.`; if (!s.stokPet) return 'Makanan haiwan habis. Beli di Kedai Haiwan.';
+  s.stokPet--; p.kenyang = apit(p.kenyang + JAGA.sekali, 0, 100); p.mkn++; p.kasih = apit(p.kasih + 3, 0, 100); return '';
+}
+export function layanPet(s, i, apa) {   // apa: main | bersih, sekali sehari, 15 minit
+  const p = s.pet[i]; if (p[apa]) return { ralat: apa === 'main' ? 'Dah main hari ini.' : 'Dah bersih hari ini.' };
+  p[apa] = 1; p.kasih = apit(p.kasih + (apa === 'main' ? 6 : 3), 0, 100); return { lepas: lalu(s, .25) };
+}
+export const markahPet = p => (p.mkn ? 1 : 0) + (p.main ? 1 : 0) + (p.bersih ? 1 : 0);
+export function ambilSemula(s, i) {   // s.titip: haiwan yang sedang dijaga Kedai Haiwan
+  const p = (s.titip || [])[i]; if (!p) return 'Haiwan tidak dijumpai.'; if (s.pet.length >= JAGA.had) return 'Kamu dah jaga cukup haiwan.';
+  if (!belanja(s, JAGA.ambilSemula, 'Haiwan', 'Ambil semula ' + p.nama)) return 'Tunai tak cukup.';
+  s.titip.splice(i, 1); s.pet.push({ ...p, kenyang: 70, kasih: 40, mkn: 0, main: 0, bersih: 0 }); return '';
+}
+function malamPet(s, L) {
+  L.pet = []; L.titip = []; s.pet = (s.pet || []).filter(p => {
+    const m = markahPet(p), d = m * JAGA.hadiah; if (d) terima(s, d, 'Hadiah', 'Jaga ' + p.nama);
+    s.minggu.pet = (s.minggu.pet || 0) + m; L.pet.push({ nama: p.nama, markah: m, duit: d });
+    if (!p.mkn) p.kasih -= 15; p.kenyang = apit(p.kenyang - JAGA.sehari, 0, 100); p.mkn = p.main = p.bersih = 0;
+    if (p.kasih > 0) return true; (s.titip = s.titip || []).push(p); L.titip.push(p.nama); return false;
+  });
+}
 
 // ---------------- KERJA ----------------
 export function pangkat(s, k = s.kerja) { let p = 0; PANGKAT.forEach((x, i) => { if ((s.lulus[k] || 0) >= x.perlu) p = i; }); return p; }
@@ -286,7 +326,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
   if (s.jam < JAM_TAMAT) lalu(s, JAM_TAMAT - s.jam);
   L.lepas = Object.keys(WAKTU).filter(k => s.mkn[k] === -1);
   if (nilaiLabur(s)) s.hariLabur++;
-  L.solat = bilSolat(s);   // baki hari tetap berlalu: tidur awal tanpa makan tidak menjimatkan
+  L.solat = bilSolat(s); malamPet(s, L);   // baki hari tetap berlalu: tidur awal tanpa makan tidak menjimatkan
   if (s.tunggakan && s.tunai) L.jelas = bayarTunggakan(s);
   if (R.sewa) L.bayar.push(wajib(s, R.sewa, 'Rumah', { bilik: 'Sewa bilik', hotel: 'Bilik hotel' }[s.rumah] || 'Sewa rumah'));
   if (s.baki) { const a = Math.min(s.ansuran, s.baki); s.baki -= a; L.bayar.push(wajib(s, a, 'Rumah', 'Ansuran rumah')); if (!s.baki) { s.ansuran = 0; L.langsai = true; } }
@@ -307,7 +347,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
     L.hibah = Math.floor(s.simpan * (.005 + r() * .01));
     if (L.hibah) { s.simpan += L.hibah; catat(s, L.hibah, 'Hibah', 'Hibah bank'); }
     const k = skorMinggu(s);
-    L.minggu = { no: s.hari / 7, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
+    L.minggu = { no: s.hari / 7, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
     s.minggu = mingguBaru(nilaiBersih(s));
   }
   s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
