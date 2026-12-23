@@ -64,6 +64,13 @@ export const PET = {
   hamster: { nama: 'Hamster', harga: 80,  cadang: 'Koko' },  burung: { nama: 'Burung', harga: 100, cadang: 'Ciko' }
 };
 export const JAGA = { had: 3, pek: 12, hidangan: 5, mula: 3, sehari: 60, sekali: 45, hadiah: 4, ambilSemula: 50 };   // hadiah = token bagi setiap markah (3 markah sehari)
+// Kereta: satu sahaja. minyak = token bagi 1%, guna = % minyak bagi 100 unit jalan, cukai = cukai jalan + insurans setiap 7 hari
+export const KERETA = {
+  kecil:    { nama: 'Kereta kecil',    harga: 3000,  laju: 12, minyak: .6,  guna: 5,  cukai: 30,  servis: 50 },
+  keluarga: { nama: 'Kereta keluarga', harga: 7000,  laju: 14, minyak: 1,   guna: 7,  cukai: 60,  servis: 90 },
+  sport:    { nama: 'Kereta sport',    harga: 14000, laju: 18, minyak: 1.6, guna: 11, cukai: 130, servis: 180 }
+};
+export const SUSUT = { beli: .10, minggu: .06 };   // nilai turun 10% sebaik dibeli, kemudian 6% setiap 7 hari
 // Soalan kerja ikut umur: 13-15 naik satu tahap, 16-18 naik dua tahap
 export const tahapSoalan = (s, p) => Math.min(3, p + ((s.umur || 0) >= 16 ? 2 : (s.umur || 0) >= 13 ? 1 : 0));
 
@@ -88,7 +95,8 @@ export function nilaiLabur(s, k) {
   if (k) return Math.floor(s.labur[k].unit * s.labur[k].harga);
   return Object.keys(s.labur).reduce((j, x) => j + nilaiLabur(s, x), 0);
 }
-export function harta(s) { return s.tunai + s.simpan + nilaiLabur(s) + s.nilaiRumah; }
+export const nilaiKereta = s => s.kereta ? s.kereta.nilai : 0;
+export function harta(s) { return s.tunai + s.simpan + nilaiLabur(s) + s.nilaiRumah + nilaiKereta(s); }
 export function hutang(s) { return s.baki + s.tunggakan; }
 export function nilaiBersih(s) { return harta(s) - hutang(s); }
 export function milik(s) { return !!RUMAH[s.rumah].harga; }
@@ -176,6 +184,19 @@ export function selesaiSolat(s, w, diMasjid) {
 }
 // Waktu solat yang akan habis sepenuhnya semasa syif
 export const solatDalamSyif = s => Object.keys(SOLAT).find(k => SOLAT[k].hingga > s.jam && SOLAT[k].hingga <= s.jam + SYIF.jam && !s.solat[k]) || '';
+
+// ---------------- KERETA ----------------
+export function beliKereta(s, k, warna) {
+  const K = KERETA[k]; if (s.kereta) return 'Kamu dah ada kereta. Jual dulu jika mahu tukar.'; if (s.tunai < K.harga) return 'Tunai tak cukup.';
+  s.tunai -= K.harga; const susut = bulat(K.harga * SUSUT.beli); s.kereta = { jenis: k, warna, nilai: K.harga - susut, minyak: 50, keadaan: 100, hari: s.hari };
+  s.minggu.keluar['Susut nilai'] = (s.minggu.keluar['Susut nilai'] || 0) + susut; s.log.unshift({ h: s.hari, a: -K.harga, k: 'Kereta', n: 'Beli ' + K.nama.toLowerCase() }); return '';
+}
+export function jualKereta(s) { if (!s.kereta) return 'Kamu tiada kereta.'; const n = s.kereta.nilai; s.tunai += n; s.log.unshift({ h: s.hari, a: n, k: 'Kereta', n: 'Jual kereta' }); s.kereta = null; return ''; }
+export const kosMinyak = (s, p) => Math.ceil(Math.min(p, 100 - s.kereta.minyak) * KERETA[s.kereta.jenis].minyak);
+export function isiMinyak(s, p) { const t = Math.min(p, 100 - s.kereta.minyak); if (t < 1) return 'Tangki dah penuh.'; if (!belanja(s, kosMinyak(s, p), 'Kereta', 'Minyak')) return 'Tunai tak cukup.'; s.kereta.minyak += t; return ''; }
+export function servisKereta(s) { const K = KERETA[s.kereta.jenis]; if (s.kereta.keadaan > 95) return 'Kereta masih elok.'; if (!belanja(s, K.servis, 'Kereta', 'Servis kereta')) return 'Tunai tak cukup.'; s.kereta.keadaan = 100; return ''; }
+export function gunaKereta(s, jarak) { const c = s.kereta, K = KERETA[c.jenis]; c.minyak = apit(c.minyak - jarak * K.guna / 100, 0, 100); c.keadaan = apit(c.keadaan - jarak / 60, 0, 100); }
+export const lajuKereta = s => s.kereta.minyak <= 0 ? 3 : KERETA[s.kereta.jenis].laju * (s.kereta.keadaan < 20 ? .5 : 1);
 
 // ---------------- HAIWAN ----------------
 export function ambilPet(s, jenis, nama, asal) {
@@ -344,6 +365,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
   });
   if (s.hari % 7 === 0) {
     if (R.bil) L.bayar.push(wajib(s, R.bil + Math.floor(r() * 30), 'Bil', 'Bil air dan elektrik'));
+    if (s.kereta) { L.bayar.push(wajib(s, KERETA[s.kereta.jenis].cukai, 'Kereta', 'Cukai jalan dan insurans')); L.susut = bulat(s.kereta.nilai * SUSUT.minggu); s.kereta.nilai -= L.susut; s.minggu.keluar['Susut nilai'] = (s.minggu.keluar['Susut nilai'] || 0) + L.susut; }
     L.hibah = Math.floor(s.simpan * (.005 + r() * .01));
     if (L.hibah) { s.simpan += L.hibah; catat(s, L.hibah, 'Hibah', 'Hibah bank'); }
     const k = skorMinggu(s);

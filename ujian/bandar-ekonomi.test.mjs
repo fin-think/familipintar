@@ -58,3 +58,8 @@ E.beriPet(s, 0); E.layanPet(s, 0, 'main'); E.layanPet(s, 0, 'bersih'); assert(E.
 for (let i = 0; i < 6; i++) { s.sihat = 100; E.tidur(s, true, r); } assert.equal(s.pet.length, 0); assert.equal(s.titip.length, 3); s.tunai = 500; assert.equal(E.ambilSemula(s, 1), ''); assert.equal(s.titip.length, 2); assert.equal(s.pet.length, 1);
 s = E.baru({}); s.umur = 8; assert.equal(E.tahapSoalan(s, 0), 0); s.umur = 14; assert.equal(E.tahapSoalan(s, 0), 1); s.umur = 18; assert.equal(E.tahapSoalan(s, 3), 3);
 console.log('LULUS haiwan');
+// kereta: susut nilai, minyak, servis, cukai mingguan
+s = E.baru({}); assert(E.beliKereta(s, 'sport', '#fff')); assert.equal(E.beliKereta(s, 'kecil', '#fff'), ''); assert.equal(s.tunai, 2000); assert.equal(E.nilaiBersih(s), 4700); assert(E.beliKereta(s, 'kecil', '#fff'));
+assert.equal(E.kosMinyak(s, 100), 30); E.isiMinyak(s, 100); assert.equal(s.kereta.minyak, 100); E.gunaKereta(s, 1000); assert.equal(s.kereta.minyak, 50); E.gunaKereta(s, 5000); assert.equal(s.kereta.minyak, 0); assert.equal(E.lajuKereta(s), 3); assert.equal(E.servisKereta(s), ''); assert.equal(s.kereta.keadaan, 100);
+s.hari = 7; T = E.tidur(s, true, r); assert.equal(T.susut, 162); assert(T.bayar.some(b => b.jumlah === 30)); const sb = E.nilaiBersih(s); E.jualKereta(s); assert.equal(E.nilaiBersih(s), sb); assert.equal(s.kereta, null);
+console.log('LULUS kereta');
