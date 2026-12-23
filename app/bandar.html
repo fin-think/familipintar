@@ -164,8 +164,8 @@ body.solat #misi,body.solat #alat,body.solat #kanan,body.solat #kayu,body.solat 
 
 <script src="../fpapp.js?v=4"></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=4';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA } from './bandar-3d.js?v=4';
+import * as E from './bandar-ekonomi.js?v=5';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA } from './bandar-3d.js?v=5';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -216,14 +216,14 @@ function panel(tajuk, sub, html, aksi = {}, opt = {}) {
   jeda = true; A = aksi; tutupKhas = opt.tutup || null; $('tjk').dataset.t = tajuk; $('tjk').innerHTML = esc(tajuk) + (sub ? `<small>${esc(sub)}</small>` : ''); $('isi').innerHTML = html;
   $('lapis').className = opt.kelas || ''; $('lapis').hidden = false; $('tutup').hidden = !!opt.kunci; $('isi').scrollTop = y; lepas();
 }
-function tutup() { const f = tutupKhas; tutupKhas = null; $('lapis').hidden = true; jeda = false; A = {}; if (f) f(); segar(); }
+function tutup() { D.tayang(false); if (sedang && !solatKini) D.bingkai(0, 0); const f = tutupKhas; tutupKhas = null; $('lapis').hidden = true; jeda = false; A = {}; if (f) f(); segar(); }
 $('tutup').onclick = tutup;
 $('lapis').addEventListener('click', e => { if (e.target === $('lapis') && !$('tutup').hidden) tutup(); });
 $('isi').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [f, ...x] = b.dataset.a.split(':'); if (A[f]) A[f](...x, b); });
 const btn = (a, t, k = '', mati = false) => `<button class="b ${k}" data-a="${a}"${mati ? ' disabled' : ''}>${t}</button>`;
 const brs = (l, v, k = '') => `<div class="baris"><span>${l}</span><span class="n ${k}">${v}</span></div>`;
 // Hasil tindakan: teks ralat -> toast merah; kosong -> berjaya
-function buat(ralat, baik, lukis) { if (ralat) { bunyi('salah'); roti(ralat, 'buruk'); } else { bunyi('syiling'); if (baik) roti(baik, 'baik'); simpan(); } segar(); if (lukis) lukis(); }
+function buat(ralat, baik, lukis) { if (ralat) { bunyi('salah'); roti(ralat, 'buruk'); } else { bunyi('syiling'); if (baik) { roti(baik, 'baik'); if (sedang) gembira(3); } simpan(); } segar(); if (lukis) lukis(); }
 
 // ---- Waktu makan ----
 const jam12 = j => `${(j + 11) % 12 + 1} ${j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam'}`;
@@ -282,7 +282,7 @@ function langkahSolat() {
 }
 function tikSolat(dt) { const q = solatKini, l = q.t; q.t += dt; if (q.tanya) return; if (l < 1.1 && q.t >= 1.1) { const b = $('isi').querySelector('[data-a=terus]'); if (b && q.i < 9) b.disabled = false; } if (q.i === 9) { if (l < 1.8 && q.t >= 1.8) D.poseSolat('salamkiri'); if (l < 3.4 && q.t >= 3.4) { const b = $('isi').querySelector('[data-a=terus]'); if (b) b.disabled = false; } } }
 function tamatSolat() {
-  const q = solatKini, r = E.selesaiSolat(s, q.w, q.m); solatKini = null; document.body.classList.remove('solat'); D.tamatSolat(); D.bingkai(0, 0); bunyi('naik'); simpan(); segar();
+  const q = solatKini, r = E.selesaiSolat(s, q.w, q.m); solatKini = null; document.body.classList.remove('solat'); D.tamatSolat(); D.bingkai(0, 0); bunyi('naik'); simpan(); segar(); tunjukMuka();
   panel('Alhamdulillah, selesai solat', E.SOLAT[q.w].nama, r ? `<div class="besar tambah">+${n(r.hadiah + r.penuh)}</div><p>Hadiah daripada mak ayah${q.m ? ', lebih sikit sebab solat berjemaah di masjid' : ''}.${r.penuh ? ` Termasuk ${r.penuh} sebab cukup 5 waktu hari ini.` : ''}</p>${brs('Solat hari ini', `${r.bil} / 5`)}${btn('ok', 'Teruskan hari', 'k penuh')}` : btn('ok', 'Teruskan hari', 'k penuh'), { ok: () => { tutup(); if (r) terlepas(r.lepas); } });
 }
 // ---- Peta ----
@@ -364,13 +364,13 @@ function temuduga(k) {
   const K = E.KERJA[k], T = E.TEMUDUGA;
   soalSiasat(k, E.tahapSoalan(s, 0), T.soalan, 'Temu duga', 'Lihat keputusan', b => {
     if (b < T.lulus) { bunyi('salah'); return panel('Belum berjaya', '', `<p>${b} daripada ${T.soalan} betul. Tak apa, cuba lagi atau mohon kerja lain.</p><div class="dua">${btn('nanti', 'Nanti dulu', 'p')}${btn('lagi', 'Cuba lagi', 'k')}</div>`, { nanti: tutup, lagi: () => temuduga(k) }); }
-    E.mulaKerja(s, k); bunyi('naik'); simpan(true);
+    E.mulaKerja(s, k); bunyi('naik'); simpan(true); tunjukMuka();
     panel('Tahniah, kamu diterima', '', `<p>Kamu kini ${K.jawatan.toLowerCase()} di ${K.nama}. Datang antara pukul ${jam12(K.buka)} dan ${jam12(K.tutup - E.SYIF.jam)} untuk mula syif.</p>${btn('ok', 'Mula bekerja', 'k penuh')}`, { ok: () => { tutup(); pKerja(k); } });
   });
 }
 function syif(tahap) {
   soalSiasat(s.kerja, tahap, E.SYIF.soalan, { kerja: 'Pelanggan', makan: 'Pesanan', bank: 'Pelanggan' }[s.kerja], 'Tamat syif', b => {
-    const r = E.tamatSyif(s, b); bunyi(r.naik ? 'naik' : 'syiling'); simpan(); segar();
+    const r = E.tamatSyif(s, b); bunyi(r.naik ? 'naik' : 'syiling'); simpan(); segar(); tunjukMuka();
     panel('Syif tamat', '', `<div class="besar tambah">+${n(r.gaji)}</div><p>${b} daripada ${E.SYIF.soalan} jawapan betul.</p>` + (r.naik ? `<div class="info"><b>Tahniah, kamu naik pangkat jadi ${r.naik}.</b> Gaji lebih tinggi, soalan lebih mencabar.</div>` : '') + (r.makan ? `<div class="info">Kedai belanja kamu makan.${r.percuma ? ` ${E.WAKTU[r.percuma].nama} dah siap.` : ''}</div>` : '') + brs('Tunai sekarang', n(s.tunai)) + btn('ok', 'Terima gaji', 'k penuh'), { ok: () => { tutup(); terlepas(r.lepas); } }, { kunci: true });
   });
 }
@@ -501,8 +501,13 @@ function misi(senyap) {
 function kameraSeterusnya() { if (jeda || !sedang) return; bunyi('klik'); $('roti').innerHTML = ''; const v = D.tukarPandangan(); roti('Kamera: ' + v + (v === 'Depan' || v === 'Mata watak' ? '. Kiri dan kanan untuk pusing.' : '')); }
 let tuju = null;   // destinasi pilihan dari peta; mengatasi anak panah misi sehingga sampai
 let tunaiLama = null, waktuLama = '';
+let gembiraHingga = 0;
+function gembira(saat = 5) { gembiraHingga = masaMain + saat; emosiSemasa(); }
+function emosiSemasa() { D.emosi(masaMain < gembiraHingga ? 'gembira' : s.sihat < 30 || s.kenyang < 25 ? 'sedih' : s.jam >= 21 ? 'mengantuk' : 'biasa'); }
+// Tunjuk muka watak di atas panel (gaji, haiwan baru, selesai solat)
+function tunjukMuka() { gembira(); D.tayang(true); if (innerWidth < 720) D.bingkai(0, .2); else D.bingkai(0, .14); }
 function segar(paksa) {
-  if (!s) return; if (tunaiLama !== s.tunai || paksa) { tunaiLama = s.tunai; $('tunai').textContent = n(s.tunai); }
+  if (!s) return; emosiSemasa(); if (tunaiLama !== s.tunai || paksa) { tunaiLama = s.tunai; $('tunai').textContent = n(s.tunai); }
   for (const [id, v] of [['bK', s.kenyang], ['bS', s.sihat]]) { const e = $(id); e.querySelector('i').style.width = v + '%'; e.classList.toggle('rendah', v < 30); e.title = Math.round(v) + '/100'; }
   const m = Math.floor(s.jam * 6) * 10, j = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); $('jam').textContent = `${(j + 11) % 12 + 1}:${mm}`; $('hari').textContent = `${j < 12 ? 'pagi' : j < 14 ? 'tgh hari' : j < 19 ? 'petang' : 'malam'}, hari ${s.hari}`;
   const w = E.waktuKini(s), h = Object.entries(E.WAKTU).map(([k, x]) => { const v = s.mkn[k]; return `<span class="${v === 1 ? 'siap' : v === -1 ? 'lepas' : k === w ? 'kini' : ''}"><i>${v === 1 ? '✓' : v === -1 ? '✕' : ''}</i>${x.pendek}</span>`; }).join('');
@@ -550,7 +555,9 @@ document.addEventListener('contextmenu', e => { if (sedang) e.preventDefault(); 
 
 // ================= GELUNG =================
 let solatLama = '', akhir = 0, bil = 0, amaran = 0;
+let masaMain = 0;
 function langkah(dt) {
+  masaMain += dt;
   if (solatKini) tikSolat(dt);
   if (sedang && !jeda && !pindahan) {
     const k = s.kenyang, h = s.sihat, w = E.waktuKini(s); terlepas(E.lalu(s, dt / JAM_SAAT)); const s2 = E.waktuSolat(s); if (s2 !== solatLama) { solatLama = s2; if (s2 && s.solat[s2] !== 1) roti(`Dah masuk waktu ${E.SOLAT[s2].nama}.`); } const w2 = E.waktuKini(s); if (w2 && w2 !== w && w2 !== 'sarapan' && !s.mkn[w2]) { bunyi('klik'); roti(`Dah masuk waktu ${E.WAKTU[w2].nama.toLowerCase()}.`); }
