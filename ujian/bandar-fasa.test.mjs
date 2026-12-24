@@ -1,6 +1,6 @@
 // node ujian/bandar-fasa.test.mjs
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=17';
+import * as E from '../app/bandar-ekonomi.js?v=18';
 import * as F from '../app/bandar-fasa.js';
 import { BANK, ambil } from '../app/bandar-soalan.js';
 let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

@@ -4,8 +4,8 @@
  * Setiap baris: [aras, soalan, jawapan betul, salah 1, salah 2, penerangan]. Aras 1 = bawah 13 tahun, aras 2 = 13 tahun ke atas.
  * Tambah soalan: salin satu baris, ubah teks. Matematik dijana automatik dalam bandar-ekonomi.js.
  */
-import { soalan } from './bandar-ekonomi.js?v=17';
-import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=17';
+import { soalan } from './bandar-ekonomi.js?v=18';
+import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=18';
 export const BANK = {
   bi: [
     [1, 'What is the plural of "child"?', 'children', 'childs', 'childes', 'One child, two children.'],

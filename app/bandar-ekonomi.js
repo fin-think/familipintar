@@ -186,15 +186,20 @@ export function bagiMakAyah(s, a) {   // sekali sehari menambah sedikit kesihata
 
 // ---------------- KHIDMAT IBU BAPA: 3 tugas sehari di rumah mak ayah ----------------
 export const KHIDMAT = {
-  teh:     { nama: 'Buat air teh', ikon: '🍵', nota: 'Ayah baru balik kerja. Dia dahaga.' },
+  teh:     { nama: 'Buat air teh', ikon: '🍵', nota: 'Ayah dahaga.' },
   sapu:    { nama: 'Sapu lantai', ikon: '🧹', nota: 'Ada habuk di 5 tempat dalam rumah.' },
   urut:    { nama: 'Urut bahu ayah', ikon: '💆', nota: 'Bahu ayah lenguh.' },
   siram:   { nama: 'Siram pokok bunga', ikon: '🪴', nota: '5 pasu di depan rumah.' },
   pinggan: { nama: 'Basuh pinggan', ikon: '🍽️', nota: 'Sinki dah penuh.' },
-  barang:  { nama: 'Beli barang dapur', ikon: '🛒', nota: 'Mak bagi senarai dan duit. Beli di Pasar Mini.' }
+  barang:  { nama: 'Beli barang dapur', ikon: '🛒', nota: 'Mak bagi senarai dan duit. Beli di Pasar Mini.' },
+  ubat:    { nama: 'Bagi ubat', ikon: '💊', nota: 'Baca label ubat betul-betul.' },
+  klinik:  { nama: 'Teman ke klinik', ikon: '🩺', nota: 'Pemeriksaan kesihatan mak ayah.' }
 };
+const KHIDMAT_ASAS = ['teh', 'sapu', 'urut', 'siram', 'pinggan', 'barang'], KHIDMAT_TUA = ['teh', 'urut', 'pinggan', 'barang'];
+// Mak ayah yang dah tua (fasa ibu bapa): di mana mereka tinggal bergantung pada pilihan pemain
+export const tempatTua = s => s.fasa !== 'ibubapa' || !s.tua ? 'parents' : s.tua.cara === 'serumah' ? tempatTidur(s) : s.tua.cara === 'pusat' ? 'klinik' : 'parents';
 export const HADIAH_KHIDMAT = { satu: 10, semua: 20, bersama: 5, kasih: 12, istimewa: 200, jam: .25 };   // RM; kasih = isi bar Hati mak ayah (penuh 100)
-export const tugasKhidmat = s => { const k = Object.keys(KHIDMAT), h = s.hari - 1; return [0, 2, 3].map(i => k[(h + i) % k.length]); };
+export const tugasKhidmat = s => { const k = KHIDMAT_ASAS, h = s.hari - 1; if (s.fasa === 'ibubapa') return ['ubat', KHIDMAT_TUA[h % 4], tempatTua(s) === 'klinik' ? KHIDMAT_TUA[(h + 1) % 4] : 'klinik']; return [0, 2, 3].map(i => k[(h + i) % k.length]); };
 export const siapHariIni = s => s.khidmat && s.khidmat.hari === s.hari ? s.khidmat.siap : {};
 export function siapKhidmat(s, k, bersama) {
   if (!tugasKhidmat(s).includes(k) || siapHariIni(s)[k]) return null; const H = HADIAH_KHIDMAT;
@@ -290,13 +295,13 @@ export function pangkat(s, k = s.kerja) { let p = 0; PANGKAT.forEach((x, i) => {
 // Gaji sebulan ikut pangkat dan kelayakan
 export function gajiBulan(s, k = s.kerja) {
   const K = KERJA[k]; if (!K) return 0; if (s.fasa === 'uni' && !s.uni.konvo) return SAMBILAN;
-  return bulat((K.gaji * (K.kerjaya && s.layak === 'diploma' ? .85 : 1) + (K.kerjaya ? 0 : s.gajiLayak || 0)) * PANGKAT[pangkat(s, k)].kali / 10) * 10;
+  return bulat((K.gaji * (K.kerjaya && !K.tetap ? { diploma: .85, master: 1.2, phd: 1.4 }[s.layak] || 1 : 1) + (K.kerjaya ? 0 : s.gajiLayak || 0)) * PANGKAT[pangkat(s, k)].kali / 10) * 10;
 }
 // Satu syif = separuh tempoh. 80% gaji tetap, 4% lagi bagi setiap jawapan betul
 export function gaji(s, k = s.kerja) { const b = gajiBulan(s, k), penuh = b * bulan(s) / hadSyif(s); return { bulan: b, penuh: bulat(penuh), asas: bulat(penuh * .8), betul: bulat(penuh * .04) }; }
 export const hadSyif = s => s.fasa === 'uni' && !s.uni.konvo ? 1 : SYIF.had;
 export function halangMohon(s, k) {   // sekolah: tiada kerja; uni: sambilan; bank: perlu diploma atau ijazah
-  if (s.fasa === 'sekolah') return 'Kamu masih sekolah. Fokus SPM dulu.'; if (k === 'bank' && s.fasa === 'uni') return 'Bank tiada kerja sambilan.'; if (k === 'bank' && bekerja(s) && s.fasa && !['diploma', 'ijazah'].includes(s.layak)) return 'Bank perlukan diploma atau ijazah.';
+  if (s.fasa === 'sekolah') return 'Kamu masih sekolah. Fokus SPM dulu.'; if (k === 'bank' && s.fasa === 'uni') return 'Bank tiada kerja sambilan.'; if (k === 'bank' && bekerja(s) && s.fasa && !['diploma', 'ijazah', 'master', 'phd'].includes(s.layak)) return 'Bank perlukan diploma atau ijazah.';
   if (s.fasa && bekerja(s) && !s.sedia && (k === 'bank' || KERJA[k].kerjaya)) return `Buat persediaan kerja dulu: baju kemas, resume dan tambang.`; return '';
 }
 export function mulaKerja(s, k) { s.kerja = k; s.mohon = ''; s.siap.kerja = true; }

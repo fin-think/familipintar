@@ -1,7 +1,7 @@
 // node ujian/bandar-hidup.test.mjs - satu kehidupan penuh: kerja, kahwin, anak sampai 17 tahun, generasi baru
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=17';
-import * as F from '../app/bandar-fasa.js?v=17';
+import * as E from '../app/bandar-ekonomi.js?v=18';
+import * as F from '../app/bandar-fasa.js?v=18';
 import * as H from '../app/bandar-hidup.js';
 import { BANK } from '../app/bandar-soalan.js';
 let seed = 5; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

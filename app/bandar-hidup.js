@@ -1,27 +1,29 @@
 /* bandar-hidup.js - Fasa 3 (kerjaya, zakat, peristiwa) dan Fasa 4 (kahwin, anak, generasi baru)
  * Fasa pekerja: 1 hari = 6 bulan. Fasa ibu bapa: 1 hari = 1 tahun, sampai anak berumur 17.
  */
-import * as E from './bandar-ekonomi.js?v=17';
-import * as F from './bandar-fasa.js?v=17';
+import * as E from './bandar-ekonomi.js?v=18';
+import * as F from './bandar-fasa.js?v=18';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---------------- KERJAYA (kunci kj_<kursus>) ----------------
-const KJ = (jawatan, tempat, gaji, soal, nota, tutup = 18) => ({ kerjaya: true, jawatan, tempat, nama: { pejabat: 'Pejabat', klinik: 'Klinik', sekolah: 'Sekolah', bank: 'Bank', kereta: 'Bengkel Kedai Kereta', makan: 'Dapur Kedai Makan' }[tempat], gaji, soal, nota, buka: 8, tutup });
+const KJ = (jawatan, tempat, gaji, soal, nota, tutup = 18) => ({ kerjaya: true, jawatan, tempat, nama: { pejabat: 'Pejabat', klinik: 'Klinik', sekolah: 'Sekolah', bank: 'Bank', uni: 'Universiti', kereta: 'Bengkel Kedai Kereta', makan: 'Dapur Kedai Makan' }[tempat], gaji, soal, nota, buka: 8, tutup });
 export const KERJAYA = {
   perubatan: KJ('Doktor', 'klinik', 5000, ['med', 'med', 'sn'], 'Rawat pesakit.', 22), undang: KJ('Peguam', 'pejabat', 3800, ['uu', 'uu', 'bm'], 'Bantu klien faham undang-undang.'),
   jurutera: KJ('Jurutera', 'pejabat', 3500, ['teknik', 'mt', 'sn'], 'Reka bentuk dan kira struktur.'), akaun: KJ('Akauntan', 'pejabat', 3200, ['wang', 'mt'], 'Semak akaun syarikat.'),
   guru: KJ('Cikgu', 'sekolah', 3300, ['bm', 'bi', 'sj'], 'Mengajar di sekolah.'), syariah: KJ('Penasihat syariah', 'bank', 3300, ['pi', 'wang', 'uu'], 'Pastikan produk bank patuh syariah.'),
   it: KJ('Pembangun perisian', 'pejabat', 3800, ['it', 'it', 'mt'], 'Bina aplikasi.'), niaga: KJ('Eksekutif pemasaran', 'pejabat', 3000, ['wang', 'wang', 'bi'], 'Jual produk syarikat.'),
   seni: KJ('Pereka grafik', 'pejabat', 2700, ['seni', 'seni', 'bi'], 'Reka poster dan logo.'), automotif: KJ('Mekanik', 'kereta', 2400, ['teknik', 'mt'], 'Baiki kereta pelanggan.', 20),
-  elektrik: KJ('Juruelektrik', 'pejabat', 2500, ['teknik', 'sn'], 'Pasang dan baiki pendawaian.'), masakan: KJ('Cef', 'makan', 2500, ['masak', 'masak', 'wang'], 'Masak hidangan pelanggan.', 22), web: KJ('Juruteknik digital', 'pejabat', 2600, ['it', 'seni'], 'Urus laman web pelanggan.')
+  elektrik: KJ('Juruelektrik', 'pejabat', 2500, ['teknik', 'sn'], 'Pasang dan baiki pendawaian.'), masakan: KJ('Cef', 'makan', 2500, ['masak', 'masak', 'wang'], 'Masak hidangan pelanggan.', 22), web: KJ('Juruteknik digital', 'pejabat', 2600, ['it', 'seni'], 'Urus laman web pelanggan.'),
+  pensyarah: { ...KJ('Pensyarah', 'uni', 7000, ['didik', 'bi', 'mt'], 'Mengajar dan buat penyelidikan. Perlu PhD.'), tetap: true }
 };
 for (const k in KERJAYA) E.KERJA['kj_' + k] = KERJAYA[k];
 export const kerjayaKu = s => E.bekerja(s) && s.uni && s.layak !== 'spm' ? 'kj_' + s.uni.kursus : '';
+export const senaraiKerjaya = s => { const k = kerjayaKu(s); return k ? [k, ...(s.layak === 'phd' ? ['kj_pensyarah'] : [])] : []; };
 export const TEMUDUGA = { soalan: 4 };
 export const perluBetul = s => F.pngk(s.uni) >= 3 ? 2 : 3;   // pointer 3.00 ke atas: lebih mudah diterima
 // Kerja apa di bangunan ini? Kerja sekarang > yang dimohon > kerjaya sendiri > kerja asas
 export function kerjaDi(s, tempat) {
-  const di = k => k && (E.KERJA[k].tempat || k) === tempat; if (di(s.kerja)) return s.kerja; if (di(s.mohon)) return s.mohon; const k = kerjayaKu(s); if (di(k)) return k; return E.KERJA[tempat] ? tempat : '';
+  const di = k => k && (E.KERJA[k].tempat || k) === tempat; if (di(s.kerja)) return s.kerja; if (di(s.mohon)) return s.mohon; const k = senaraiKerjaya(s).find(di); if (k) return k; return E.KERJA[tempat] ? tempat : '';
 }
 
 // ---------------- ZAKAT, SEDEKAH, KLINIK, PINJAMAN SEGERA ----------------
@@ -64,6 +66,19 @@ export function lahir(s, nama, jantina, watak) { s.anak = { nama: nama || 'Adik'
 export function mainAnak(s, taman) { const a = s.anak; if (a.main) return { ralat: 'Dah main bersama hari ini.' }; a.main = 1; a.sayang = apit(a.sayang + (taman ? 28 : 18), 0, 100); return { lepas: E.lalu(s, taman ? 1 : .5) }; }
 export function ajarAnak(s, betul) { const a = s.anak; a.ajar = 1; a.ilmu = apit(a.ilmu + 2 + betul * 3, 0, 100); a.sayang = apit(a.sayang + 6, 0, 100); return E.lalu(s, 1); }
 
+// ---------------- MAK AYAH DAH TUA (fasa ibu bapa) ----------------
+// kos sebulan (anggaran). turun = Hati mak ayah turun setiap tahun jika tak dijenguk
+export const JAGA_TUA = {
+  serumah:  { nama: 'Tinggal serumah dengan kamu', kos: 500, turun: 6, pro: 'Dekat setiap hari. Anak kamu membesar dengan atuk dan nenek.', kon: 'Rumah lebih sesak dan kamu perlu banyak bersabar.' },
+  melawat:  { nama: 'Jaga di rumah mereka', kos: 300, turun: 16, pro: 'Mereka selesa di rumah sendiri. Kos paling rendah.', kon: 'Kamu perlu ulang-alik setiap hari.' },
+  pembantu: { nama: 'Upah pembantu di rumah mereka', kos: 1800, turun: 12, pro: 'Ada orang jaga semasa kamu bekerja.', kon: 'Mahal. Pembantu tak boleh ganti kasih sayang anak.' },
+  pusat:    { nama: 'Pusat jagaan warga emas', kos: 2500, turun: 18, pro: 'Ada jururawat 24 jam. Sesuai jika mereka perlu rawatan rapi.', kon: 'Paling mahal, dan mereka mudah rasa sunyi kalau jarang dilawat.' }
+};
+export function halangTua(s, k) { return k === 'serumah' && !['ibubapa', 'sewa', 'kampung', 'teres'].includes(s.rumah) ? 'Perlu rumah sewa atau rumah sendiri. Bilik terlalu kecil.' : ''; }
+export function pilihTua(s, k) { const h = halangTua(s, k); if (h) return h; s.tua = { hati: 70, ...(s.tua || {}), cara: k }; return ''; }
+export function sayangiTua(s, n) { if (s.fasa === 'ibubapa' && s.tua) { s.tua.hati = apit(s.tua.hati + n, 0, 100); s.tua.jumpa = 1; } }
+export function berbual(s) { if (!s.tua || s.tua.bual) return 'Dah berbual hari ini.'; s.tua.bual = 1; sayangiTua(s, 12); return ''; }
+
 // ---------------- PERISTIWA RAWAK ----------------
 export const PINJAM = 300;
 const PERISTIWA = [
@@ -87,6 +102,7 @@ export function lompatHidup(s, X, L, r = Math.random) {
   if (s.pinjamKawan && r() < .7) { E.terima(s, s.pinjamKawan, 'Pinjam kawan', 'Kawan bayar balik'); X.baris.push({ nota: 'Kawan bayar balik', jumlah: s.pinjamKawan }); s.pinjamKawan = 0; }
   if (s.fasa === 'ibubapa') {
     X.bulan = 12; s.umurW += 1; const a = s.anak; if (s.kerja) tambah('Sumbangan pasangan', E.PASANGAN * 12, 'Keluarga'); if (a.umur < 18) tambah(`Belanja ${a.nama}`, -kosAnak(a.umur) * 12, 'Anak');
+    if (s.tua) { const T = s.tua, J = JAGA_TUA[T.cara]; tambah('Jaga mak ayah', -J.kos * 12, 'Mak ayah'); T.hati = apit(T.hati - (T.jumpa ? J.turun / 2 : J.turun + 6), 0, 100); X.tua = { jumpa: T.jumpa, hati: T.hati }; if (T.hati >= 70) { s.sihat = apit(s.sihat + 5, 0, 100); a.sayang = apit(a.sayang + 4, 0, 100); } T.jumpa = T.bual = 0; }
     X.anak = { main: a.main, ajar: a.ajar }; a.sayang = apit(a.sayang - 14, 0, 100); if (a.umur >= 7) a.ilmu = apit(a.ilmu + 2, 0, 100); a.umur++; a.main = a.ajar = 0; if (a.umur === TAMAT_ANAK) X.tamatAnak = true;
     if (s.tabungAnak) { const h = Math.floor(s.tabungAnak * .03); if (h) { s.tabungAnak += h; X.baris.push({ nota: 'Hibah tabung anak', jumlah: h }); } }
   } else { X.bulan = s.kahwin ? 12 : 6; s.umurW += X.bulan / 12; if (s.kahwin) X.lahir = true; }
