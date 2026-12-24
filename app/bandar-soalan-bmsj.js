@@ -270,3 +270,66 @@ export const SJ = [
     ['Perkara 20 dikaitkan dengan kemasukan…', 'Sabah', 'Melaka', 'Johor', 'Ia mengandungi tuntutan Borneo Utara sebelum menyertai Malaysia. Sarawak ada Perkara 18.']
   ]
 ];
+// Pendidikan Islam Form 1-5 (12 tahun ke bawah guna myKAFA). PERLU SEMAKAN USTAZ.
+export const PI = [
+  [ // Form 1
+    ['Hukum nun mati bertemu huruf ba dipanggil…', 'iqlab', 'izhar', 'idgham', 'Bunyi nun ditukar menjadi mim dengan dengung.'],
+    ['Air yang suci dan boleh menyucikan dipanggil air…', 'mutlak', 'mustakmal', 'mutanajjis', 'Contohnya air hujan, air laut dan air sungai.'],
+    ['Najis anjing dan babi termasuk najis…', 'mughallazah', 'mukhaffafah', 'mutawassitah', 'Disucikan dengan tujuh kali basuhan, satu daripadanya air tanah.'],
+    ['Perkara yang membatalkan wuduk ialah…', 'keluar sesuatu daripada qubul atau dubur', 'makan nasi', 'bercakap', 'Tidur tidak tetap dan hilang akal juga membatalkan wuduk.'],
+    ['Percaya kepada Allah, malaikat, kitab, rasul, hari akhirat serta qada dan qadar ialah rukun…', 'iman', 'Islam', 'solat', 'Rukun iman ada enam.'],
+    ['Isteri pertama Nabi Muhammad SAW ialah…', 'Khadijah', 'Aisyah', 'Hafsah', 'Khadijah binti Khuwailid banyak membantu dakwah baginda.'],
+    ['Kitab Taurat diturunkan kepada Nabi…', 'Musa AS', 'Isa AS', 'Daud AS', 'Injil kepada Nabi Isa, Zabur kepada Nabi Daud.'],
+    ['Menghormati guru termasuk adab…', 'menuntut ilmu', 'berjual beli', 'bermusafir', 'Ilmu lebih berkat apabila guru dihormati.'],
+    ['Hukum solat fardu lima waktu ialah…', 'fardu ain', 'fardu kifayah', 'sunat', 'Wajib ke atas setiap orang Islam yang mukalaf.'],
+    ['Zikir "Subhanallah" bermaksud…', 'Maha Suci Allah', 'Segala puji bagi Allah', 'Allah Maha Besar', 'Alhamdulillah pula bermaksud segala puji bagi Allah.']
+  ],
+  [ // Form 2
+    ['Solat jenazah hukumnya…', 'fardu kifayah', 'fardu ain', 'harus', 'Jika sebahagian orang melakukannya, gugur kewajipan yang lain.'],
+    ['Solat yang dihimpunkan dalam satu waktu dipanggil solat…', 'jamak', 'qasar', 'sunat', 'Qasar pula memendekkan solat empat rakaat kepada dua.'],
+    ['Solat yang boleh diqasarkan ialah solat…', 'empat rakaat', 'Subuh', 'Maghrib', 'Zohor, Asar dan Isyak boleh diqasarkan semasa musafir yang memenuhi syarat.'],
+    ['Zakat fitrah dibayar pada bulan…', 'Ramadan hingga sebelum solat Aidilfitri', 'Zulhijjah', 'Muharam', 'Paling utama dibayar pada pagi Aidilfitri sebelum solat.'],
+    ['Peristiwa Hijrah ialah perpindahan Nabi Muhammad SAW dari Makkah ke…', 'Madinah', 'Taif', 'Habsyah', 'Hijrah menjadi permulaan takwim Hijri.'],
+    ['Orang Makkah yang berhijrah ke Madinah dipanggil…', 'Muhajirin', 'Ansar', 'Khulafa', 'Ansar ialah penduduk Madinah yang membantu.'],
+    ['Perjanjian antara penduduk Madinah pada zaman Nabi dikenali sebagai…', 'Piagam Madinah', 'Perjanjian Hudaibiyah', 'Baiah Aqabah', 'Ia mengatur hidup bersama pelbagai kaum di Madinah.'],
+    ['Peperangan pertama yang besar dalam Islam ialah Perang…', 'Badar', 'Uhud', 'Tabuk', 'Berlaku pada tahun 2 Hijrah.'],
+    ['Syirik bermaksud…', 'menyekutukan Allah', 'lupa solat', 'bersedekah', 'Syirik ialah dosa paling besar.'],
+    ['Sujud sahwi dilakukan apabila…', 'terlupa sebahagian perkara tertentu dalam solat', 'selesai puasa', 'membaca doa makan', 'Contohnya terlupa tahiyat awal.']
+  ],
+  [ // Form 3
+    ['Rukun haji yang dilakukan pada 9 Zulhijjah ialah…', 'wukuf di Arafah', 'saie', 'tawaf wadak', 'Tanpa wukuf, haji tidak sah.'],
+    ['Berjalan antara Safa dan Marwah tujuh kali dipanggil…', 'saie', 'tawaf', 'wukuf', 'Tawaf pula mengelilingi Kaabah.'],
+    ['Umrah berbeza daripada haji kerana umrah…', 'boleh dibuat hampir sepanjang tahun', 'tidak perlu ihram', 'dibuat di Madinah', 'Haji hanya pada waktu yang ditetapkan.'],
+    ['Haiwan korban disembelih bermula pada…', '10 Zulhijjah', '1 Syawal', '1 Muharam', 'Selepas solat Aidiladha hingga akhir hari tasyrik.'],
+    ['Sembelihan untuk kelahiran anak dipanggil…', 'akikah', 'korban', 'dam', 'Sunat dilakukan pada hari ketujuh kelahiran.'],
+    ['Khalifah pertama selepas Nabi Muhammad SAW wafat ialah…', 'Abu Bakar as-Siddiq', 'Umar al-Khattab', 'Ali bin Abi Talib', 'Diikuti Umar, Uthman dan Ali.'],
+    ['Al-Quran dikumpulkan dalam satu mushaf pada zaman Khalifah…', 'Abu Bakar', 'Umar', 'Ali', 'Selepas ramai penghafaz al-Quran syahid di Yamamah.'],
+    ['Hadis ialah perkara yang disandarkan kepada…', 'Nabi Muhammad SAW', 'para malaikat', 'para khalifah sahaja', 'Merangkumi perkataan, perbuatan dan pengakuan baginda.'],
+    ['Orang munafik ialah orang yang…', 'menzahirkan iman tetapi menyembunyikan kufur', 'terlupa berdoa', 'jarang bersedekah', 'Tanda munafik antaranya berdusta, mungkir janji dan khianat.'],
+    ['Ihsan bermaksud beribadah seolah-olah…', 'melihat Allah', 'dilihat orang ramai', 'mendapat upah', 'Jika tidak melihat-Nya, yakinlah Allah melihat kita.']
+  ],
+  [ // Form 4
+    ['Riba dalam Islam hukumnya…', 'haram', 'harus', 'makruh', 'Allah menghalalkan jual beli dan mengharamkan riba.'],
+    ['Akad jual beli memerlukan ijab dan…', 'kabul', 'saksi raja', 'sumpah', 'Ijab ialah tawaran, kabul ialah penerimaan.'],
+    ['Kontrak sewa dalam Islam dipanggil…', 'ijarah', 'mudarabah', 'wakaf', 'Ijarah ialah bayaran untuk manfaat sesuatu.'],
+    ['Perkongsian untung antara pemodal dan pengusaha dipanggil…', 'mudarabah', 'rahn', 'hibah', 'Pemodal memberi modal, pengusaha menjalankan usaha.'],
+    ['Pajak gadai Islam dipanggil…', 'ar-rahn', 'ijarah', 'akikah', 'Barang dijadikan cagaran bagi hutang tanpa riba.'],
+    ['Pemberian harta semasa hidup tanpa balasan dipanggil…', 'hibah', 'faraid', 'zakat', 'Faraid pula ialah pembahagian harta pusaka.'],
+    ['Harta yang ditahan pokoknya dan manfaatnya untuk kebajikan dipanggil…', 'wakaf', 'ghanimah', 'hibah', 'Contohnya tanah wakaf untuk masjid.'],
+    ['Sumber hukum Islam yang pertama ialah…', 'al-Quran', 'qias', 'ijmak', 'Diikuti hadis, ijmak dan qias.'],
+    ['Kesepakatan para mujtahid tentang sesuatu hukum dipanggil…', 'ijmak', 'qias', 'uruf', 'Ijmak ialah sumber hukum yang disepakati.'],
+    ['Taubat yang sungguh-sungguh dipanggil taubat…', 'nasuha', 'sahwi', 'tilawah', 'Menyesal, berhenti dan berazam tidak mengulanginya.']
+  ],
+  [ // Form 5
+    ['Wasiat harta kepada bukan waris dihadkan sehingga…', 'satu pertiga harta', 'separuh harta', 'semua harta', 'Lebih daripada itu memerlukan persetujuan waris.'],
+    ['Ilmu pembahagian harta pusaka dalam Islam dipanggil…', 'faraid', 'tajwid', 'mantik', 'Bahagian waris disebut dalam Surah an-Nisa.'],
+    ['Sebelum harta pusaka dibahagikan, perlu diselesaikan dahulu…', 'urusan jenazah, hutang dan wasiat', 'kenduri besar', 'pembelian rumah baru', 'Barulah baki dibahagikan kepada waris.'],
+    ['Rukun nikah ialah suami, isteri, wali, ijab kabul dan…', 'dua orang saksi', 'mas kahwin sahaja', 'kenduri', 'Rukun nikah ada lima.'],
+    ['Pemberian wajib suami kepada isteri kerana perkahwinan dipanggil…', 'mahar', 'hantaran', 'nafkah idah', 'Mahar juga dipanggil mas kahwin.'],
+    ['Tempoh menunggu bagi isteri selepas perceraian dipanggil…', 'idah', 'rujuk', 'khuluk', 'Rujuk pula ialah kembali kepada isteri dalam tempoh tertentu.'],
+    ['Lima perkara yang dijaga dalam maqasid syariah termasuk agama, nyawa, akal, keturunan dan…', 'harta', 'pangkat', 'rupa', 'Syariat menjaga lima keperluan asas manusia.'],
+    ['Pengasas mazhab Syafi\'i ialah Imam…', 'Muhammad bin Idris', 'Malik bin Anas', 'Ahmad bin Hanbal', 'Nama penuhnya Muhammad bin Idris asy-Syafi\'i.'],
+    ['Ijtihad ialah…', 'usaha bersungguh ulama mengeluarkan hukum', 'membaca al-Quran dengan lagu', 'mengikut tanpa usul periksa', 'Dilakukan oleh mujtahid yang layak berdasarkan dalil.'],
+    ['Bersikap sederhana dan seimbang dalam Islam dipanggil…', 'wasatiyyah', 'taasub', 'israf', 'Israf bermaksud berlebih-lebihan.']
+  ]
+];

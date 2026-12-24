@@ -4,8 +4,8 @@
  * Setiap baris: [aras, soalan, jawapan betul, salah 1, salah 2, penerangan]. Aras 1 = bawah 13 tahun, aras 2 = 13 tahun ke atas.
  * Tambah soalan: salin satu baris, ubah teks. Matematik dijana automatik dalam bandar-ekonomi.js.
  */
-import { soalan } from './bandar-ekonomi.js?v=9';
-import { BM, SJ } from './bandar-soalan-bmsj.js?v=9';
+import { soalan } from './bandar-ekonomi.js?v=10';
+import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=10';
 export const BANK = {
   bi: [
     [1, 'What is the plural of "child"?', 'children', 'childs', 'childes', 'One child, two children.'],
@@ -172,6 +172,7 @@ export function kolam(k, umur) {   // level sendiri + satu level di bawah
   if (k === 'bm') a = dua(x => dariBaris(BM[x - 1])); if (k === 'sj') a = dua(x => dariBaris(SJ[x - 1]));
   if (k === 'bi') a = dua(dariEn); if (k === 'sn') a = dua(dariSn);
   if (k === 'pi' && l < 7) a = [...dariKafa(l < 4 ? ['adab', 'ibadah'] : ['adab', 'ibadah', 'aqidah', 'sirah', 'tajwid']), ...dariBank('pi', umur)];   // myKAFA untuk 12 tahun ke bawah
+  if (k === 'pi' && l > 6) { a = [...dariBaris(PI[l - 7]), ...(l > 7 ? dariBaris(PI[l - 8]) : [])]; const ada = new Set(a.map(q => q.jawapan)); a.push(...dariBank('pi', umur).filter(q => !ada.has(q.jawapan))); }   // elak soalan serupa
   return a.length ? a : dariBank(k, umur);
 }
 
