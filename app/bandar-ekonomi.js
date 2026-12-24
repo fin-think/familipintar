@@ -179,6 +179,12 @@ export const SENAMAN = {
 export const TAMAN = { sihat: 5, jam: .25 };
 export function halangSenam(s, j) { if ((s.senam || {})[j]) return `Dah buat ${SENAMAN[j].nama.toLowerCase()} hari ini. Esok sambung lagi.`; if (s.kenyang < 20) return 'Perut lapar. Makan dulu sebelum bersenam.'; if (s.sihat < 20) return 'Badan tak sihat. Rehat dulu.'; return ''; }
 export function tamatSenam(s, j) { const S = SENAMAN[j]; (s.senam = s.senam || {})[j] = 1; s.sihat = apit(s.sihat + S.sihat, 0, 100); s.kenyang = apit(s.kenyang - S.kenyang, 0, 100); }
+// Bola: hadiah duit poket daripada mak ayah, perlawanan pertama setiap hari sahaja
+export function tamatBola(s, hasil, B) {
+  const baru = !s.bola; s.bola = 1; if (hasil === 'menang') s.bolaMenang = (s.bolaMenang || 0) + 1; const hadiah = baru ? B.hadiah[hasil] : 0;
+  if (baru) { terima(s, hadiah, 'Duit poket', 'Main bola'); s.sihat = apit(s.sihat + B.sihat, 0, 100); s.kenyang = apit(s.kenyang - B.kenyang, 0, 100); }
+  return { hadiah, sihat: baru ? B.sihat : 0, lepas: lalu(s, B.jam) };
+}
 export function mainTaman(s) { const baru = !s.taman; s.taman = 1; if (baru) s.sihat = apit(s.sihat + TAMAN.sihat, 0, 100); return { baru, lepas: lalu(s, TAMAN.jam) }; }
 
 // ---------------- SOLAT ----------------
@@ -392,7 +398,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
     L.minggu = { no: hk / kala, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
     s.minggu = mingguBaru(nilaiBersih(s));
   }
-  s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.senam = {}; s.taman = 0; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
+  s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.senam = {}; s.taman = 0; s.bola = 0; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
   return L;
 }
 

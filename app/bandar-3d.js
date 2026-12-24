@@ -303,7 +303,7 @@ export function ciptaDunia(canvas) {
     for (const a of [-5.8, 5.8]) { B.s(.62, 7.6, x + a, .3, z + 2.4, '#fbf8ef'); B.bola(.95, .24, .95, x + a, 6.3, z + 2.4, '#17a398'); B.kubah(.75, 1.2, x + a, 7.9, z + 2.4, '#17a398'); B.s(.05, .6, x + a, 9, z + 2.4, '#e0b13a'); hal('bandar', x + a, z + 2.4, 1.4, 1.4, 8); }
     for (const a of [-3.2, 0, 3.2]) { B.k(1.9, 2.4, .16, x + a, .3, z + 2.7, a ? '#8fd3cb' : '#7a4a28'); B.kubah(.95, .9, x + a, 2.7, z + 2.7, a ? '#8fd3cb' : '#7a4a28'); } tanda('MASJID', x, 4.7, z + 2.93, 3, .42, '#0f766e'); hal('bandar', x, z - .8, 10.4, 7.4, 8); }
   // --- padang permainan & taman ---
-  { const x = -41, z = 6; B.k(11.6, .03, 14, x, 0, z, '#76b84f'); for (const s of [-1, 1]) { B.k(.12, .02, 13, x + s * 5.4, .03, z, '#ffffff'); B.k(10.8, .02, .12, x, .03, z + s * 6.5, '#ffffff'); for (const a of [-1.5, 1.5]) { B.k(.14, 1.7, .14, x + a, 0, z + s * 6.5, '#ffffff'); hal('bandar', x + a, z + s * 6.5, .3, .3, 0); } B.k(3.14, .14, .14, x, 1.7, z + s * 6.5, '#ffffff'); } B.k(10.8, .02, .12, x, .03, z, '#ffffff'); B.g(BOLA_K, .32, .32, .32, x + 1.2, .34, z + 1, '#ffffff'); }
+  { const x = -41, z = 6; B.k(11.6, .03, 14, x, 0, z, '#76b84f'); for (const s of [-1, 1]) { B.k(.12, .02, 13, x + s * 5.4, .03, z, '#ffffff'); B.k(10.8, .02, .12, x, .03, z + s * 6.5, '#ffffff'); for (const a of [-2.6, 2.6]) { B.k(.16, 2.6, .16, x + a, 0, z + s * 6.5, '#ffffff'); hal('bandar', x + a, z + s * 6.5, .3, .3, 0); } B.k(5.36, .16, .16, x, 2.6, z + s * 6.5, '#ffffff'); for (let i = -4; i <= 4; i++) B.k(.03, 2.6, .03, x + i * .58, 0, z + s * 7.4, '#dfe9e4'); for (let i = 0; i < 4; i++) B.k(5.2, .03, .03, x, .5 + i * .68, z + s * 7.4, '#dfe9e4'); } B.k(10.8, .02, .12, x, .03, z, '#ffffff'); }
   // --- Kedai Haiwan ---
   { const { x, z } = BANGUNAN.haiwan; B.k(12, .2, 9, x, 0, z, '#d8d2c4'); B.k(11, 4.2, 7, x, .2, z - .8, '#dff0fb'); B.k(11.4, .5, 7.4, x, 4.4, z - .8, '#8a4f9e'); for (let i = 0; i < 8; i++) B.g(KOTAK, 1.38, .12, 1.5, x - 4.83 + i * 1.38, 3.2, z + 3.3, i % 2 ? '#ffffff' : '#b98acb', 0, .35);
     B.k(2.2, 2.7, .2, x, .2, z + 2.7, '#5e3570'); tingkap(x - 3.5, 1, z + 2.7, 2.8, 1.6); tingkap(x + 3.5, 1, z + 2.7, 2.8, 1.6); B.s(1.1, .16, x, 5.6, z + 2.4, '#8a4f9e'); tanda('KEDAI HAIWAN', x, 4.02, z + 2.78, 5.6, .62, '#8a4f9e');
@@ -328,7 +328,8 @@ export function ciptaDunia(canvas) {
     for (const a of [-2.2, 2.2]) for (const d of [-.7, .7]) B.g(BULAT, .09, 3.6, .09, x + 3.2 + a, 1.65, z - 2 + d, '#3fae74', 0, d * .38); B.g(new T.CylinderGeometry(.09, .09, 4.6, 8).rotateZ(Math.PI / 2).toNonIndexed(), 1, 1, 1, x + 3.2, 3.3, z - 2, '#3fae74'); kerusiAyun(B, x + 4.35, 3.3, z - 2); hal('bandar', x + 3.2, z - 2, 4.8, 1.4, 2); B.k(1.9, .12, .7, x + 3.5, .45, z + 3.4, '#a5713f'); B.k(1.5, .45, .5, x + 3.5, 0, z + 3.4, '#4b4f57'); tanda('TAMAN PERMAINAN', x, 3.1, z - 5.6, 4.6, .7, '#3fae74'); for (const a of [-1.6, 1.6]) B.k(.14, 3.2, .14, x + a, 0, z - 5.7, '#8a5f3a'); }
   const zTaman = { id: 'taman', x: 20, z: 53.5, r: 3.4, label: 'Main di taman' }; zon.bandar.push(zTaman);
   const ayun = new T.Group(); { const b = new Bina(); kerusiAyun(b, 0, 0, 0); ayun.add(b.jadi(matWatak)); ayun.position.set(22.05, 3.3, 49); bandar.add(ayun); }
-  const zSenam = { id: 'senam', x: -42, z: 3.5, r: 3, label: 'Bersenam' }; zon.bandar.push(zSenam); tanda('PADANG SENAMAN', -41, 2.7, -1.6, 4.4, .66, '#3fae74'); for (const a of [-1.5, 1.5]) B.k(.14, 2.8, .14, -41 + a, 0, -1.7, '#8a5f3a');
+  const zSenam = { id: 'senam', x: -42, z: 3.5, r: 3, label: 'Main bola, bersenam' }; zon.bandar.push(zSenam); tanda('PADANG', -47.6, 2.4, 11.4, 2.8, .7, '#3fae74'); B.k(.14, 2.1, .14, -47.6, 0, 11.3, '#8a5f3a');
+  const bolaG = new T.Group(); { const b = new Bina().g(BOLA, .3, .3, .3, 0, 0, 0, '#ffffff'); for (const [a, c, d] of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) b.g(BOLA_K, .1, .1, .1, a * .23, c * .23, d * .23, '#2b3a55'); bolaG.add(b.jadi(matWatak)); bolaG.position.set(-39.8, .31, 7); bandar.add(bolaG); }
   // --- Stesen minyak ---
   { const x = 41, z = 29; B.k(12, .12, 9, x, 0, z, '#cfd3d6'); for (const a of [-4.2, 4.2]) { B.s(.24, 4, x + a, .1, z, '#ffffff'); hal('bandar', x + a, z, .6, .6, 5); } B.k(11, .8, 6.4, x, 4, z, '#3fae74'); B.k(11.1, .2, 6.5, x, 4.2, z, '#ffffff'); tanda('STESEN MINYAK', x, 4.42, z + 3.24, 5.4, .62, '#3fae74');
     for (const a of [-1.7, 1.7]) { B.k(1, 1.7, .7, x + a, .12, z, '#ee5d4a'); B.k(.7, .5, .1, x + a, 1.05, z + .36, '#dff3fb'); B.bola(.12, .3, .12, x + a + .55, 1, z + .1, '#33363c'); hal('bandar', x + a, z, 1.1, .8, 2); } }
@@ -546,10 +547,25 @@ export function ciptaDunia(canvas) {
     if (akt.jenis === 'buaian') { const a = Math.sin(akt.t * 2.3) * .62 * Math.min(1, akt.t / 1.5), L = 2.78; ayun.rotation.x = a; y = 3.3 - L * Math.cos(a); z = 49 - L * Math.sin(a); rx = a; }
     if (akt.jenis === 'gelongsor') { const u = akt.t % 2.7, k = apit((u - .7) / 1.1, 0, 1), f = k * k; y = 1.75 - 1.66 * f; z = 50 + 3.1 * f; rx = -.22; }
     if (akt.jenis === 'bintang') { akt.k = Math.max(0, akt.k - dt / .55); y = Math.sin(akt.k * Math.PI) * .55; w.userData.pose(akt.k > .25 ? 'bintang' : 'berdiri'); }
+    if (akt.jenis === 'bola') { gerakBola(dt); pos.x = w.position.x; pos.z = w.position.z; return; }
     w.position.set(pos.x, y, z); w.rotation.set(rx, 0, 0); w.userData.gerak(dt * 1.8, 0, false);
   }
+  // --- sepakan penalti: gol utara padang. jaga = pemain jadi penjaga gol ---
+  let lawan = null; const GX = -41, GZ = -.35, KX = jaga => jaga ? .5 : 1.5;
+  function mulaBola(w) { if (lawan) { bandar.remove(lawan); lawan.userData.buang(); } lawan = binaWatak({ ...w, emosi: 'biasa' }); lawan.scale.setScalar(.8); bandar.add(lawan); mod = 'aktiviti'; watak.visible = true; akt = { jenis: 'bola', t: 0 }; giliranBola(false); }
+  function giliranBola(jaga) { Object.assign(akt, { jaga, t: 0, main: null, lihat: 0 }); const p = jaga ? watak : lawan, k = jaga ? lawan : watak; pos.set(GX, 0, jaga ? GZ : 6.4); p.position.set(GX, 0, GZ); p.rotation.set(0, 0, 0); p.userData.pose('berdiri'); k.position.set(GX - KX(jaga), 0, 6.4); k.rotation.set(0, Math.PI, 0); k.userData.pose(null); bolaG.position.set(GX, .31, 4.4); bolaG.rotation.set(0, 0, 0); lawan.userData.emosi('biasa'); }
+  function gerakBola(dt) {
+    const p = akt.jaga ? watak : lawan, k = akt.jaga ? lawan : watak, m = akt.main; if (!m) { p.position.x = GX + Math.sin(akt.t * 2.4) * .3; p.userData.gerak(dt, 0, false); k.rotation.y += (Math.PI - akt.lihat * .75 - k.rotation.y) * Math.min(1, dt * 8); k.userData.gerak(dt, 0, false); return; }
+    m.t += dt; const lari = apit(m.t / .45, 0, 1), f = apit((m.t - .45) / .5, 0, 1), j = apit((m.t - .5) / .4, 0, 1), jj = 1 - (1 - j) ** 2;
+    k.position.z = 6.4 - 1.4 * lari; k.position.x = GX - KX(akt.jaga) * (1 - .6 * lari); k.userData.gerak(dt, lari < 1 ? 1.2 : 0, false);
+    if (j > 0 && !m.lompat) { m.lompat = true; p.userData.pose('bintang'); } p.position.set(m.px + (GX + m.jaga * 1.15 - m.px) * jj, Math.sin(j * Math.PI) * .35 + (m.jaga ? .12 * jj : 0), GZ); p.rotation.z = -m.jaga * .95 * jj; p.userData.gerak(dt, 0, false);
+    const ax = GX + (m.hasil === 'selamat' ? m.jaga * 1.75 : m.arah * 1.9), ay = m.hasil === 'terlepas' ? 4.2 : m.hasil === 'selamat' ? 1.1 : m.arah ? 1 : 1.9, az = m.hasil === 'gol' ? -1.05 : m.hasil === 'selamat' ? .35 : -3.5;
+    if (f < 1) bolaG.position.set(GX + (ax - GX) * f, .31 + (ay - .31) * f + Math.sin(f * Math.PI) * .35, 4.4 + (az - 4.4) * f); else { const q = m.t - .95; bolaG.position.y = Math.max(.31, ay - 6 * q * q); if (m.hasil === 'selamat') bolaG.position.z = az + Math.min(2.4, q * 3); if (m.hasil === 'terlepas') bolaG.position.z = az - Math.min(1.6, q * 4); }
+    if (f > 0) bolaG.rotation.x -= dt * 12 * (f < 1 ? 1 : .2);
+    if (m.t > 1.15 && !m.siap) { m.siap = true; const baik = akt.jaga ? m.hasil !== 'gol' : m.hasil === 'gol'; watak.userData.emosi(baik ? 'gembira' : 'sedih'); lawan.userData.emosi(baik ? 'sedih' : 'gembira'); m.habis(); }
+  }
   function mulaAktiviti(jenis) { akt = { jenis, t: 0, k: 0 }; mod = 'aktiviti'; hadap = 0; if (jenis === 'buaian') pos.set(22.05, 0, 49); if (jenis === 'gelongsor') pos.set(17, 0, 51.5); watak.visible = true; watak.userData.pose(jenis === 'bintang' ? 'berdiri' : 'pandu'); }
-  function tamatAktiviti() { ayun.rotation.x = 0; watak.userData.pose(null); watak.rotation.set(0, 0, 0); if (akt.jenis !== 'bintang') pos.set(20, 0, 54); akt = null; mod = 'main'; lihat.set(pos.x, 1.6, pos.z); }
+  function tamatAktiviti() { ayun.rotation.x = 0; if (akt.jenis === 'bola') { bandar.remove(lawan); lawan.userData.buang(); lawan = null; bolaG.position.set(-39.8, .31, 7); emosiKini = ''; pos.set(-42, 0, 8); watak.userData.pose(null); watak.rotation.set(0, 0, 0); akt = null; mod = 'main'; lihat.set(pos.x, 1.6, pos.z); return; } watak.userData.pose(null); watak.rotation.set(0, 0, 0); if (akt.jenis !== 'bintang') pos.set(20, 0, 54); akt = null; mod = 'main'; lihat.set(pos.x, 1.6, pos.z); }
 
   function update(dt, jalan = true) {
     t += dt;
@@ -573,7 +589,7 @@ export function ciptaDunia(canvas) {
   }
   function kamera(dt) {
     const tegak = cam.aspect < 1, V = PANDANG[pandangan]; if (watak && mod === 'main') watak.visible = V.id !== 'mata' || tayang;
-    if (mod === 'aktiviti') { const r = tegak ? 1.35 : 1; if (akt.jenis === 'buaian') { cam.position.set(pos.x + 1.6, 2.9, 49 + 7.4 * r); cam.lookAt(pos.x, 1.7, 49.4); } else if (akt.jenis === 'gelongsor') { cam.position.set(20.4, 3, 51 + 7 * r); cam.lookAt(17.2, 1.4, 51.2); } else { cam.position.set(pos.x, 2.4, pos.z + 6 * r); cam.lookAt(pos.x, 1.45, pos.z); } return; }
+    if (mod === 'aktiviti') { const r = tegak ? 1.35 : 1; if (akt.jenis === 'buaian') { cam.position.set(pos.x + 1.6, 2.9, 49 + 7.4 * r); cam.lookAt(pos.x, 1.7, 49.4); } else if (akt.jenis === 'gelongsor') { cam.position.set(20.4, 3, 51 + 7 * r); cam.lookAt(17.2, 1.4, 51.2); } else if (akt.jenis === 'bola') { if (akt.jaga) { cam.position.set(GX, tegak ? 5.6 : 4.6, tegak ? -10.4 : -8); cam.lookAt(GX, 1.1, 1.5); } else { cam.position.set(GX, tegak ? 6 : 5, tegak ? 13.6 : 12); cam.lookAt(GX, 1, 1.2); } } else { cam.position.set(pos.x, 2.4, pos.z + 6 * r); cam.lookAt(pos.x, 1.45, pos.z); } return; }
     if (mod === 'solat') { const y = pusingSolat, r = tegak ? 7.4 : 5.6, X = BILIK[tempat]; cam.position.set(apit(pos.x + Math.sin(y) * r, X - 6.7, X + 6.7), 2.5, apit(pos.z + Math.cos(y) * r, -5, 7.5)); cam.lookAt(pos.x, 1.2, pos.z - .3); return; }
     if (mod === 'main' && tayang && !pandu) { const dl = tempat !== 'bandar', X = dl ? BILIK[tempat] : 0, r = tegak ? 5.4 : 4.6; watak.visible = true; cam.position.set(pos.x, 2.1, dl ? Math.min(pos.z + r, 9) : pos.z + r); cam.lookAt(pos.x, 1.45, pos.z); return; }
     if (mod === 'main' && V.ikut) {
@@ -609,6 +625,7 @@ export function ciptaDunia(canvas) {
     emosi(e) { if (watak && e !== emosiKini) { emosiKini = e; watak.userData.emosi(e); } }, tayang(on) { if (on === tayang) return; tayang = on; if (on) { hadap = 0; yaw = 0; } },
     setKereta, naikKereta, turunKereta, get pandu() { return pandu; }, get laju() { return vK; }, setHadLaju(v) { hadLaju = v; }, ambilJarak() { const j = jarakPandu; jarakPandu = 0; return j; },
     setKeluarga, sanding(w) { setKeluarga({ pasangan: w, tempat: 'dewan' }); kel.sanding = true; kel.p.position.set(pos.x + 1.2, 0, pos.z); kel.p.rotation.y = 0; },
+    mulaBola, giliranBola, isyaratBola(a) { if (akt) akt.lihat = a; }, tendangBola(o, habis) { const p = akt.jaga ? watak : lawan; akt.main = { ...o, t: 0, px: p.position.x, habis }; },
     mulaAktiviti, tamatAktiviti, lompatBintang() { if (akt && akt.k < .3) { akt.k = 1; return true; } }, get lari() { return lari; }, setLari(v) { lari = v; },
     setPet, setJumpa(ada, bakulAda) { sesat.visible = ada; zSesat.mati = !ada; bakul.visible = bakulAda; const q = zon.parents.find(x => x.id === 'hadiahPet'); q.mati = !bakulAda; },
     get pandangan() { return PANDANG[pandangan].nama; }, tukarPandangan() { pandangan = (pandangan + 1) % PANDANG.length; condong = 0; if (watak) watak.visible = true; if (PANDANG[pandangan].id === 'belakang') yaw = hadap + Math.PI; return PANDANG[pandangan].nama; }, get hadap() { return hadap; },

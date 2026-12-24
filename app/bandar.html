@@ -63,6 +63,8 @@ body.main .fp-kembali{display:none!important}
 @media (hover:hover) and (pointer:fine){#meter{bottom:58px}}
 #kanan{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 #aksi{font-size:18px;min-height:56px;padding:8px 20px 11px;box-shadow:inset 0 -4px 0 var(--kuning2),0 4px 12px rgba(20,50,60,.3)}
+.kuasa{position:relative;height:26px;margin:6px 0 12px;border-radius:999px;background:linear-gradient(90deg,#f3c9b8 0 16%,#f7e3a8 16% 52%,#7cc58a 52% 80%,#f7e3a8 80% 90%,#ee8f7c 90%)}.kuasa i{position:absolute;top:-4px;left:0;width:8px;height:34px;margin-left:-4px;border-radius:5px;background:var(--dakwat)}
+.skor{display:flex;justify-content:space-between;gap:12px;font-weight:700}.skor span{display:flex;align-items:center;gap:5px}.skor i{width:15px;height:15px;border-radius:50%;background:var(--garis)}.skor i.y{background:#3f9d49}.skor i.x{background:#d9472b}
 #lari,#lompat{width:66px;height:66px;border-radius:50%;background:rgba(255,250,240,.92);font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(20,50,60,.28)}
 #lompat:active,#lari.on{background:var(--kuning)}.gerakan{display:flex;gap:10px}body.pandu #lari{display:none}
 #alat{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 140px);display:grid;gap:8px}
@@ -178,13 +180,14 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=11';
-import * as F from './bandar-fasa.js?v=11';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=11';
-import * as H from './bandar-hidup.js?v=11';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=11';
-import { ciptaMuzik } from './bandar-muzik.js?v=11';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=11';
+import * as E from './bandar-ekonomi.js?v=12';
+import * as F from './bandar-fasa.js?v=12';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=12';
+import * as H from './bandar-hidup.js?v=12';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=12';
+import * as K_ from './bandar-sukan.js?v=12';
+import { ciptaMuzik } from './bandar-muzik.js?v=12';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=12';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -403,8 +406,44 @@ function tikMain(dt) {
 }
 // ---- Senaman ----
 function pSenam() {
-  panel('Senaman', 'Percuma, setiap satu sekali sehari', Object.entries(E.SENAMAN).map(([k, S]) => { const h = E.halangSenam(s, k); return `<div class="baris"><span><b>${S.nama}</b><small>${S.nota} Sihat +${S.sihat}</small></span>${(s.senam || {})[k] ? '<span class="n tambah">✓ Selesai</span>' : btn('mula:' + k, 'Mula', 'k', !!h)}</div>`; }).join('') + (s.kenyang < 20 ? '<div class="info awas">Perut lapar. Makan dulu sebelum bersenam.</div>' : '<div class="info">Badan aktif, badan sihat. Minum air selepas bersenam.</div>'),
-    { mula: k => { const h = E.halangSenam(s, k); if (h) return roti(h, 'buruk'); if (k === 'bintang') return lompatBintang(); setLari(k === 'jog'); latihan = { k, d: 0, x: D.pos.x, z: D.pos.z }; tutup(); roti(k === 'jog' ? 'Jom jogging! Lari keliling bandar.' : 'Jom brisk walk! Jalan keliling bandar.'); } });
+  panel('Padang', 'Semua percuma', `<div class="baris"><span><b>Sepakan penalti</b><small>Lawan kawan, 5 tendangan seorang. ${s.bola ? 'Duit poket hari ini dah diterima, tapi boleh main lagi.' : `Menang dapat ${K_.BOLA.hadiah.menang} token duit poket daripada mak ayah.`}</small></span>${btn('bola', 'Main', 'k', s.kenyang < 15)}</div>` + Object.entries(E.SENAMAN).map(([k, S]) => { const h = E.halangSenam(s, k); return `<div class="baris"><span><b>${S.nama}</b><small>${S.nota} Sihat +${S.sihat}</small></span>${(s.senam || {})[k] ? '<span class="n tambah">✓ Selesai</span>' : btn('mula:' + k, 'Mula', 'k', !!h)}</div>`; }).join('') + (s.kenyang < 20 ? '<div class="info awas">Perut lapar. Makan dulu sebelum bersenam.</div>' : '<div class="info">Badan aktif, badan sihat. Minum air selepas bersenam.</div>'),
+    { bola: mulaBola, mula: k => { const h = E.halangSenam(s, k); if (h) return roti(h, 'buruk'); if (k === 'bintang') return lompatBintang(); setLari(k === 'jog'); latihan = { k, d: 0, x: D.pos.x, z: D.pos.z }; tutup(); roti(k === 'jog' ? 'Jom jogging! Lari keliling bandar.' : 'Jom brisk walk! Jalan keliling bandar.'); } });
+}
+// ---- Bola: sepakan penalti ----
+let bola = null; const KAWAN = [['Danish', 'L', '#e4572e'], ['Mika', 'P', '#8a4f9e'], ['Irfan', 'L', '#4a8df0'], ['Sofea', 'P', '#f2b134']];
+const titikGol = a => Array.from({ length: K_.BOLA.pusingan }, (_, i) => `<i class="${a[i] ? (a[i] === 'gol' ? 'y' : 'x') : ''}"></i>`).join('');
+const papanSkor = () => `<div class="skor"><span>Kamu ${titikGol(bola.p.saya)} ${K_.kira(bola.p.saya)}</span><span>${K_.kira(bola.p.dia)} ${titikGol(bola.p.dia)} ${bola.nama}</span></div>`;
+const tigaArah = off => `<div class="tiga">${[[-1, '← Kiri'], [0, 'Tengah'], [1, 'Kanan →']].map(([v, a]) => btn('arah:' + v, a, 'k', off)).join('')}</div>`;
+function mulaBola() {
+  const [nama, j, baju] = KAWAN[Math.floor(Math.random() * KAWAN.length)]; tutup(); latihan = null; setLari(false); bola = { p: K_.baru(), nama, t: 0, f: '' }; sorokHud(true); D.mulaBola({ ...WATAK_LALAI[j], baju, kulit: PILIHAN.kulit[1] }); const lintang = innerHeight <= 480 && innerWidth > innerHeight; D.bingkai(lintang ? .23 : 0, lintang ? 0 : innerWidth < 720 ? .1 : .14); giliranTendang();
+}
+const pBola = (tajuk, sub, isi, aksi) => panel(tajuk, sub, papanSkor() + isi, aksi, { kelas: 'solat', kunci: true });
+function giliranTendang() {
+  D.giliranBola(false); Object.assign(bola, { t: 0, f: 'bidik' });
+  pBola(`Tendang ${bola.p.saya.length + 1} / ${K_.BOLA.pusingan}`, 'Tekan arah bila penanda di kawasan hijau', `<div class="kuasa"><i id="penanda"></i></div>${tigaArah()}`, { arah: v => {
+    if (bola.f !== 'bidik') return; bola.f = 'gerak'; const kuasa = K_.kuasaPada(bola.t, umurAnak()), jaga = K_.komputerJaga(), hasil = K_.tendang(+v, kuasa, jaga); matiArah(); bunyi('lompat');
+    D.tendangBola({ arah: +v, jaga, hasil }, () => { bola.p.saya.push(hasil); selepas(hasil === 'gol', hasil === 'gol' ? 'GOL!' : hasil === 'terlepas' ? 'Terlalu kuat, bola terlepas!' : `${bola.nama} tangkap bola!`); }); } });
+}
+function giliranJaga() {
+  D.giliranBola(true); const q = K_.komputerTendang(umurAnak()); Object.assign(bola, { t: 0, f: 'tunggu', q });
+  pBola(`Jaga gol ${bola.p.dia.length + 1} / ${K_.BOLA.pusingan}`, `Tengok ${bola.nama} pusing ke mana, kemudian lompat`, `<p id="isyarat" style="text-align:center;font-weight:700;margin:8px 0">Sedia…</p>${tigaArah(true)}`, { arah: v => { if (bola.f === 'jaga') tendangLawan(-v); } });   // kamera dari belakang gol: kanan skrin = kiri dunia
+}
+function tendangLawan(jaga) {
+  bola.f = 'gerak'; matiArah(); const q = bola.q, hasil = K_.tendang(q.arah, q.kuasa, jaga); bunyi('lompat');
+  D.tendangBola({ arah: q.arah, jaga, hasil }, () => { bola.p.dia.push(hasil); selepas(hasil !== 'gol', hasil === 'gol' ? `${bola.nama} jaringkan gol.` : hasil === 'terlepas' ? `${bola.nama} tendang terlalu kuat!` : 'Kamu tangkap bola!'); });
+}
+const matiArah = () => document.querySelectorAll('[data-a^="arah:"]').forEach(b => { b.disabled = true; });
+function selepas(baik, teks) { bunyi(baik ? 'syiling' : 'salah'); Object.assign(bola, { f: 'rehat', t: 0 }); pBola(baik ? 'Hebat!' : 'Alamak!', '', `<p class="${baik ? 'tambah' : ''}" style="text-align:center;font-size:20px;font-weight:700;margin:14px 0">${esc(teks)}</p>`, {}); }
+function tikBola(dt) {
+  bola.t += dt; const f = bola.f;
+  if (f === 'bidik') { const e = $('penanda'); if (e) e.style.left = K_.kuasaPada(bola.t, umurAnak()) * 100 + '%'; }
+  else if (f === 'tunggu' && bola.t > .8) { bola.f = 'jaga'; bola.t = 0; D.isyaratBola(bola.q.nampak); $('isyarat').textContent = 'Sekarang!'; document.querySelectorAll('[data-a^="arah:"]').forEach(b => { b.disabled = false; }); }
+  else if (f === 'jaga' && bola.t > (umurAnak() < 9 ? 3.2 : 2.2)) tendangLawan(0);
+  else if (f === 'rehat' && bola.t > 1.4) K_.tamat(bola.p) ? tamatBola() : bola.p.saya.length > bola.p.dia.length ? giliranJaga() : giliranTendang();
+}
+function tamatBola() {
+  const h = K_.keputusan(bola.p), r = E.tamatBola(s, h, K_.BOLA), a = K_.kira(bola.p.saya), b = K_.kira(bola.p.dia), kad2 = papanSkor(), nama = bola.nama; bola = null; D.tamatAktiviti(); D.bingkai(0, 0); sorokHud(false); if (h !== 'kalah') gembira(6); bunyi(h === 'kalah' ? 'klik' : 'naik'); simpan(); tunjukMuka();
+  panel(h === 'menang' ? 'Kamu menang!' : h === 'seri' ? 'Seri!' : 'Kalah kali ini', `${a} lawan ${b} dengan ${nama}`, kad2 + (r.hadiah ? `<div class="besar tambah">+${r.hadiah}</div><p>Duit poket daripada mak ayah sebab kamu aktif. Sihat +${r.sihat}.</p>` : '<div class="info">Duit poket hanya untuk perlawanan pertama setiap hari.</div>') + (h === 'kalah' ? '<div class="info">Tak apa. Bersalam dan cuba lagi.</div>' : '') + `<div class="dua">${btn('ok', 'Selesai', 'p')}${btn('lagi', 'Main lagi', 'k')}</div>`, { ok: () => { tutup(); terlepas(r.lepas); }, lagi: () => { terlepas(r.lepas); s.kenyang < 15 ? (tutup(), roti('Perut lapar. Makan dulu.', 'buruk')) : mulaBola(); } }, { kunci: true });
 }
 function lompatBintang() {
   let i = 0; const S = E.SENAMAN.bintang; tutup(); D.mulaAktiviti('bintang'); sorokHud(true); D.bingkai(0, innerWidth < 720 ? .1 : .08);
@@ -680,7 +719,7 @@ function pMisi() {
   const M = F.senaraiMisi(s), urut = ['sekolah', 'uni', 'kerja', 'ibubapa'], kini = urut.indexOf(s.fasa);
   panel('Perjalanan hidup', `Umur ${Math.floor(s.umurW)} tahun`, urut.map((f, i) => { const lepas = i < kini, ini = i === kini, langkau = f === 'uni' && lepas && !s.uni; return `<div class="langkah ${lepas && !langkau ? 'siap' : ini ? 'kini' : ''}"><i>${lepas && !langkau ? '✓' : i + 1}</i><span>${F.FASA[f].nama}${langkau ? '<small>Kamu terus bekerja</small>' : ini ? `<small>${cap(tajukHari(s))}</small>` : ''}</span></div>`; }).join('') +
     `<div class="tajuk">Misi sekarang</div>` + M.map((m, i) => `<div class="langkah ${i < s.misi ? 'siap' : i === s.misi ? 'kini' : ''}"><i>${i < s.misi ? '✓' : '•'}</i><span>${m.nama}${i === s.misi ? `<small>${m.teks(s)}</small>` : ''}</span></div>`).join('') +
-    `<div class="info">${s.fasa === 'sekolah' ? '4 hari sampai SPM. Setiap hari: 3 kelas, ulang kaji 2 kali, makan, solat dan tidur.' : s.fasa === 'uni' ? 'Setiap hari satu semester: 2 kuliah, ulang kaji, peperiksaan. Boleh juga kerja sambilan melalui Papan Kerja.' : s.fasa === 'ibubapa' ? 'Satu hari = satu tahun. Besarkan anak sampai 17 tahun, kemudian main sebagai dia.' : 'Satu hari = 6 bulan. Kerja 2 syif, simpan, labur, kemudian berkahwin bila bersedia.'} Balik tidur sebelum 10 malam.</div><div class="tajuk">Aktiviti bebas</div>${latihan ? btn('stop', 'Berhenti ' + E.SENAMAN[latihan.k].nama.toLowerCase(), 'p penuh') : ''}<div class="dua">${btn('pergi:padang', 'Bersenam', 'p')}${btn('pergi:taman', 'Taman permainan', 'p')}</div>`, { pergi, stop: () => { latihan = null; setLari(false); tutup(); } });
+    `<div class="info">${s.fasa === 'sekolah' ? '4 hari sampai SPM. Setiap hari: 3 kelas, ulang kaji 2 kali, makan, solat dan tidur.' : s.fasa === 'uni' ? 'Setiap hari satu semester: 2 kuliah, ulang kaji, peperiksaan. Boleh juga kerja sambilan melalui Papan Kerja.' : s.fasa === 'ibubapa' ? 'Satu hari = satu tahun. Besarkan anak sampai 17 tahun, kemudian main sebagai dia.' : 'Satu hari = 6 bulan. Kerja 2 syif, simpan, labur, kemudian berkahwin bila bersedia.'} Balik tidur sebelum 10 malam.</div><div class="tajuk">Aktiviti bebas</div>${latihan ? btn('stop', 'Berhenti ' + E.SENAMAN[latihan.k].nama.toLowerCase(), 'p penuh') : ''}<div class="dua">${btn('pergi:padang', 'Bola dan senaman', 'p')}${btn('pergi:taman', 'Taman permainan', 'p')}</div>`, { pergi, stop: () => { latihan = null; setLari(false); tutup(); } });
 }
 // ================= CIPTA WATAK =================
 function cipta(w, siap, batal) {
@@ -720,7 +759,7 @@ function misi(senyap) {
   const m = M[s.misi]; $('misi').hidden = !m; if (m) $('misiTeks').textContent = m.teks(s); if (tuju && (D.tempat === tuju[0] || (tuju[0] === 'padang' && D.tempat === 'bandar' && Math.hypot(D.pos.x + 42, D.pos.z - 3.5) < 3.5) || (tuju[0] === 'taman' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.taman[0], D.pos.z - PETA.taman[1] - 2) < 5) || (tuju[0] === 'stesen' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.stesen[0], D.pos.z - PETA.stesen[1] - 3.5) < 5))) tuju = null; if (tuju) { $('misi').hidden = false; $('misiTeks').textContent = 'Ke ' + namaTuju(tuju[0]); } D.setSasaran(tuju || (m && !latihan ? m.ke(s) : null)); $('anak-panah').style.display = latihan && !tuju ? 'none' : ''; if (latihan && !tuju) { $('misi').hidden = false; $('misiTeks').textContent = teksLatihan(); }
 }
 function kameraSeterusnya() { if (jeda || !sedang) return; bunyi('klik'); $('roti').innerHTML = ''; const v = D.tukarPandangan(); roti('Kamera: ' + v + (v === 'Depan' || v === 'Mata watak' ? '. Kiri dan kanan untuk pusing.' : '')); }
-const namaTuju = k => ({ stesen: 'Stesen Minyak', taman: 'Taman Permainan', padang: 'Padang Senaman', keretaku: 'kereta kamu' })[k] || NAMA[k];
+const namaTuju = k => ({ stesen: 'Stesen Minyak', taman: 'Taman Permainan', padang: 'Padang', keretaku: 'kereta kamu' })[k] || NAMA[k];
 let tuju = null;   // destinasi pilihan dari peta; mengatasi anak panah misi sehingga sampai
 let tunaiLama = null, waktuLama = '';
 let gembiraHingga = 0;
@@ -794,7 +833,7 @@ function langkah(dt) {
     if (s.jam >= 21 && amaran !== s.hari) { amaran = s.hari; roti('Dah pukul 9 malam. Jom balik rumah.'); }
     if (s.jam >= E.JAM_TAMAT || s.sihat <= 0) return malam(D.tempat === E.tempatTidur(s));
   }
-  if (mainKini) tikMain(dt); if (latihan && sedang && !jeda) tikLatihan();
+  if (mainKini) tikMain(dt); if (bola) tikBola(dt); if (latihan && sedang && !jeda) tikLatihan();
   if (sedang && !jeda) tikKereta();
   D.update(dt, sedang && !jeda && !pindahan);
   if (++bil % 6 === 0 && sedang) {
@@ -803,7 +842,7 @@ function langkah(dt) {
     const a = D.arahSasaran(); if (a !== null) $('anak-panah').style.transform = `rotate(${a}rad)`;
   }
 }
-function gelung(t) { requestAnimationFrame(gelung); const dt = (t - akhir) / 1000; akhir = t; if (document.hidden) return; langkah(Math.min(.05, dt)); if (!jeda || !sedang || mainKini || bil % 2 === 0) D.render(); D.prestasi(dt); }
+function gelung(t) { requestAnimationFrame(gelung); const dt = (t - akhir) / 1000; akhir = t; if (document.hidden) return; langkah(Math.min(.05, dt)); if (!jeda || !sedang || mainKini || bola || bil % 2 === 0) D.render(); D.prestasi(dt); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { lepas(); if (sedang) simpan(true); if (ac) ac.suspend(); } else if (ac && (!bisu || muzikOn)) ac.resume(); });
 addEventListener('pagehide', () => { if (sedang) simpan(true); });
 
