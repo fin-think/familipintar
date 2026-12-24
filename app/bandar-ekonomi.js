@@ -111,7 +111,7 @@ export function nilaiLabur(s, k) {
 }
 export const nilaiKereta = s => s.kereta ? s.kereta.nilai : 0;
 export function harta(s) { return s.tunai + s.simpan + nilaiLabur(s) + s.nilaiRumah + nilaiKereta(s) + (s.tabungAnak || 0) + (s.tabungHaji || 0); }
-export function hutang(s) { return s.baki + (s.kereta ? s.kereta.baki || 0 : 0) + s.tunggakan + (s.hutangBelajar || 0) + (s.riba || 0); }
+export function hutang(s) { return s.baki + (s.kereta ? s.kereta.baki || 0 : 0) + s.tunggakan + (s.hutangBelajar || 0) + (s.hutangParents || 0) + (s.riba || 0); }
 export function nilaiBersih(s) { return harta(s) - hutang(s); }
 export function milik(s) { return !!RUMAH[s.rumah].harga; }
 

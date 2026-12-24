@@ -2,7 +2,7 @@
  * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=13';
+import * as E from './bandar-ekonomi.js?v=14';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
@@ -147,6 +147,15 @@ export const duitKonvo = s => s.tunai + s.simpan;
 export function bayarKonvo(s) { if (s.fasa !== 'uni' || !s.uni.konvo) return 'Belum tiba masa konvokesyen.'; if (duitKonvo(s) < KONVO) return `Perlu RM${(KONVO - duitKonvo(s)).toLocaleString('en-US')} lagi.`; E.wajib(s, KONVO, 'Belajar', 'Konvokesyen'); mulaKerjaya(s, s.uni.tahap); return ''; }
 export function buatPersediaan(s) { if (s.sedia) return 'Persediaan dah siap.'; if (!E.belanja(s, PERSEDIAAN, 'Kerja', 'Persediaan kerja')) return 'Tunai tak cukup. Kerja di Pasar Mini atau Kedai Makan dulu.'; s.sedia = 1; return ''; }
 
+// Bantuan parents (kredit FP) yang dah diluluskan: sekali bagi setiap pintu dalam satu kehidupan
+export const BAYAR_PARENTS = 200;   // sebulan, tanpa faedah
+export const bolehBantu = s => (s.fasa === 'uni' || s.fasa === 'kerja');   // ibu bapa: tiada bantuan lagi
+export function terimaBantuan(s, d) {   // d = dokumen mle_bantuan. Pulangkan senarai bantuan yang baru masuk
+  const baru = []; if (!d || !s.idHidup || d.hidup !== s.idHidup) return baru; s.bantu = s.bantu || {};
+  for (const [k, m] of Object.entries(d.minta || {})) if (m.status === 'lulus' && m.rm > 0 && !s.bantu[k]) { s.bantu[k] = 1; E.terima(s, m.rm, 'Mak ayah', m.cara === 'pinjam' ? 'Pinjaman mak ayah' : 'Hadiah mak ayah'); if (m.cara === 'pinjam') s.hutangParents = (s.hutangParents || 0) + m.rm; baru.push({ pintu: k, ...m }); }
+  return baru;
+}
+
 // ---------------- MALAM: lompat masa ----------------
 // Dipanggil selepas E.tidur. Pulangkan { bulan, baris, png, tamat, ulang, hilangBiasiswa, spmBelum, keputusan }
 export function lompat(s) {
@@ -165,7 +174,8 @@ export function lompat(s) {
         X.tamat = true; U.konvo = 1; s.rumah = 'ibubapa'; return X; } X.ulang = true; U.ulang = 1; U.sem++; }
     s.hariFasa++; X.baris.push(...mulaSem(s));
   } else {
-    s.hariFasa++; if (s.hutangBelajar) { const a = Math.min((s.ansurBelajar || 150) * (s.fasa === 'ibubapa' ? 12 : 6), s.hutangBelajar); s.hutangBelajar -= a; E.wajib(s, a, 'Belajar', 'Bayar pembiayaan belajar'); X.baris.push({ nota: 'Bayar pembiayaan belajar', jumlah: -a }); }
+    s.hariFasa++; if (s.hutangParents) { const a = Math.min(BAYAR_PARENTS * (s.fasa === 'ibubapa' ? 12 : 6), s.hutangParents); s.hutangParents -= a; E.wajib(s, a, 'Mak ayah', 'Bayar balik mak ayah'); X.baris.push({ nota: 'Bayar balik mak ayah', jumlah: -a }); }
+    if (s.hutangBelajar) { const a = Math.min((s.ansurBelajar || 150) * (s.fasa === 'ibubapa' ? 12 : 6), s.hutangBelajar); s.hutangBelajar -= a; E.wajib(s, a, 'Belajar', 'Bayar pembiayaan belajar'); X.baris.push({ nota: 'Bayar pembiayaan belajar', jumlah: -a }); }
   }
   return X;
 }

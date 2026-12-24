@@ -487,6 +487,12 @@ match /nowsihat_klien/{pid} {
       allow delete: if login() && (resource.data.owner_uid == request.auth.uid || k == request.auth.uid);
     }
 
+    // ===== myLifeEdu: bantuan parents. Ditulis oleh Cloud Function bantuanAnak sahaja (mle_pin & mle_bantuan_log tiada akses klien) =====
+    match /mle_bantuan/{id} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow write: if false;
+    }
+
     // ===== JomSolat (jomsolat.familipintar.com) =====
     // Anak guna log masuk tanpa nama (anonymous). Ibu bapa pautkan melalui kod 6 digit (tamat 15 minit).
     function jsIb(k) { return get(/databases/$(database)/documents/jomsolat_ibubapa/$(k)).data; }
