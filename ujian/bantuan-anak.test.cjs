@@ -14,13 +14,11 @@ const kini = () => Date.now() / 1000, c = (uid, t = kini()) => ({ auth: { uid, t
   const minta = { tindakan: 'minta', anak: 'a1', hidup: 'abcd1234', pintu: 'konvo', kredit: 4 };
   await gagal(f(minta, {}), /log masuk/); await gagal(f({ ...minta, anak: 'b1' }), /tidak dijumpai/); await gagal(f({ ...minta, kredit: 6 }), /tidak sah/); await gagal(f({ ...minta, pintu: 'constructor' }), /tidak sah/);
   await f(minta); assert.equal(push, 1); await gagal(f(minta), /dah minta/); assert.equal(DB['mle_bantuan/U1_a1'].minta.konvo.status, 'tunggu');
-  const lulus = { tindakan: 'lulus', anak: 'a1', pintu: 'konvo', kredit: 4, cara: 'pinjam', pin: '1234' };
-  assert.equal((await f(lulus)).tiadaPin, true); assert.equal(DB['mynasab_users/U1'].credit_balance, 8);
-  await gagal(f({ tindakan: 'pin', pin: '1234' }, c('U1', kini() - 3600)), /kata laluan/); await gagal(f({ tindakan: 'pin', pin: '12' }), /4 hingga 6/); await f({ tindakan: 'pin', pin: '1234' }); assert(!JSON.stringify(DB['mle_pin/U1']).includes('"1234"'));
-  await gagal(f({ ...lulus, pin: '0000' }), /Tinggal 4/); await gagal(f({ ...lulus, kredit: 5 }), /tidak sah/); assert.equal(DB['mynasab_users/U1'].credit_balance, 8);
-  const h = await f(lulus); assert.equal(h.baki, 4); assert.equal(h.rm, 4000); assert.equal(DB['mynasab_users/U1'].credit_balance, 4); assert.equal(DB['mle_bantuan/U1_a1'].minta.konvo.cara, 'pinjam'); await gagal(f(lulus), /dah diluluskan/); assert.equal(DB['mynasab_users/U1'].credit_balance, 4);
-  await f({ ...minta, pintu: 'rumah', kredit: 5 }); await f({ tindakan: 'tolak', anak: 'a1', pintu: 'rumah', pin: '1234', sebab: 'Simpan dulu' }); assert.equal(DB['mle_bantuan/U1_a1'].minta.rumah.status, 'tolak'); await gagal(f({ ...lulus, pintu: 'rumah', kredit: 5 }), /tidak mencukupi/); await f({ ...lulus, pintu: 'rumah', kredit: 2 }); assert.equal(DB['mynasab_users/U1'].credit_balance, 2);
-  await f({ ...minta, pintu: 'kerja', kredit: 2 }); for (let i = 0; i < 5; i++) await gagal(f({ ...lulus, pintu: 'kerja', kredit: 2, pin: '9' + i }), /PIN salah/); await gagal(f({ ...lulus, pintu: 'kerja', kredit: 2 }), /dikunci/); assert.equal(DB['mynasab_users/U1'].credit_balance, 2);
-  await f({ ...minta, hidup: 'baru5678' }); assert.deepEqual(Object.keys(DB['mle_bantuan/U1_a1'].minta), ['konvo']);
+  const lulus = { tindakan: 'lulus', anak: 'a1', pintu: 'konvo', kredit: 4, cara: 'pinjam' };
+  await gagal(f({ ...lulus, pintu: 'rumah' }), /tidak dijumpai/); await gagal(f({ ...lulus, kredit: 5 }), /tidak sah/); await gagal(f(lulus, c('U2')), /tidak dijumpai/); assert.equal(DB['mynasab_users/U1'].credit_balance, 8);
+  const h = await f(lulus); assert.equal(h.baki, 4); assert.equal(h.rm, 4000); assert.equal(push, 2); assert.equal(DB['mynasab_users/U1'].credit_balance, 4); assert.equal(DB['mle_bantuan/U1_a1'].minta.konvo.cara, 'pinjam'); await gagal(f(lulus), /dah diluluskan/); assert.equal(DB['mynasab_users/U1'].credit_balance, 4);
+  await f({ ...minta, pintu: 'rumah', kredit: 5 }); await f({ tindakan: 'tolak', anak: 'a1', pintu: 'rumah', sebab: 'Simpan dulu' }); assert.equal(DB['mle_bantuan/U1_a1'].minta.rumah.status, 'tolak'); await gagal(f({ ...lulus, pintu: 'rumah', kredit: 5 }), /tidak mencukupi/); await f({ ...lulus, pintu: 'rumah', kredit: 2 }); assert.equal(DB['mynasab_users/U1'].credit_balance, 2);
+  // mula semula: permintaan baru dibenarkan, tapi had 20 kredit sebulan kekal
+  DB['mynasab_users/U1'].credit_balance = 100; let jum = 6, n = 0; for (const hidup of ['baru0001', 'baru0002', 'baru0003', 'baru0004']) { await f({ ...minta, hidup, kredit: 5 }); try { await f({ ...lulus, kredit: 5 }); jum += 5; } catch (e) { assert.match(e.message, /Had 20 kredit/); n++; } } assert.equal(jum, 16); assert.equal(n, 2); assert.equal(DB['mynasab_users/U1'].credit_balance, 90); assert.deepEqual(Object.keys(DB['mle_bantuan/U1_a1'].minta), ['konvo']);
   console.log('LULUS bantuan');
 })().catch(e => { console.error(e); process.exit(1); });

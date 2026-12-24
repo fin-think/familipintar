@@ -187,7 +187,7 @@ import * as F from './bandar-fasa.js?v=14';
 import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=14';
 import * as H from './bandar-hidup.js?v=14';
 import { kotakBacaan, niat } from './bandar-bacaan.js?v=14';
-import * as MB from './mle-bantuan.js?v=1';
+import * as MB from './mle-bantuan.js?v=2';
 import * as K_ from './bandar-sukan.js?v=14';
 import { ciptaMuzik } from './bandar-muzik.js?v=14';
 import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=14';
@@ -615,7 +615,7 @@ const barisDuit = a => (a || []).map(x => brs(x.nota, (x.jumlah < 0 ? '−' : '+
 const soalUni = () => { const k = F.pilihSoal(s); return { ...ambil(k, umurAnak()), subjek: k === 'wang' ? 'Urus kewangan' : F.KURSUS[s.uni.kursus].nama }; };
 const notaTitik = () => `Persediaan semester: ${Math.min(s.uni.titik, F.KULIAH.cukup)}/${F.KULIAH.cukup}. Penuh = separuh pointer kamu selamat.`;
 function pKuliah() { const h = F.halangKuliah(s); if (h) return halang(h); soalSiasat(soalUni, F.KULIAH.soalan, 'Kuliah', 'Tamat kuliah', b => { const l = F.tamatKuliah(s, b); tamatSesi(F.KURSUS[s.uni.kursus].nama, b, F.KULIAH.soalan, notaTitik(), l); }); }
-// ---- Bantuan parents: anak minta, parents luluskan dengan PIN (di sini atau di myKids) ----
+// ---- Bantuan parents: anak minta, parents luluskan di myKids ----
 let bntDok = null;
 async function semakBantuan(senyap) {
   if (!pemilik || !F.bolehBantu(s)) return []; const p = pemilik, x = s, d = await FP.baca('mle_bantuan', p.uid + '_' + p.id); if (s !== x || pemilik !== p) return []; bntDok = d && d.hidup === s.idHidup ? d : null;
@@ -625,10 +625,10 @@ const mintaIni = p => bntDok && bntDok.minta && bntDok.minta[p];
 // Butang dalam panel pintu: hanya bila duit tak cukup, sudah log masuk dan belum dibantu
 const btnBantu = (p, kurang) => { if (!pemilik || !F.bolehBantu(s) || kurang <= 0 || (s.bantu || {})[p]) return ''; const m = mintaIni(p); return `<div style="height:9px"></div>${btn('bantu:' + p + ':' + Math.ceil(kurang), !m ? 'Minta bantuan mak ayah' : m.status === 'tolak' ? 'Jawapan mak ayah' : 'Menunggu jawapan mak ayah', 'p penuh')}`; };
 function pBantu(p, kurang) {
-  const P = MB.PINTU[p], k = MB.kreditPerlu(p, +kurang), m = mintaIni(p), jawab = () => { panel('Untuk mak ayah', 'Serahkan peranti kepada mak ayah', '<div id="mbBorang"></div>', {}); MB.borangJawab($('mbBorang'), { anak: pemilik.id, nama: pemilik.nama || 'Anak', pintu: p, kredit: (mintaIni(p) || { kredit: k }).kredit }, async cara => { await semakBantuan(); if (cara === 'tolak') pBantu(p, kurang); else tutup(); }); };
+  const P = MB.PINTU[p], k = MB.kreditPerlu(p, +kurang), m = mintaIni(p);
   if (!m) return panel('Minta bantuan mak ayah', P.nama, `<p>Kamu kurang ${rm(+kurang)}. Mak ayah boleh bantu sampai ${rm(k * MB.RM)} (${k} kredit Famili Pintar).</p><div class="info awas">Kredit ialah duit sebenar mak ayah. Kamu boleh minta <b>sekali sahaja</b> untuk ${P.nama.toLowerCase()}. Dah cuba simpan dan kerja dulu?</div><div class="dua">${btn('tidak', 'Usaha sendiri', 'p')}${btn('minta', 'Minta', 'k')}</div>`, { tidak: tutup, minta: async b => { b.disabled = true; b.textContent = 'Menghantar…'; try { await MB.panggil({ tindakan: 'minta', anak: pemilik.id, hidup: s.idHidup, pintu: p, kredit: k }); await semakBantuan(true); if (sedang) pBantu(p, kurang); } catch (e) { b.disabled = false; b.textContent = 'Minta'; roti(e.message, 'buruk'); } } });
-  panel(m.status === 'tolak' ? 'Mak ayah belum setuju' : 'Permintaan dah dihantar', P.nama, (m.status === 'tolak' ? `<p>"${esc(m.sebab || 'Cuba lagi nanti')}"</p><div class="info">Tak apa. Kerja, simpan sikit demi sikit, dan kamu akan sampai juga.</div>` : `<p>Kamu minta ${m.kredit} kredit, iaitu ${rm(m.kredit * MB.RM)}. Mak ayah boleh jawab di myKids atau terus di sini.</p>`) + `<div class="dua">${btn('semak', 'Semak jawapan', 'p')}${btn('jawab', 'Mak ayah ada di sini', 'k')}</div>`,
-    { jawab, semak: async b => { b.disabled = true; const r = await semakBantuan(); if (!sedang) return; if (r.length) tutup(); else { pBantu(p, kurang); roti('Belum ada jawapan baru.'); } } });
+  panel(m.status === 'tolak' ? 'Mak ayah belum setuju' : 'Permintaan dah dihantar', P.nama, (m.status === 'tolak' ? `<p>"${esc(m.sebab || 'Cuba lagi nanti')}"</p><div class="info">Tak apa. Kerja, simpan sikit demi sikit, dan kamu akan sampai juga.</div>` : `<p>Kamu minta ${m.kredit} kredit, iaitu ${rm(m.kredit * MB.RM)}. Minta mak ayah buka <b>myKids</b> untuk jawab. Sementara itu, kamu boleh terus main.</p>`) + `<div class="dua">${btn('semak', 'Semak jawapan', 'p')}${btn('ok', 'Sambung main', 'k')}</div>`,
+    { ok: tutup, semak: async b => { b.disabled = true; const r = await semakBantuan(); if (!sedang) return; if (r.length) tutup(); else { pBantu(p, kurang); roti('Belum ada jawapan baru.'); } } });
 }
 // Pintu fasa pekerja: bayar konvokesyen dulu
 function pBayarKonvo() {

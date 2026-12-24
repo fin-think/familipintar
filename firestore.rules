@@ -487,7 +487,7 @@ match /nowsihat_klien/{pid} {
       allow delete: if login() && (resource.data.owner_uid == request.auth.uid || k == request.auth.uid);
     }
 
-    // ===== myLifeEdu: bantuan parents. Ditulis oleh Cloud Function bantuanAnak sahaja (mle_pin & mle_bantuan_log tiada akses klien) =====
+    // ===== myLifeEdu: bantuan parents. Ditulis oleh Cloud Function bantuanAnak sahaja (mle_bantuan_log tiada akses klien) =====
     match /mle_bantuan/{id} {
       allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
       allow write: if false;
