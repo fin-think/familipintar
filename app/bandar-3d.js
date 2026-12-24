@@ -517,7 +517,15 @@ export function ciptaDunia(canvas) {
   }
   function kataKawan(i, teks) { const k = i ? kawan.get(i) : diri; if (!k) return; buangTag(k.kt); k.kt = tag(teks, '#fffaf0', '#20343a', 3.4, .6); k.had = t + 5; (i ? k.g : S).add(k.kt); }
   const diri = { kt: null, had: 0 };
+  // Orang paling dekat (pekerja, mak ayah, orang lalu, adik-beradik) dan balasan mereka
+  function orangDekat() {
+    const dl = tempat !== 'bandar', a = dl ? penjaga.filter(o => o.parent === dalam[tempat]).map(o => ({ o, id: tempat, had: 7 })) : orang.map((p, i) => ({ o: p.o, id: 'orang' + i, had: 4.5 })); for (const [i, k] of kawan) if (k.g.visible) a.push({ o: k.g, id: 'kawan' + i, had: 4.5, kawan: true });
+    for (const q of a) q.d = Math.hypot(q.o.position.x - pos.x, q.o.position.z - pos.z); return a.filter(q => q.d < q.had).sort((x, y) => x.d - y.d)[0] || null;
+  }
+  let katas = []; function kataOrang(q, teks) { const p = tag(teks, '#fffaf0', '#20343a', 3.1, .6); S.add(p); katas.push({ p, o: q.o, tp: tempat, had: t + 3.5 }); }
+  const sampah = []; function setSampah(a) { for (const q of sampah) { bandar.remove(q.m); q.m.geometry.dispose(); zon.bandar.splice(zon.bandar.indexOf(q.z), 1); } sampah.length = 0; for (const { x, z, id } of a) { const b = new Bina(); b.g(PAIP, .13, .36, .13, .1, .15, 0, '#d9472b', 0, 1.35); b.g(BOLA_K, .2, .15, .18, -.25, .13, .12, '#f4f1e6'); b.g(KOTAK, .3, .05, .24, 0, .06, -.28, '#4a8df0', .5); const m = b.jadi(matWatak); m.position.set(x, .08, z); bandar.add(m); const zn = { id: 'sampah', kunci: id, x, z, r: 1.7, label: 'Kutip sampah' }; zon.bandar.push(zn); sampah.push({ m, z: zn }); } }
   function gerakKawan(dt) {
+    katas = katas.filter(k => { if (t > k.had || k.tp !== tempat || mod !== 'main') { buangTag(k.p); return false; } k.p.position.set(k.o.position.x, 2.85, k.o.position.z); k.p.quaternion.copy(cam.quaternion); return true; });
     if (diri.kt) { if (t > diri.had || mod !== 'main') { buangTag(diri.kt); diri.kt = null; } else { diri.kt.position.set(pos.x, 2.95 + pos.y, pos.z); diri.kt.quaternion.copy(cam.quaternion); } }
     for (const k of kawan.values()) {
       const d = k.d, ada = d.t === tempat && tempat !== 'rumah' && (mod === 'main' || mod === 'solat' || mod === 'aktiviti') && !d.sorok; k.g.visible = ada; if (k.kt && t > k.had) { buangTag(k.kt); k.kt = null; }
@@ -671,7 +679,7 @@ export function ciptaDunia(canvas) {
     setKeluarga, sanding(w) { setKeluarga({ pasangan: w, tempat: 'dewan' }); kel.sanding = true; kel.p.position.set(pos.x + 1.2, 0, pos.z); kel.p.rotation.y = 0; },
     mulaBola, giliranBola, isyaratBola(a) { if (akt) akt.lihat = a; }, tendangBola(o, habis) { const p = akt.jaga ? watak : lawan; akt.main = { ...o, t: 0, px: p.position.x, habis }; },
     mulaAktiviti, tamatAktiviti, lompatBintang() { if (akt && akt.k < .3) { akt.k = 1; return true; } }, get lari() { return lari; }, setLari(v) { lari = v; },
-    setKerja, setKawan, kataKawan, setSeru(v) { seru.visible = v; }, get keadaan() { const b = v => Math.round(v * 100) / 100; return { t: tempat, x: b(pos.x), z: b(pos.z), h: b(Math.atan2(Math.sin(hadap), Math.cos(hadap))), g: laju > .1 || Math.abs(vK) > .3 ? 1 : 0, po: poseKini, tl: mod === 'solat' && wKini.telekung ? 1 : 0 }; },
+    orangDekat, kataOrang, setSampah, setKerja, setKawan, kataKawan, setSeru(v) { seru.visible = v; }, get keadaan() { const b = v => Math.round(v * 100) / 100; return { t: tempat, x: b(pos.x), z: b(pos.z), h: b(Math.atan2(Math.sin(hadap), Math.cos(hadap))), g: laju > .1 || Math.abs(vK) > .3 ? 1 : 0, po: poseKini, tl: mod === 'solat' && wKini.telekung ? 1 : 0 }; },
     setPet, setJumpa(ada, bakulAda) { sesat.visible = ada; zSesat.mati = !ada; bakul.visible = bakulAda; const q = zon.parents.find(x => x.id === 'hadiahPet'); q.mati = !bakulAda; },
     get pandangan() { return PANDANG[pandangan].nama; }, tukarPandangan() { pandangan = (pandangan + 1) % PANDANG.length; condong = 0; if (watak) watak.visible = true; if (PANDANG[pandangan].id === 'belakang') yaw = hadap + Math.PI; return PANDANG[pandangan].nama; }, get hadap() { return hadap; },
     setMod(m) { mod = m; if (m === 'cipta') hadap = 0; if (watak) watak.visible = true; }, setSasaran(s) { sasaran = s; }, get tempat() { return tempat; }, get pos() { return pos; }, info: () => R.info.render,

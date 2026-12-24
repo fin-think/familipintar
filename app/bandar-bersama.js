@@ -3,7 +3,7 @@
  * Duit, kerja dan hari kekal masing-masing; yang dikongsi hanya tempat berdiri, ayat siap dan pilihan sepakan penalti.
  * Tiada chat bebas: ayat dihantar sebagai nombor dalam senarai AYAT.
  */
-export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!'];
+export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!'];
 const DEKAT = 900, JAUH = 4000, DENYUT = 20000, HILANG = 50000, SELA = 250;   // milisaat
 
 // ambil() -> keadaan anak ini sekarang; ubah(jenis, kawan) dipanggil bila ada yang masuk, keluar, atau hantar ayat

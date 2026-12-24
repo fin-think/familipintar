@@ -1,7 +1,7 @@
 // node ujian/bandar-soalan.test.mjs - semua soalan sah, level ikut umur, tiada ulangan awal
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
-import { BM, SJ, PI } from '../app/bandar-soalan-bmsj.js?v=15';
-import { ambil, kolam, level, namaLevel, BANK, matematik } from '../app/bandar-soalan.js?v=15';
+import { BM, SJ, PI } from '../app/bandar-soalan-bmsj.js?v=16';
+import { ambil, kolam, level, namaLevel, BANK, matematik } from '../app/bandar-soalan.js?v=16';
 for (const u of [7, 14]) assert(kolam('bi', u).length >= 7);   // bank belum dimuat: guna simpanan
 globalThis.window = globalThis; for (const f of ['soalan-english', 'penjelasan-english', 'soalan-sains', 'penjelasan-sains', 'soalan-kafa', 'penjelasan-kafa']) vm.runInThisContext(fs.readFileSync(new URL(`../app/${f}.js`, import.meta.url), 'utf8'));
 assert.deepEqual([5, 7, 12, 13, 17, 18].map(namaLevel), ['Darjah 1', 'Darjah 1', 'Darjah 6', 'Form 1', 'Form 5', 'Form 5']); assert.equal(level(undefined), 6);
