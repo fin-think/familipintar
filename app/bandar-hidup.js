@@ -1,8 +1,8 @@
 /* bandar-hidup.js - Fasa 3 (kerjaya, zakat, peristiwa) dan Fasa 4 (kahwin, anak, generasi baru)
  * Fasa pekerja: 1 hari = 6 bulan. Fasa ibu bapa: 1 hari = 1 tahun, sampai anak berumur 17.
  */
-import * as E from './bandar-ekonomi.js?v=18';
-import * as F from './bandar-fasa.js?v=18';
+import * as E from './bandar-ekonomi.js?v=19';
+import * as F from './bandar-fasa.js?v=19';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---------------- KERJAYA (kunci kj_<kursus>) ----------------
