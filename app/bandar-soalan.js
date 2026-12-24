@@ -4,8 +4,8 @@
  * Setiap baris: [aras, soalan, jawapan betul, salah 1, salah 2, penerangan]. Aras 1 = bawah 13 tahun, aras 2 = 13 tahun ke atas.
  * Tambah soalan: salin satu baris, ubah teks. Matematik dijana automatik dalam bandar-ekonomi.js.
  */
-import { soalan } from './bandar-ekonomi.js?v=16';
-import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=16';
+import { soalan } from './bandar-ekonomi.js?v=17';
+import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=17';
 export const BANK = {
   bi: [
     [1, 'What is the plural of "child"?', 'children', 'childs', 'childes', 'One child, two children.'],
@@ -129,6 +129,20 @@ export const BANK = {
     [2, 'Kontrak ialah…', 'perjanjian yang mengikat', 'sejenis cukai', 'surat jemputan', 'Kedua-dua pihak perlu menunaikan janji.'],
     [2, 'Orang yang memberi keterangan di mahkamah ialah…', 'saksi', 'penonton', 'pengawal', 'Saksi mesti bercakap benar.'],
     [2, 'Seseorang dianggap tidak bersalah sehingga…', 'dibuktikan bersalah', 'ditahan', 'dituduh', 'Ini prinsip asas keadilan jenayah.']
+  ],
+  didik: [
+    [1, 'Murid kamu jawab salah. Apa yang cikgu patut buat?', 'terangkan dengan sabar', 'ketawakan dia', 'marah depan kelas', 'Murid yang rasa selamat lebih berani mencuba.'],
+    [1, 'Sebelum masuk kelas, cikgu perlu…', 'sediakan pelajaran', 'tunggu murid ajar', 'balik rumah', 'Rancangan mengajar buat kelas lebih lancar.'],
+    [1, 'Ada murid duduk seorang diri dan sedih. Cikgu patut…', 'tanya khabar dia', 'buat tak nampak', 'suruh dia balik', 'Cikgu bukan sahaja mengajar, tapi menjaga murid.'],
+    [1, 'Kenapa kamu nak jadi cikgu? Jawapan yang paling baik ialah…', 'nak bantu murid berjaya', 'sebab cuti banyak', 'kawan suruh', 'Penemu duga nak tengok minat dan keikhlasan.'],
+    [1, 'Dua murid bergaduh berebut pensel. Cikgu patut…', 'dengar kedua-duanya', 'pilih kawan sendiri', 'ambil pensel dan simpan', 'Adil bermaksud dengar dulu sebelum buat keputusan.'],
+    [1, 'Murid belum faham tajuk hari ini. Cikgu patut…', 'cuba cara lain', 'terus ke tajuk baru', 'salahkan murid', 'Gambar, permainan atau contoh boleh membantu.'],
+    [2, 'Murid lemah membaca dalam kelas kamu. Langkah pertama?', 'kenal pasti di mana dia tersekat', 'suruh dia ulang tahun', 'biarkan sahaja', 'Bantuan yang tepat bermula dengan mengenal masalah.'],
+    [2, 'Cara paling baik memastikan semua murid faham ialah…', 'tanya dan beri latihan pendek', 'tanya murid pandai sahaja', 'tunggu peperiksaan akhir', 'Semakan kecil sepanjang kelas membantu cikgu membetulkan awal.'],
+    [2, 'Ibu bapa tak puas hati dengan markah anaknya. Cikgu patut…', 'tunjuk hasil kerja dan bincang', 'tukar markah', 'elak daripada berjumpa', 'Cikgu perlu jujur dan bekerjasama dengan ibu bapa.'],
+    [2, 'Praktikum bagi guru pelatih ialah…', 'latihan mengajar di sekolah', 'ujian memandu', 'kerja kantin', 'Guru pelatih mengajar murid sebenar dengan bimbingan.'],
+    [2, 'Murid dalam satu kelas belajar pada kadar berbeza. Cikgu patut…', 'pelbagaikan aktiviti', 'ajar ikut yang terpantas', 'beri kerja sama sahaja', 'Aktiviti berbeza memberi peluang kepada semua.'],
+    [2, 'Rahsia peribadi seorang murid patut…', 'dijaga, kecuali perlu untuk keselamatannya', 'dicerita di bilik guru', 'dikongsi di media sosial', 'Jika murid dalam bahaya, maklumkan kepada pihak sekolah.']
   ],
   keluarga: [
     [1, 'Suami isteri sebaiknya merancang duit…', 'bersama-sama', 'secara rahsia', 'bila dah berhutang', 'Berbincang mengelakkan salah faham.'],

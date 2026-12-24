@@ -1,6 +1,6 @@
 // node ujian/bandar-fasa.test.mjs
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=16';
+import * as E from '../app/bandar-ekonomi.js?v=17';
 import * as F from '../app/bandar-fasa.js';
 import { BANK, ambil } from '../app/bandar-soalan.js';
 let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -21,7 +21,7 @@ function main(tepat, pilih, umur = 12) {
   const awal = s.tunai; F.masukUni(s, pilih); let X, sem = 0;
   do { makan(); s.jam = Math.max(s.jam, 8); while (!F.halangKuliah(s)) F.tamatKuliah(s, jwb(4)); makan(); while (s.jam < 15 && !F.halangUlang(s)) F.tamatBelajar(s, 'ulang', '', jwb(4)); s.jam = Math.max(s.jam, 14); F.tamatPeriksa(s, jwb(5)); E.lalu(s, Math.max(0, 19.2 - s.jam)); makan(); E.tidur(s, true, r); X = F.lompat(s); assert(s.tunai >= 0); assert(++sem < 20); } while (!X.tamat);
   const baki = `${s.tunai}+${s.simpan}-${s.tunggakan}`; let tunggu = 0; while (F.bayarKonvo(s)) { assert.equal(s.fasa, 'uni'); assert.equal(E.halangMohon(s, 'kerja'), ''); if (!s.kerja) E.mulaKerja(s, 'kerja'); s.jam = 8; s.kenyang = 90; s.sihat = 90; while (!E.halangKerja(s)) { E.tamatSyif(s, 3); s.mkn = { sarapan: 1, tengah: 1, malam: 1 }; s.kenyang = 90; } E.tidur(s, true, r); F.lompat(s); assert(++tunggu < 8, 'konvo tak tercapai'); }
-  assert.equal(s.fasa, 'kerja'); assert.equal(s.rumah, 'ibubapa'); assert(s.sedia === undefined);
+  assert.equal(s.fasa, 'kerja'); assert.equal(s.rumah, 'ibubapa'); assert(pilih.laluan === 'ipg' || s.sedia === undefined);
   return `akhir uni ${baki}, tunggu konvo ${tunggu} hari | SPM ${p} ${g} | ${pilih.kursus} ${pilih.uni} ${pilih.biaya}: ${sem} sem, PNGK ${X.pngk}, umur ${s.umurW}, tunai ${awal}->${s.tunai}, simpan ${s.simpan}, hutang belajar ${s.hutangBelajar || 0}, tunggakan ${s.tunggakan}, sihat ${s.sihat | 0}`;
 }
 for (const t of [.95, .7, .4, .33]) console.log('tepat', t, main(t, 'kerja'));
@@ -30,6 +30,10 @@ console.log(main(.7, { laluan: 'stpm', kursus: 'niaga', uni: 'awam', biaya: 'pem
 console.log(main(.7, { laluan: 'asasi', kursus: 'it', uni: 'awam', biaya: 'sendiri', tinggal: 'ibubapa' }));
 console.log(main(.7, { laluan: 'diploma', kursus: 'it', uni: 'swasta', biaya: 'pembiayaan', tinggal: 'asrama' }));
 console.log(main(.2, { laluan: 'tvet', kursus: 'automotif', uni: 'awam', biaya: 'pembiayaan', tinggal: 'asrama' }));
+// IPG: syarat, tiada yuran atau hutang, terus jadi cikgu
+{ const q = { spm: { bm: 72, bi: 70, sj: 71, mt: 75, sn: 80, pi: 55 } }; assert(F.layakIPG(q)); q.spm.sn = 69; assert(!F.layakIPG(q)); q.spm = { bm: 90, bi: 49, sj: 90, mt: 90, sn: 90, pi: 90 }; assert(!F.layakIPG(q), 'BI mesti kepujian'); }
+console.log('IPG', main(.95, F.mohonIPG));
+{ const q = F.mulaHidup({}, 12); q.spm = { bm: 80, bi: 80, sj: 80, mt: 80, sn: 80, pi: 80 }; const b = F.masukUni(q, F.mohonIPG); assert.equal(q.uni.yuran, 0); assert.equal(b[0].jumlah, 530 * 8); assert(!q.hutangBelajar); assert.equal(q.umurW, 19); assert(!F.praktikum(q)); q.hariFasa = 5; assert(F.praktikum(q)); q.uni.konvo = 1; q.tunai = 6000; assert.equal(F.bayarKonvo(q), ''); assert.equal(q.kerja, 'kj_guru'); assert.equal(q.sedia, 1); }
 // tak ambil SPM: hari yang sama diulang. Tak ambil peperiksaan: pointer 0
 let s = F.mulaHidup({}, 12); s.hariFasa = 4; E.tidur(s, true, r); assert(F.lompat(s).spmBelum); assert.equal(s.hariFasa, 4);
 F.tamatSPM(s, {}); assert.equal(s.spm.bm, 18); assert.equal(F.kredit(s), 0); assert(!F.bolehLaluan(s, 'diploma')); assert(F.bolehLaluan(s, 'tvet'));

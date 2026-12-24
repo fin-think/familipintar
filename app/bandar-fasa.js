@@ -2,7 +2,7 @@
  * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=16';
+import * as E from './bandar-ekonomi.js?v=17';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
@@ -17,6 +17,7 @@ export const gred = m => GRED.find(g => m >= g[0])[1];
 
 export const LALUAN = {
   asasi:   { nama: 'Asasi atau Matrikulasi', kredit: 5, pra: 1,   kos: 600, tahap: 'ijazah', nota: '1 tahun, kemudian ijazah.' },
+  ipg:     { nama: 'IPG, jadi cikgu',        kredit: 3, pra: 1,   kos: 0,  tahap: 'ijazah', nota: 'Laluan terus jadi cikgu. Yuran ditanggung dan dapat elaun.' },
   stpm:    { nama: 'STPM',                   kredit: 3, pra: 1.5, kos: 200, tahap: 'ijazah', nota: '1 tahun setengah, kos rendah, kemudian ijazah.' },
   diploma: { nama: 'Diploma',                kredit: 3, pra: 0,   kos: 0,  tahap: 'diploma', nota: '2 tahun setengah, terus belajar bidang pilihan.' },
   tvet:    { nama: 'TVET dan kemahiran',     kredit: 0, pra: 0,   kos: 0,  tahap: 'tvet', nota: '2 tahun, belajar sambil buat.' },
@@ -46,6 +47,14 @@ export const BIAYA = {
   pembiayaan: { nama: 'Pembiayaan pendidikan', elaun: 750, nota: 'Yuran dibayar dan dapat duit belanja RM750 sebulan. Semua ini hutang yang perlu dibayar balik.' },
   sendiri:    { nama: 'Bayar sendiri', elaun: 700, nota: 'Mak ayah bantu RM700 sebulan. Tiada hutang, tapi kena jimat atau kerja sambilan.' }
 };
+// Institut Pendidikan Guru (PISMP lepasan SPM, ambilan 2026): kepujian BM, BI dan Sejarah, 5 cemerlang, ujian kelayakan, temu duga.
+// Setahun persediaan + 4 tahun ijazah. Elaun RM530 sebulan (KPM, 2026). Semak semula setiap tahun.
+export const IPG = { wajib: ['bm', 'bi', 'sj'], cemerlang: 5, elaun: 530, ujian: { soalan: 5, lulus: 3 }, temuduga: { soalan: 4, lulus: 3 }, praktikum: 5 };
+export const bilA = s => Object.values(s.spm).filter(m => m >= 70).length;
+export const layakIPG = s => IPG.wajib.every(k => s.spm[k] >= 50) && bilA(s) >= IPG.cemerlang;
+export const mohonIPG = { laluan: 'ipg', kursus: 'guru', uni: 'awam', biaya: 'ipg', tinggal: 'asrama' };
+export const diIPG = s => !!s.uni && s.uni.laluan === 'ipg';
+export const praktikum = s => s.fasa === 'uni' && diIPG(s) && !s.uni.konvo && s.hariFasa >= IPG.praktikum;   // semester akhir: mengajar di sekolah
 export const TINGGAL = { asrama: { nama: 'Asrama', kos: 120, rumah: 'asrama', nota: 'Dalam kampus.' }, bilik: { nama: 'Sewa bilik luar', kos: 400, rumah: 'bilik', nota: 'Ada dapur, boleh masak sendiri.' }, ibubapa: { nama: 'Rumah mak ayah', kos: 80, rumah: 'ibubapa', nota: 'Tambang bas sahaja. Makan pagi dan malam percuma.' } };
 export const KULIAH = { soalan: 5, had: 2, jam: 2, mula: 8, tamat: 17, cukup: 15, periksaMula: 14, periksaTamat: 19, periksaSoalan: 5, periksaJam: 2 };
 export const LULUS_PNGK = 2;
@@ -103,18 +112,19 @@ export function masukUni(s, p) {   // p = { laluan, kursus, uni, biaya, tinggal 
   const L = LALUAN[p.laluan], T = TEMPOH[L.tahap], tahun = T.tahun || KURSUS[p.kursus].tahun;
   s.pilih = 0; s.umurW = 18 + L.pra; if (L.kos) E.wajib(s, L.kos, 'Belajar', L.nama);
   s.fasa = 'uni'; s.hariFasa = 1; s.misi = 0; s.rumah = TINGGAL[p.tinggal].rumah; s.belajar = { kelas: 0, ulang: 0, tuisyen: 0 };
-  s.uni = { ...p, tahap: L.tahap, sem: T.sem, tahun, yuran: yuranSem(p.kursus, p.uni, L.tahap), kuliah: 0, titik: 0, periksa: null, png: [] };
+  s.uni = { ...p, tahap: L.tahap, sem: T.sem, tahun, yuran: p.laluan === 'ipg' ? 0 : yuranSem(p.kursus, p.uni, L.tahap), kuliah: 0, titik: 0, periksa: null, png: [] };
   return mulaSem(s);
 }
 export function terusKerja(s) { s.pilih = 0; s.umurW = 18; mulaKerjaya(s, 'spm'); }
 // Awal semester: yuran, tempat tinggal dan bantuan. Pulangkan baris untuk dipaparkan
 export function mulaSem(s) {
-  const U = s.uni, B = BIAYA[U.biaya], bln = E.bulan(s), elaun = B.elaun * bln, a = [], tambah = (n, j) => a.push({ nota: n, jumlah: j });
+  const U = s.uni, B = BIAYA[U.biaya] || IPG, bln = E.bulan(s), elaun = B.elaun * bln, a = [], tambah = (n, j) => a.push({ nota: n, jumlah: j });
   U.kuliah = 0; U.titik = 0; U.periksa = null; s.belajar.ulang = 0;
   if (U.biaya === 'pembiayaan') { const j = U.yuran + elaun; s.hutangBelajar = (s.hutangBelajar || 0) + j; E.terima(s, j, 'Pembiayaan', 'Pembiayaan pendidikan'); tambah('Pembiayaan (hutang)', j); }
   else if (U.biaya === 'biasiswa') { E.terima(s, U.yuran + elaun, 'Biasiswa', 'Biasiswa'); tambah('Biasiswa', U.yuran + elaun); }
+  else if (U.biaya === 'ipg') { E.terima(s, elaun, 'Elaun', 'Elaun IPG'); tambah('Elaun IPG', elaun); }
   else { E.terima(s, elaun, 'Hadiah', 'Bantuan mak ayah'); tambah('Bantuan mak ayah', elaun); }
-  E.wajib(s, U.yuran, 'Belajar', 'Yuran semester'); tambah('Yuran semester', -U.yuran);
+  if (U.yuran) { E.wajib(s, U.yuran, 'Belajar', 'Yuran semester'); tambah('Yuran semester', -U.yuran); }
   const t = TINGGAL[U.tinggal]; E.wajib(s, t.kos * bln, U.tinggal === 'ibubapa' ? 'Pengangkutan' : 'Rumah', U.tinggal === 'ibubapa' ? 'Tambang bas' : t.nama); tambah(U.tinggal === 'ibubapa' ? 'Tambang bas' : t.nama, -t.kos * bln);
   return a;
 }
@@ -133,7 +143,7 @@ export function tamatPeriksa(s, betul) { s.uni.periksa = betul; return E.lalu(s,
 export const pointer = U => U.periksa === null ? 0 : +(1.3 + 2.7 * (.5 * Math.min(1, U.titik / KULIAH.cukup) + .5 * U.periksa / KULIAH.periksaSoalan)).toFixed(2);
 export const pngk = U => U.png.length ? +(U.png.reduce((a, b) => a + b, 0) / U.png.length).toFixed(2) : 0;
 export const kelasIjazah = p => p >= 3.67 ? 'Cemerlang' : p >= 3 ? 'Kepujian' : 'Lulus';
-export function pilihSoal(s, r = Math.random) { const a = KURSUS[s.uni.kursus].soal; return r() < .2 ? 'wang' : a[Math.floor(r() * a.length)]; }   // 1 dalam 5 soalan tentang kewangan
+export function pilihSoal(s, r = Math.random) { const a = diIPG(s) ? ['didik', 'didik', ...KURSUS.guru.soal] : KURSUS[s.uni.kursus].soal; return r() < .2 ? 'wang' : a[Math.floor(r() * a.length)]; }   // 1 dalam 5 soalan tentang kewangan
 
 // ---------------- KERJAYA ----------------
 export const KELAYAKAN = { spm: { nama: 'SPM', gaji: 0 }, tvet: { nama: 'Sijil kemahiran', gaji: 200 }, diploma: { nama: 'Diploma', gaji: 300 }, ijazah: { nama: 'Ijazah', gaji: 500 } };
@@ -144,7 +154,7 @@ function mulaKerjaya(s, k) {
 
 // Konvokesyen: dibayar sebelum masuk alam pekerjaan. Pulangkan teks ralat atau ''
 export const duitKonvo = s => s.tunai + s.simpan;
-export function bayarKonvo(s) { if (s.fasa !== 'uni' || !s.uni.konvo) return 'Belum tiba masa konvokesyen.'; if (duitKonvo(s) < KONVO) return `Perlu RM${(KONVO - duitKonvo(s)).toLocaleString('en-US')} lagi.`; E.wajib(s, KONVO, 'Belajar', 'Konvokesyen'); mulaKerjaya(s, s.uni.tahap); return ''; }
+export function bayarKonvo(s) { if (s.fasa !== 'uni' || !s.uni.konvo) return 'Belum tiba masa konvokesyen.'; if (duitKonvo(s) < KONVO) return `Perlu RM${(KONVO - duitKonvo(s)).toLocaleString('en-US')} lagi.`; E.wajib(s, KONVO, 'Belajar', 'Konvokesyen'); mulaKerjaya(s, s.uni.tahap); if (diIPG(s)) { s.sedia = 1; E.mulaKerja(s, 'kj_guru'); } return ''; }   // IPG: terus ditempatkan di sekolah
 export function buatPersediaan(s) { if (s.sedia) return 'Persediaan dah siap.'; if (!E.belanja(s, PERSEDIAAN, 'Kerja', 'Persediaan kerja')) return 'Tunai tak cukup. Kerja di Pasar Mini atau Kedai Makan dulu.'; s.sedia = 1; return ''; }
 
 // Bantuan parents (kredit FP) yang dah diluluskan: sekali bagi setiap pintu dalam satu kehidupan
@@ -193,6 +203,7 @@ const langkahSekolah = s => {
 const langkahUni = s => {
   const U = s.uni; if (U.konvo) return duitKonvo(s) >= KONVO ? ['Bayar konvokesyen di Universiti', ['uni', 'periksa']] : [`Kumpul duit konvokesyen (RM${duitKonvo(s).toLocaleString('en-US')}/${KONVO.toLocaleString('en-US')})`, s.kerja ? [s.kerja, 'syif'] : ['papan']];
   if (U.periksa !== null) return ['Tidur dan tunggu pointer, atau jalani harian seperti biasa', rumahKu(s, 'tidur')];
+  if (praktikum(s) && U.kuliah === 1 && s.jam < 15) return ['Praktikum: mengajar di Sekolah (1/2)', ['sekolah', 'syif']];
   if (U.kuliah < 2 && s.jam + 2 <= KULIAH.tamat && !(s.jam >= 15)) return [`Pergi kuliah (${U.kuliah}/2)`, ['uni', 'kuliah']];
   if (s.jam >= 12 && s.jam < 15 && !s.mkn.tengah) return ['Makan tengah hari', ['uni', 'pesan']];
   if (s.belajar.ulang < 2 && s.jam < 16) return [`Ulang kaji sebelum peperiksaan (${s.belajar.ulang}/2)`, rumahKu(s, 'ulangkaji')];

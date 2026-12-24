@@ -186,17 +186,17 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=16';
-import * as F from './bandar-fasa.js?v=16';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=16';
-import * as H from './bandar-hidup.js?v=16';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=16';
+import * as E from './bandar-ekonomi.js?v=17';
+import * as F from './bandar-fasa.js?v=17';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=17';
+import * as H from './bandar-hidup.js?v=17';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=17';
 import * as MB from './mle-bantuan.js?v=2';
-import * as K_ from './bandar-sukan.js?v=16';
-import * as KB from './bandar-kebaikan.js?v=16';
-import * as BS from './bandar-bersama.js?v=16';
-import { ciptaMuzik } from './bandar-muzik.js?v=16';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=16';
+import * as K_ from './bandar-sukan.js?v=17';
+import * as KB from './bandar-kebaikan.js?v=17';
+import * as BS from './bandar-bersama.js?v=17';
+import { ciptaMuzik } from './bandar-muzik.js?v=17';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=17';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -746,8 +746,26 @@ let mohon = {};
 const kad = (k, a, b, m, mati) => `<button class="pilih" data-a="pilih:${k}"${mati ? ' disabled' : ''}>${m ? `<span class="m">${m}</span>` : ''}<b>${a}</b><small>${b}</small></button>`;
 function pLaluan() {
   D.tayang(false); D.bingkai(0, 0);
-  panel('Lepas SPM, nak ke mana?', `Kamu ada ${F.kredit(s)} kredit`, Object.entries(F.LALUAN).map(([k, L]) => { const ok = F.bolehLaluan(s, k); return kad(k, L.nama, L.nota + (ok ? (L.kos ? ` Kos ${rm(L.kos)}.` : '') : ` Perlu ${L.kredit} kredit.`), '', !ok); }).join('') + `<div class="info">Syarat dalam game diringkaskan. Semak syarat sebenar di UPU atau institusi.</div>`,
-    { pilih: k => { mohon = { laluan: k }; k === 'kerja' ? sahkan('Terus bekerja?', 'Kamu mula cari gaji pada umur 18 tahun. Tiada hutang belajar, tapi gaji permulaan lebih rendah.', 'Ya, kerja', () => { F.terusKerja(s); mulaFasa(); }, pLaluan) : pKursus(); } }, { kunci: true });
+  panel('Lepas SPM, nak ke mana?', `Kamu ada ${F.kredit(s)} kredit`, Object.entries(F.LALUAN).map(([k, L]) => { if (k === 'ipg') return kad(k, L.nama, L.nota + (s.ipgGagal ? ' Permohonan kamu tak berjaya.' : F.layakIPG(s) ? '' : ' Tengok syaratnya.'), '', !!s.ipgGagal); const ok = F.bolehLaluan(s, k); return kad(k, L.nama, L.nota + (ok ? (L.kos ? ` Kos ${rm(L.kos)}.` : '') : ` Perlu ${L.kredit} kredit.`), '', !ok); }).join('') + `<div class="info">Syarat dalam game diringkaskan. Semak syarat sebenar di UPU atau institusi.</div>`,
+    { pilih: k => { mohon = { laluan: k }; k === 'ipg' ? pIPG() : k === 'kerja' ? sahkan('Terus bekerja?', 'Kamu mula cari gaji pada umur 18 tahun. Tiada hutang belajar, tapi gaji permulaan lebih rendah.', 'Ya, kerja', () => { F.terusKerja(s); mulaFasa(); }, pLaluan) : pKursus(); } }, { kunci: true });
+}
+// ---- IPG: cara jadi cikgu. Syarat, ujian kelayakan, temu duga, kemudian daftar ----
+function pIPG() {
+  const I = F.IPG, a = F.bilA(s), tanda = (ok, x, k) => `<div class="baris"><span><b>${x}</b><small>${k}</small></span><span class="n ${ok ? 'tambah' : 'tolak'}">${ok ? '✓' : '✗'}</span></div>`;
+  panel('Cara jadi cikgu', 'Institut Pendidikan Guru (IPG)', '<div class="tajuk" style="margin-top:0">Syarat SPM</div>' + I.wajib.map(k => tanda(s.spm[k] >= 50, F.SUBJEK[k] + ', kepujian', `Kamu dapat ${F.gred(s.spm[k])}`)).join('') + tanda(a >= I.cemerlang, `${I.cemerlang} gred A`, `Kamu ada ${a} A`) +
+    `<div class="tajuk">Langkahnya</div>${[['Mohon dalam talian', 'Terus kepada Kementerian Pendidikan, bukan UPU'], ['Ujian Kelayakan Calon Guru', `Dalam game: ${I.ujian.soalan} soalan`], ['Temu duga dan ujian kecergasan', `Dalam game: ${I.temuduga.soalan} soalan temu duga`], ['Program persediaan', '1 tahun'], ['Ijazah perguruan (PISMP)', '4 tahun, termasuk praktikum di sekolah'], ['Jadi cikgu sekolah rendah', 'Berkhidmat dengan KPM']].map(([x, y], i) => `<div class="langkah"><i>${i + 1}</i><span>${x}<small>${y}</small></span></div>`).join('')}<div class="info">Yuran ditanggung dan elaun ${rm(I.elaun)} sebulan, jadi tiada hutang belajar.${F.layakIPG(s) ? '' : ' Belum layak? Kamu masih boleh jadi cikgu: ambil Asasi atau STPM, kemudian ijazah Pendidikan di universiti.'}</div><div class="dua">${btn('balik', 'Balik', 'p')}${btn('mohon', 'Mohon IPG', 'k', !F.layakIPG(s))}</div>`,
+    { balik: pLaluan, mohon: ujianIPG }, { kunci: true });
+}
+function ujianIPG() {
+  const I = F.IPG, gagal = (di, b, X) => { s.ipgGagal = 1; simpan(); bunyi('salah'); panel('Belum berjaya kali ini', di, `<div class="besar">${b}<span style="font-size:20px"> / ${X.soalan} betul</span></div><p>Perlu ${X.lulus} betul. Persaingan masuk IPG memang tinggi.</p><div class="info">Impian jadi cikgu belum tamat. Ambil Asasi atau STPM, kemudian ijazah Pendidikan.</div>${btn('ok', 'Pilih laluan lain', 'k penuh')}`, { ok: pLaluan }, { kunci: true }); };
+  const S = ['bm', 'mt', 'sn', 'bi', 'didik'];
+  soalSiasat(i => ({ ...ambil(S[i % S.length], umurAnak()), subjek: 'Ujian Kelayakan Calon Guru' }), I.ujian.soalan, 'Ujian', 'Hantar', b => {
+    if (b < I.ujian.lulus) return gagal('Ujian Kelayakan Calon Guru', b, I.ujian); bunyi('naik');
+    panel('Lulus ujian!', `${b} / ${I.ujian.soalan} betul`, `<p>Kamu dipanggil temu duga. Penemu duga nak tahu, kamu ada hati seorang cikgu atau tidak.</p>${btn('ok', 'Masuk temu duga', 'k penuh')}`, { ok: () => soalSiasat(() => ({ ...ambil('didik', umurAnak()), subjek: 'Temu duga IPG' }), I.temuduga.soalan, 'Temu duga', 'Selesai', b2 => {
+      if (b2 < I.temuduga.lulus) return gagal('Temu duga IPG', b2, I.temuduga); bunyi('naik'); tunjukMuka();
+      panel('Tahniah, tawaran IPG!', 'Bakal cikgu', `<p>Kamu ditawarkan tempat di IPG. Setahun persediaan, kemudian 4 tahun ijazah perguruan.</p>${brs('Yuran', 'Ditanggung')}${brs('Elaun sebulan', '+' + rm(I.elaun), 'tambah')}${brs('Asrama sebulan', '−' + rm(F.TINGGAL.asrama.kos), 'tolak')}<div class="info">Kamu tandatangan perjanjian untuk berkhidmat sebagai cikgu selepas tamat. Baca dulu sebelum tandatangan, ya.</div><div class="dua">${btn('balik', 'Pilih lain', 'p')}${btn('ok', 'Terima tawaran', 'k')}</div>`, { balik: pLaluan, ok: () => mulaFasa(F.masukUni(s, F.mohonIPG)) }, { kunci: true });
+    }) }, { kunci: true });
+  });
 }
 function pKursus() {
   const th = F.LALUAN[mohon.laluan].tahap;
@@ -771,12 +789,17 @@ function mulaFasa(baris) {
   const uni = s.fasa === 'uni'; $('lapis').hidden = true; D.tayang(false); D.bingkai(0, 0); D.setRumah(s.rumah); bunyi('naik'); simpan(true);
   tirai(() => { D.masuk(E.tempatTidur(s)); D.setWaktu(s.jam); segar(true); }); tuju = null;
   const L = uni ? F.LALUAN[s.uni.laluan] : null;
-  panel(uni ? 'Selamat datang ke uni' : 'Kamu kini pekerja', `Umur ${Math.floor(s.umurW)} tahun`, (uni ? (L.pra ? `<p>${L.nama} dah selesai. Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>` : `<p>Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>`) + barisDuit(baris) + `<div class="info">Setiap hari = satu semester. Pergi 2 kuliah, ulang kaji, kemudian ambil peperiksaan selepas pukul 2 petang.</div>` : `<p>Kelayakan kamu: ${F.KELAYAKAN[s.layak].nama}.${s.gajiLayak ? ` Kerjaya baru dibuka untuk kamu.` : ''} Kamu balik tinggal dengan mak ayah dulu, dan boleh pindah bila-bila.</p>${s.hutangBelajar ? `<div class="info awas">Hutang belajar ${rm(s.hutangBelajar)}. Bayar ${rm(s.ansurBelajar)} sebulan.</div>` : ''}<div class="info">Mulai sekarang, satu hari = 6 bulan. ${s.layak !== 'spm' ? `Buat persediaan kerja (${rm(F.PERSEDIAAN)}) di Papan Kerja, kemudian pergi temu duga.` : 'Cari kerja di Papan Kerja.'}</div>`) + btn('ok', 'Mula', 'k penuh'), { ok: () => { tutup(); pMisi(); } }, { kunci: true });
+  const ipg = F.diIPG(s);
+  panel(uni ? (ipg ? 'Selamat datang ke IPG' : 'Selamat datang ke uni') : ipg ? 'Kamu kini seorang cikgu' : 'Kamu kini pekerja', `Umur ${Math.floor(s.umurW)} tahun`, (uni ? (ipg ? `<p>Program persediaan setahun dah selesai. Kini kamu guru pelatih. Kampus IPG berkongsi bangunan dengan Universiti. Mulai semester ${F.IPG.praktikum}, kamu mengajar di Sekolah sebagai praktikum.</p>` : L.pra ? `<p>${L.nama} dah selesai. Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>` : `<p>Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>`) + barisDuit(baris) + `<div class="info">Setiap hari = satu semester. Pergi 2 kuliah, ulang kaji, kemudian ambil peperiksaan selepas pukul 2 petang.</div>` : `<p>Kelayakan kamu: ${F.KELAYAKAN[s.layak].nama}.${s.gajiLayak ? ` Kerjaya baru dibuka untuk kamu.` : ''} Kamu balik tinggal dengan mak ayah dulu, dan boleh pindah bila-bila.</p>${s.hutangBelajar ? `<div class="info awas">Hutang belajar ${rm(s.hutangBelajar)}. Bayar ${rm(s.ansurBelajar)} sebulan.</div>` : ''}<div class="info">Mulai sekarang, satu hari = 6 bulan. ${ipg ? 'Kamu terus ditempatkan di Sekolah. Pergi ke Meja cikgu untuk mula mengajar.' : s.layak !== 'spm' ? `Buat persediaan kerja (${rm(F.PERSEDIAAN)}) di Papan Kerja, kemudian pergi temu duga.` : 'Cari kerja di Papan Kerja.'}</div>`) + btn('ok', 'Mula', 'k penuh'), { ok: () => { tutup(); pMisi(); } }, { kunci: true });
 }
 const barisDuit = a => (a || []).map(x => brs(x.nota, (x.jumlah < 0 ? '−' : '+') + n(Math.abs(x.jumlah)), x.jumlah < 0 ? 'tolak' : 'tambah')).join('');
 // ---- Uni ----
 const soalUni = () => { const k = F.pilihSoal(s); return { ...ambil(k, umurAnak()), subjek: k === 'wang' ? 'Urus kewangan' : F.KURSUS[s.uni.kursus].nama }; };
 const notaTitik = () => `Persediaan semester: ${Math.min(s.uni.titik, F.KULIAH.cukup)}/${F.KULIAH.cukup}. Penuh = separuh pointer kamu selamat.`;
+function pPraktikum() {
+  const h = F.halangKuliah(s); if (h) return halang(h); const S = ['bm', 'mt', 'sn', 'bi'];
+  sahkan('Praktikum', `Hari ini kamu cikgu. Murid Tahun 2 akan tanya ${F.KULIAH.soalan} soalan. Dikira sebagai kuliah.`, 'Masuk kelas', () => soalSiasat(i => ({ ...ambil(S[i % S.length], 8), subjek: 'Murid kamu tanya' }), F.KULIAH.soalan, 'Murid', 'Tamat kelas', b => { const l = F.tamatKuliah(s, b); tamatSesi('Praktikum', b, F.KULIAH.soalan, `Murid: "Terima kasih, cikgu!" ${notaTitik()}`, l); }));
+}
 function pKuliah() { const h = F.halangKuliah(s); if (h) return halang(h); soalSiasat(soalUni, F.KULIAH.soalan, 'Kuliah', 'Tamat kuliah', b => { const l = F.tamatKuliah(s, b); tamatSesi(F.KURSUS[s.uni.kursus].nama, b, F.KULIAH.soalan, notaTitik(), l); }); }
 // ---- Bantuan parents: anak minta, parents luluskan di myKids ----
 let bntDok = null;
@@ -992,7 +1015,7 @@ function segar(paksa) {
   $('btnPet').hidden = !s.pet.length; $('btnPet').classList.toggle('perlu', s.pet.some(p => !p.mkn));
   D.setWaktu(s.jam); if ($('lapis').hidden) misi();
 }
-const AKSI = { sampah: kutipSampah, khidmat: pKhidmat, pesan: pMakan, syif: () => { const k = H.kerjaDi(s, D.tempat); k ? pKerja(k) : halang(D.tempat === 'sekolah' && s.fasa === 'sekolah' ? 'Meja cikgu. Kamu masih pelajar.' : 'Tiada kerja untuk kamu di sini.'); }, rawat: pRawat, infaq: pInfaq, kahwin: pKahwin, taman: pTaman, senam: pSenam, anak: pAnak, papan: pPapan, keluarga: () => pKeluarga('parents'), sarapan: () => pKeluarga('hotel'), bakti: pBakti, minyak: pMinyak, kedaiKereta: pKedaiKereta, kelas: pKelas, tuisyen: pTuisyen, ulangkaji: pUlangkaji, kuliah: pKuliah, periksa: pPeriksa, solat: pSolat, kedaiPet: pKedaiPet, jumpaPet: pJumpa, hadiahPet: pBakul, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
+const AKSI = { sampah: kutipSampah, khidmat: pKhidmat, pesan: pMakan, syif: () => { if (D.tempat === 'sekolah' && F.praktikum(s)) return pPraktikum(); const k = H.kerjaDi(s, D.tempat); k ? pKerja(k) : halang(D.tempat === 'sekolah' && s.fasa === 'sekolah' ? 'Meja cikgu. Kamu masih pelajar.' : 'Tiada kerja untuk kamu di sini.'); }, rawat: pRawat, infaq: pInfaq, kahwin: pKahwin, taman: pTaman, senam: pSenam, anak: pAnak, papan: pPapan, keluarga: () => pKeluarga('parents'), sarapan: () => pKeluarga('hotel'), bakti: pBakti, minyak: pMinyak, kedaiKereta: pKedaiKereta, kelas: pKelas, tuisyen: pTuisyen, ulangkaji: pUlangkaji, kuliah: pKuliah, periksa: pPeriksa, solat: pSolat, kedaiPet: pKedaiPet, jumpaPet: pJumpa, hadiahPet: pBakul, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
   almari: () => { const lama = s.watak; cipta(lama, { teks: 'Pakai', f: w => { s.watak = w; $('lapis').hidden = true; tutupKhas = null; jeda = false; D.setMod('main'); simpan(); } }, () => { D.setWatak(lama); D.setMod('main'); }); } };
 let pindahan = false, seragam = false;
 // Uniform sekolah semasa di sekolah (fasa pelajar sahaja)
