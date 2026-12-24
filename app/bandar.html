@@ -175,14 +175,16 @@ body.pandu .kekunci{display:none}
 <div id="tirai"></div>
 
 <script src="../fpapp.js?v=4"></script>
+<!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
+<script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=8';
-import * as F from './bandar-fasa.js?v=8';
-import { ambil } from './bandar-soalan.js?v=8';
-import * as H from './bandar-hidup.js?v=8';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=8';
-import { ciptaMuzik } from './bandar-muzik.js?v=8';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=8';
+import * as E from './bandar-ekonomi.js?v=9';
+import * as F from './bandar-fasa.js?v=9';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=9';
+import * as H from './bandar-hidup.js?v=9';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=9';
+import { ciptaMuzik } from './bandar-muzik.js?v=9';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=9';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -458,21 +460,21 @@ function soalSiasat(jana, jum, tajuk, tamat, habis) {
   const hasil = []; let q, jawab = false;
   const lukis = () => {
     q = jana(hasil.length); jawab = false; const pendek = q.pilihan.every(x => String(x).length < 8);
-    panel(`${tajuk} ${hasil.length + 1}`, q.subjek || '', `<div class="titik">${Array.from({ length: jum }, (_, i) => `<i class="${hasil[i] === undefined ? '' : hasil[i] ? 'y' : 'x'}"></i>`).join('')}</div><p class="soal">${esc(q.teks)}</p><div class="${pendek ? 'tiga' : 'satu'}">${q.pilihan.map((x, i) => btn('jwb:' + i, esc(x), 'p jwb')).join('')}</div><div id="cara"></div>`,
+    panel(`${tajuk} ${hasil.length + 1}`, q.subjek || '', `<div class="titik">${Array.from({ length: jum }, (_, i) => `<i class="${hasil[i] === undefined ? '' : hasil[i] ? 'y' : 'x'}"></i>`).join('')}</div><p class="soal">${esc(q.teks)}</p><div class="${!pendek ? 'satu' : q.pilihan.length === 4 ? 'dua' : 'tiga'}">${q.pilihan.map((x, i) => btn('jwb:' + i, esc(x), 'p jwb')).join('')}</div><div id="cara"></div>`,
       { jwb: (x, b) => { if (jawab) return; jawab = true; const ok = q.pilihan[+x] === q.jawapan; hasil.push(ok); bunyi(ok ? 'syiling' : 'salah');
           document.querySelectorAll('.jwb').forEach((e, i) => { e.disabled = true; if (q.pilihan[i] === q.jawapan) e.classList.add('betul'); else if (e === b) e.classList.add('salah'); });
-          $('cara').innerHTML = `<div class="info ${ok ? '' : 'awas'}">${ok ? 'Betul. ' : 'Belum tepat. '}${esc(q.cara)}</div>` + btn('terus', hasil.length < jum ? 'Seterusnya' : tamat, 'k penuh'); $('isi').scrollTop = 1e4; },
+          $('cara').innerHTML = `<div class="info ${ok ? '' : 'awas'}">${ok ? 'Betul. ' : 'Belum tepat. ' + (q.sebab && q.sebab[q.pilihan[+x]] ? esc(q.sebab[q.pilihan[+x]]) + ' ' : '')}${esc(q.cara)}</div>` + btn('terus', hasil.length < jum ? 'Seterusnya' : tamat, 'k penuh'); $('isi').scrollTop = 1e4; },
         terus: () => hasil.length < jum ? lukis() : habis(hasil.filter(Boolean).length) }, { kunci: true });
   };
   lukis();
 }
-const umurAnak = () => s.umur || 12;
+const umurAnak = () => s.umur || 12, labelSubjek = k => F.SUBJEK[k] + (ikutLevel(k) ? ' · ' + namaLevel(umurAnak()) : '');
 // ---- Sekolah ----
 const bintang = m => `<u><i style="width:${m}%"></i></u>`;
 function pilihSubjek(jenis, tajuk, nota) {
   const B = F.BELAJAR[jenis];
   panel(tajuk, `Sesi ${s.belajar[jenis] + 1} daripada ${B.had}`, `<p>${nota}</p>` + Object.entries(F.SUBJEK).map(([k, x]) => `<button class="subjek" data-a="pilih:${k}"><b>${x}</b><span class="kat ${s.ilmu[k] < 50 ? '' : 'm'}">${bintang(s.ilmu[k])}<span class="n">${s.ilmu[k]}</span></span></button>`).join('') + `<div class="info">Pilih subjek yang paling lemah dulu. Persediaan ini jadi 60% markah SPM.</div>`,
-    { pilih: k => soalSiasat(() => ({ ...ambil(k, umurAnak()), subjek: F.SUBJEK[k] }), B.soalan, 'Soalan', 'Tamat sesi', b => { const r = F.tamatBelajar(s, jenis, k, b); tamatSesi(F.SUBJEK[k], b, B.soalan, `Persediaan naik ${r.naik}, sekarang ${s.ilmu[k]}/100.`, r.lepas); }) });
+    { pilih: k => soalSiasat(() => ({ ...ambil(k, umurAnak()), subjek: labelSubjek(k) }), B.soalan, 'Soalan', 'Tamat sesi', b => { const r = F.tamatBelajar(s, jenis, k, b); tamatSesi(F.SUBJEK[k], b, B.soalan, `Persediaan naik ${r.naik}, sekarang ${s.ilmu[k]}/100.`, r.lepas); }) });
 }
 function tamatSesi(sub, b, jum, nota, lepas, lagi) {
   bunyi('syiling'); simpan(); segar(); tunjukMuka();

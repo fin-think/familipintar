@@ -1,14 +1,14 @@
 // node ujian/bandar-hidup.test.mjs - satu kehidupan penuh: kerja, kahwin, anak sampai 17 tahun, generasi baru
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=8';
-import * as F from '../app/bandar-fasa.js?v=8';
+import * as E from '../app/bandar-ekonomi.js?v=9';
+import * as F from '../app/bandar-fasa.js?v=9';
 import * as H from '../app/bandar-hidup.js';
 import { BANK } from '../app/bandar-soalan.js';
 let seed = 5; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (const k in F.KURSUS) { const K = H.KERJAYA[k]; assert(K, k); assert(K.nama, k); for (const x of K.soal) assert(BANK[x] || x === 'mt', x); }
+for (const k in F.KURSUS) { const K = H.KERJAYA[k]; assert(K, k); assert(K.nama, k); for (const x of K.soal) assert(BANK[x] || ['mt', 'bm', 'sj'].includes(x), x); }
 function hidup(kursus, tahap, tepat, rumah, majlis) {
   const s = F.mulaHidup({}, 12); s.spm = Object.fromEntries(Object.keys(F.SUBJEK).map(k => [k, 90]));
-  if (kursus) { F.masukUni(s, { laluan: tahap, kursus, uni: 'awam', biaya: 'pembiayaan', tinggal: 'asrama' }); s.uni.titik = 12; s.uni.periksa = 4; while (s.fasa === 'uni') { s.uni.titik = 12; s.uni.periksa = 4; E.lalu(s, 1); s.kenyang = 80; s.sihat = 90; E.tidur(s, true, r); F.lompat(s); } } else F.terusKerja(s);
+  if (kursus) { F.masukUni(s, { laluan: tahap, kursus, uni: 'awam', biaya: 'pembiayaan', tinggal: 'asrama' }); s.uni.titik = 15; s.uni.periksa = 4; while (s.fasa === 'uni') { s.uni.titik = 15; s.uni.periksa = 4; E.lalu(s, 1); s.kenyang = 80; s.sihat = 90; E.tidur(s, true, r); F.lompat(s); } } else F.terusKerja(s);
   const mula = E.nilaiBersih(s), k = H.kerjayaKu(s) || 'kerja'; assert.equal(H.kerjaDi(s, E.KERJA[k].tempat || k), k); E.mulaKerja(s, k); let malam = 0, ev = 0, kahwinHari = 0, zak = 0;
   const hari = () => {
     if (E.makanPercuma(s, E.tempatTidur(s))) E.makan(s, 'nasi'); s.jam = Math.max(s.jam, 8); if (!E.halangKerja(s)) E.tamatSyif(s, Math.round(5 * tepat)); if (E.perluMakan(s)) E.makan(s, 'nasi'); s.jam = Math.max(s.jam, 13); if (E.perluMakan(s)) E.makan(s, 'nasi'); if (!E.halangKerja(s)) E.tamatSyif(s, Math.round(5 * tepat)); s.jam = Math.max(s.jam, 19); if (E.makanPercuma(s, E.tempatTidur(s))) E.makan(s, 'nasi');

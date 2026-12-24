@@ -2,14 +2,14 @@
  * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=8';
+import * as E from './bandar-ekonomi.js?v=9';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
 export const FASA = { sekolah: { nama: 'Pelajar', hari: 4 }, uni: { nama: 'Student uni' }, kerja: { nama: 'Pekerja' }, ibubapa: { nama: 'Ibu bapa' } };
 export const SUBJEK = { bm: 'Bahasa Melayu', bi: 'Bahasa Inggeris', mt: 'Matematik', sn: 'Sains', sj: 'Sejarah', pi: 'Pendidikan Islam' };
 export const BELAJAR = { // soalan setiap sesi, had sehari, tempoh jam, mata bagi setiap jawapan betul
-  kelas: { soalan: 4, had: 3, jam: 1.5, mata: 6 }, ulang: { soalan: 4, had: 2, jam: 1, mata: 5 }, tuisyen: { soalan: 4, had: 1, jam: 2, mata: 8, kos: 25 }, asas: 4
+  kelas: { soalan: 5, had: 3, jam: 1.5, mata: 5 }, ulang: { soalan: 5, had: 2, jam: 1, mata: 4 }, tuisyen: { soalan: 5, had: 1, jam: 2, mata: 6.4, kos: 25 }, asas: 4
 };
 export const SEKOLAH = { mula: 7.5, tamat: 13.5, tuisyenMula: 14, tuisyenTamat: 18, spmTutup: 11, dutiSaku: 90, belanja: 60 };
 export const GRED = [[90, 'A+'], [80, 'A'], [70, 'A−'], [65, 'B+'], [60, 'B'], [55, 'C+'], [50, 'C'], [45, 'D'], [40, 'E'], [0, 'G']];
@@ -46,7 +46,7 @@ export const BIAYA = {
   sendiri:    { nama: 'Bayar sendiri', elaun: 60, nota: 'Mak ayah bantu 60 sesemester. Tiada hutang.' }
 };
 export const TINGGAL = { asrama: { nama: 'Asrama', kos: 60, rumah: 'asrama', nota: 'Dalam kampus.' }, bilik: { nama: 'Sewa bilik luar', kos: 130, rumah: 'bilik', nota: 'Ada dapur, boleh masak sendiri.' }, ibubapa: { nama: 'Rumah mak ayah', kos: 30, rumah: 'ibubapa', nota: 'Tambang bas sahaja. Makan pagi dan malam percuma.' } };
-export const KULIAH = { soalan: 4, had: 2, jam: 2, mula: 8, tamat: 17, cukup: 12, periksaMula: 14, periksaTamat: 19, periksaSoalan: 5, periksaJam: 2 };
+export const KULIAH = { soalan: 5, had: 2, jam: 2, mula: 8, tamat: 17, cukup: 15, periksaMula: 14, periksaTamat: 19, periksaSoalan: 5, periksaJam: 2 };
 export const LULUS_PNGK = 2, BAYAR_BALIK = 50;   // hutang belajar dibayar setiap malam dalam fasa pekerja
 
 // ---------------- MULA ----------------
@@ -74,7 +74,7 @@ export function halangTuisyen(s) {
 }
 export function tamatBelajar(s, jenis, subjek, betul) {
   const B = BELAJAR[jenis]; if (B.kos) E.belanja(s, B.kos, 'Belajar', 'Kelas tuisyen'); s.belajar[jenis]++;
-  let naik = 0; if (s.fasa === 'sekolah') { const l = s.ilmu[subjek]; s.ilmu[subjek] = apit(l + BELAJAR.asas + betul * B.mata, 0, 100); naik = s.ilmu[subjek] - l; } else s.uni.titik += betul;
+  let naik = 0; if (s.fasa === 'sekolah') { const l = s.ilmu[subjek]; s.ilmu[subjek] = apit(l + Math.round(BELAJAR.asas + betul * B.mata), 0, 100); naik = s.ilmu[subjek] - l; } else s.uni.titik += betul;
   return { naik, lepas: E.lalu(s, B.jam) };
 }
 export function halangSPM(s) { if (!hariSPM(s)) return 'SPM belum tiba.'; if (s.spm) return 'Kamu dah ambil SPM.'; if (s.jam < SEKOLAH.mula) return 'Dewan peperiksaan buka pukul 7:30 pagi.'; if (s.jam > SEKOLAH.spmTutup) return 'Dewan dah tutup. Datang esok sebelum pukul 11 pagi.'; return badan(s); }

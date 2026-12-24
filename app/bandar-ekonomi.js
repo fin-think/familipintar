@@ -72,8 +72,8 @@ export const KERETA = {
   sport:    { nama: 'Kereta sport',    harga: 14000, laju: 18, minyak: 1.6, guna: 11, cukai: 130, servis: 180 }
 };
 export const SUSUT = { beli: .10, minggu: .06 };   // nilai turun 10% sebaik dibeli, kemudian 6% setiap 7 hari
-// Soalan kerja ikut umur: 13-15 naik satu tahap, 16-18 naik dua tahap
-export const tahapSoalan = (s, p) => Math.min(3, p + ((s.umur || 0) >= 16 ? 2 : (s.umur || 0) >= 13 ? 1 : 0));
+// Soalan kerja ikut umur: bawah 9 turun satu tahap, 13-15 naik satu tahap, 16-18 naik dua tahap
+export const tahapSoalan = (s, p) => Math.min(3, p + ((s.umur || 12) >= 16 ? 2 : (s.umur || 12) >= 13 ? 1 : (s.umur || 12) < 9 ? -1 : 0));
 
 // ---------------- ASAS ----------------
 const bulat = Math.round;
@@ -267,7 +267,8 @@ export function soalan(tahap, r = Math.random, kerja = 'kerja') {
   const jumlah = (min, maks) => { const x = n(min, maks), y = n(min, maks); t = `${cap(b1)} ${x} token dan ${b2} ${y} token. Berapa jumlah?`; j = x + y; c = `${x} + ${y} = ${j}`; };
   const darab = (q, h) => { t = `Satu ${b1} ${h} token. Pelanggan beli ${q}. Berapa jumlah?`; j = q * h; c = `${q} × ${h} = ${j}`; };
   const jenis = r();
-  if (kerja === 'makan') {
+  if (tahap < 0) jenis < .6 ? jumlah(2, 9) : baki(2, 9, 10);   // 7-8 tahun: tambah dan tolak kecil
+  else if (kerja === 'makan') {
     const meja = n(1, 9), M = ['nasi lemak', 'mi goreng', 'roti canai', 'sup ayam'], A = ['teh', 'air kosong', 'jus oren', 'milo'], m = M[n(0, 3)], a = A[n(0, 3)];
     const T = [[1, 2, 3, 9, 1, 2, 1, 4], [2, 3, 4, 9, 1, 3, 2, 5], [2, 5, 6, 12, 2, 4, 2, 6], [3, 7, 7, 14, 3, 6, 3, 8]][Math.min(3, Math.max(0, tahap))];
     const q1 = n(T[0], T[1]), h1 = n(T[2], T[3]), q2 = n(T[4], T[5]), h2 = n(T[6], T[7]);

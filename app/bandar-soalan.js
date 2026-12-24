@@ -1,27 +1,12 @@
-/* bandar-soalan.js - bank soalan sekolah dan uni untuk game app/bandar.html
+/* bandar-soalan.js - soalan ikut umur untuk game app/bandar.html
+ * English, Sains dan Pendidikan Islam: guna bank myEnglish, mySAINS dan myKAFA. BM dan Sejarah: bandar-soalan-bmsj.js.
+ * BANK di bawah untuk soalan kursus dan kerjaya, dan simpanan jika fail bank lain gagal dimuat.
  * Setiap baris: [aras, soalan, jawapan betul, salah 1, salah 2, penerangan]. Aras 1 = bawah 13 tahun, aras 2 = 13 tahun ke atas.
  * Tambah soalan: salin satu baris, ubah teks. Matematik dijana automatik dalam bandar-ekonomi.js.
  */
-import { soalan } from './bandar-ekonomi.js?v=8';
+import { soalan } from './bandar-ekonomi.js?v=9';
+import { BM, SJ } from './bandar-soalan-bmsj.js?v=9';
 export const BANK = {
-  bm: [
-    [1, 'Pilih penjodoh bilangan: "se… kucing".', 'ekor', 'buah', 'orang', 'Haiwan guna penjodoh bilangan ekor.'],
-    [1, 'Pilih penjodoh bilangan: "se… rumah".', 'buah', 'ekor', 'helai', 'Rumah guna penjodoh bilangan buah.'],
-    [1, 'Pilih penjodoh bilangan: "se… baju".', 'helai', 'batang', 'biji', 'Kain, baju dan kertas guna helai.'],
-    [1, 'Pilih penjodoh bilangan: "se… pensel".', 'batang', 'helai', 'ekor', 'Benda panjang seperti pensel guna batang.'],
-    [1, 'Apakah lawan kata "rajin"?', 'malas', 'cergas', 'pandai', 'Lawan rajin ialah malas.'],
-    [1, 'Apakah lawan kata "murah"?', 'mahal', 'besar', 'jauh', 'Lawan murah ialah mahal.'],
-    [1, 'Apakah kata seerti "gembira"?', 'riang', 'sedih', 'marah', 'Gembira dan riang membawa maksud yang sama.'],
-    [1, 'Kata tanya untuk bertanya tempat ialah…', 'di mana', 'siapa', 'berapa', '"Di mana" untuk tempat, "siapa" untuk orang.'],
-    [2, 'Maksud "sediakan payung sebelum hujan"?', 'Bersedia lebih awal', 'Suka hari hujan', 'Selalu terlupa', 'Kita perlu bersedia sebelum sesuatu berlaku.'],
-    [2, 'Maksud "sikit-sikit, lama-lama jadi bukit"?', 'Usaha sedikit demi sedikit ada hasilnya', 'Bukit itu sangat tinggi', 'Kerja perlu siap cepat', 'Contohnya menyimpan sedikit setiap hari.'],
-    [2, 'Maksud "bagai aur dengan tebing"?', 'Saling membantu', 'Saling bergaduh', 'Hidup sendirian', 'Aur menguatkan tebing, tebing menahan aur.'],
-    [2, 'Lengkapkan: "Dia … surat kepada ibunya."', 'menulis', 'ditulis', 'tertulis', 'Pelaku membuat kerja, jadi guna menulis.'],
-    [2, 'Maksud "seperti kacang lupakan kulit"?', 'Lupa jasa atau asal usul', 'Suka makan kacang', 'Rajin bekerja', 'Peribahasa ini menegur orang yang lupa jasa.'],
-    [2, 'Lengkapkan: "Dia letih … tetap menyiapkan kerja."', 'tetapi', 'kerana', 'supaya', '"Tetapi" menghubungkan dua perkara yang berlawanan.'],
-    [2, 'Maksud simpulan bahasa "buah tangan"?', 'Hadiah atau ole-ole', 'Buah di pokok', 'Jari tangan', 'Buah tangan ialah pemberian semasa berkunjung.'],
-    [2, 'Maksud "berat sama dipikul, ringan sama dijinjing"?', 'Bersama dalam susah dan senang', 'Mengangkat barang berat', 'Bekerja seorang diri', 'Peribahasa ini tentang kerjasama.']
-  ],
   bi: [
     [1, 'What is the plural of "child"?', 'children', 'childs', 'childes', 'One child, two children.'],
     [1, 'What is the opposite of "hot"?', 'cold', 'warm', 'big', 'Hot dan cold ialah perkataan berlawanan.'],
@@ -57,24 +42,6 @@ export const BANK = {
     [2, 'Bahagian yang mengawal aktiviti sel ialah…', 'nukleus', 'membran sel', 'sitoplasma', 'Nukleus mengandungi maklumat genetik.'],
     [2, 'Formula kimia bagi air ialah…', 'H₂O', 'CO₂', 'O₂', 'Dua hidrogen dan satu oksigen.'],
     [2, 'Bateri menyimpan tenaga…', 'kimia', 'bunyi', 'nuklear', 'Tenaga kimia ditukar kepada tenaga elektrik.']
-  ],
-  sj: [
-    [1, 'Bilakah Tanah Melayu merdeka?', '31 Ogos 1957', '16 September 1963', '1 Januari 1950', 'Kemerdekaan diisytiharkan pada 31 Ogos 1957.'],
-    [1, 'Siapakah Perdana Menteri pertama?', 'Tunku Abdul Rahman', 'Tun Abdul Razak', 'Tun Hussein Onn', 'Tunku Abdul Rahman digelar Bapa Kemerdekaan.'],
-    [1, 'Hari Malaysia disambut pada…', '16 September', '31 Ogos', '1 Mei', 'Malaysia dibentuk pada 16 September 1963.'],
-    [1, 'Siapakah pengasas Kesultanan Melayu Melaka?', 'Parameswara', 'Hang Tuah', 'Tun Perak', 'Parameswara mengasaskan Melaka.'],
-    [1, 'Ibu negara Malaysia ialah…', 'Kuala Lumpur', 'Putrajaya', 'Johor Bahru', 'Putrajaya ialah pusat pentadbiran.'],
-    [1, 'Berapakah negeri di Malaysia?', '13', '14', '9', 'Ada 13 negeri dan 3 wilayah persekutuan.'],
-    [1, 'Bunga kebangsaan Malaysia ialah…', 'bunga raya', 'bunga matahari', 'orkid', 'Bunga raya dipilih sebagai bunga kebangsaan.'],
-    [1, 'Lagu kebangsaan Malaysia ialah…', 'Negaraku', 'Rasa Sayang', 'Tanggal 31', 'Kita berdiri tegak semasa Negaraku.'],
-    [2, 'Portugis menawan Melaka pada tahun…', '1511', '1641', '1824', 'Portugis menawan Melaka pada 1511.'],
-    [2, 'Belanda mengambil Melaka daripada Portugis pada tahun…', '1641', '1511', '1874', 'Belanda berkuasa di Melaka mulai 1641.'],
-    [2, 'Perjanjian Pangkor ditandatangani pada tahun…', '1874', '1824', '1909', 'Perjanjian ini membawa Residen British ke Perak.'],
-    [2, 'Malayan Union ditubuhkan pada tahun…', '1946', '1948', '1957', 'Ia digantikan oleh Persekutuan Tanah Melayu pada 1948.'],
-    [2, 'Malaysia dibentuk pada tahun…', '1963', '1957', '1965', 'Malaysia dibentuk pada 16 September 1963.'],
-    [2, 'Residen British pertama di Perak ialah…', 'J.W.W. Birch', 'Frank Swettenham', 'Hugh Low', 'Birch dilantik selepas Perjanjian Pangkor.'],
-    [2, 'Rukun Negara diisytiharkan pada tahun…', '1970', '1957', '1963', 'Rukun Negara diisytiharkan pada 31 Ogos 1970.'],
-    [2, 'Pendudukan Jepun di Tanah Melayu berakhir pada tahun…', '1945', '1941', '1957', 'Jepun menyerah kalah pada 1945.']
   ],
   pi: [
     [1, 'Berapakah rukun Islam?', '5', '6', '4', 'Syahadah, solat, puasa, zakat dan haji.'],
@@ -183,11 +150,55 @@ export const BANK = {
     [2, 'Stok lama perlu digunakan…', 'dahulu', 'kemudian', 'dibuang terus', 'Prinsip masuk dahulu, keluar dahulu.']
   ]
 };
-const beg = {};   // elak soalan berulang: keluarkan semua sebelum ulang
+
+// ---------------- LEVEL IKUT UMUR ----------------
+// Umur 7 = level 1 (darjah 1) ... 12 = level 6, 13 = level 7 (Form 1) ... 17 ke atas = level 11 (Form 5)
+export const level = umur => Math.min(11, Math.max(1, Math.floor(umur || 12) - 6));
+export const namaLevel = umur => { const l = level(umur); return l < 7 ? `Darjah ${l}` : `Form ${l - 6}`; };
+const BERLEVEL = { bm: 1, bi: 1, sn: 1, sj: 1, mt: 1 };
+export const ikutLevel = k => !!BERLEVEL[k];
+
+// ---------------- BANK GAME FP YANG SEDIA ADA ----------------
+// soalan-english.js, soalan-sains.js, soalan-kafa.js dan penjelasan-*.js dimuat oleh bandar.html. Jika gagal dimuat, BANK di atas digunakan.
+const G = globalThis, rata = a => (a || []).flat();
+const baris = (a, i, cara, pj, t) => ({ teks: t, jawapan: a[i], pilihan: a, cara, sebab: (pj || {})[t + '|' + a[i]] });
+const dariEn = l => rata(((G.SET_EN || {})[l < 7 ? 'primary' : 'secondary'] || {})['level' + (l < 7 ? l : l - 6)]).map(q => baris(q.a, q.c, q.r, G.PJ_EN, q.q));
+const dariSn = l => rata((G.SET_SAINS || {})[l < 7 ? 't' + l : 'tg' + (l - 6)]).map(q => baris(q.opts, q.ans, q.exp, G.PJ_SAINS, q.q));
+const dariKafa = topik => topik.flatMap(k => rata((G.SET_KAFA || {})[k])).map(q => baris(q.options, q.answer, q.exp, G.PJ_KAFA, q.question));
+const dariBaris = a => (a || []).map(([teks, betul, s1, s2, cara]) => ({ teks, jawapan: betul, pilihan: [betul, s1, s2], cara }));
+const dariBank = (k, umur) => dariBaris((BANK[k] || []).filter(q => q[0] === (umur >= 13 ? 2 : 1)).map(q => q.slice(1)));
+export function kolam(k, umur) {   // level sendiri + satu level di bawah
+  const l = level(umur), dua = f => [...f(l), ...(l > 1 ? f(l - 1) : [])]; let a = [];
+  if (k === 'bm') a = dua(x => dariBaris(BM[x - 1])); if (k === 'sj') a = dua(x => dariBaris(SJ[x - 1]));
+  if (k === 'bi') a = dua(dariEn); if (k === 'sn') a = dua(dariSn);
+  if (k === 'pi' && l < 7) a = [...dariKafa(l < 4 ? ['adab', 'ibadah'] : ['adab', 'ibadah', 'aqidah', 'sirah', 'tajwid']), ...dariBank('pi', umur)];   // myKAFA untuk 12 tahun ke bawah
+  return a.length ? a : dariBank(k, umur);
+}
+
+// ---------------- MATEMATIK: peraturan level sama seperti myMath, bercampur soalan kedai ----------------
+export function matematik(l, r = Math.random) {
+  const n = (a, b) => a + Math.floor(r() * (b - a + 1)), satu = a => a[n(0, a.length - 1)], k = x => x < 0 ? `(−${-x})` : x, u = x => x < 0 ? `−${-x}` : String(x); let t, j, c;
+  const kira = (a, o, b) => { if (o === '−' && l < 7 && a < b) [a, b] = [b, a]; j = o === '+' ? a + b : o === '−' ? a - b : a * b; t = `${u(a)} ${o} ${k(b)} = ?`; c = `${u(a)} ${o} ${k(b)} = ${u(j)}`; };
+  if (l === 1) kira(n(2, 15), satu(['+', '−']), n(1, 9));
+  else if (l === 2) kira(n(8, 45), satu(['+', '−']), n(1, 20));
+  else if (l < 5) { const o = satu(['+', '−', '×']); o === '×' ? kira(n(2, l === 3 ? 10 : 25), o, n(2, 9)) : kira(n(10, l === 3 ? 60 : 200), o, n(5, l === 3 ? 49 : 99)); }
+  else if (l < 7) { const o = satu(['+', '−', '×', '÷']); if (o === '÷') { const b = n(2, 12); j = n(2, 12); t = `${b * j} ÷ ${b} = ?`; c = `${b} × ${j} = ${b * j}, jadi jawapannya ${j}`; } else o === '×' ? kira(n(11, 60), o, n(3, 9)) : kira(n(50, 900), o, n(20, 400)); }
+  else if (l < 9) kira(n(-15, 14), satu(['+', '−', '×']), satu([n(-12, -1), n(2, 14)]));
+  else { const x = n(0, 2); if (!x) { const a = n(3, 16); j = a * a; t = `${a}² = ?`; c = `${a} × ${a} = ${j}`; } else if (x === 1) { j = n(3, 14); t = `√${j * j} = ?`; c = `${j} × ${j} = ${j * j}`; } else { const a = n(2, 9), b = l > 9 ? n(1, 15) : 0; j = n(2, 12); t = b ? `Selesaikan: ${a}x + ${b} = ${a * j + b}. x = ?` : `Selesaikan: ${a}x = ${a * j}. x = ?`; c = b ? `${a}x = ${a * j}, x = ${a * j} ÷ ${a} = ${j}` : `x = ${a * j} ÷ ${a} = ${j}`; } }
+  const set = new Set([j]); for (const d of kocok([1, -1, 2, -2, 10, -10], r)) { const v = j + d; if (set.size < 3 && (v >= 0 || l > 6)) set.add(v); }
+  return { teks: t, jawapan: u(j), pilihan: kocok([...set], r).map(u), cara: c };
+}
+
+function kocok(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// Soalan yang sudah keluar disimpan di peranti ini, supaya semua soalan keluar dulu sebelum berulang
+const KUNCI = 'fp_bandar_soalan'; let sudah = {}; try { sudah = JSON.parse(localStorage.getItem(KUNCI) || '{}') || {}; } catch (e) {}
+const cap = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function ambil(subjek, umur = 12, r = Math.random) {
-  if (subjek === 'mt') return { ...soalan(umur < 10 ? 0 : umur < 13 ? 1 : umur < 16 ? 2 : 3, r, r() < .7 ? 'kerja' : 'bank') };
-  const tua = umur >= 13, kunci = subjek + (tua ? 2 : 1);
-  if (!beg[kunci] || !beg[kunci].length) { const a = BANK[subjek].map((q, i) => [q, i]).filter(([q]) => tua ? q[0] === 2 : q[0] === 1).map(x => x[1]); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } beg[kunci] = a; }
-  const [, teks, betul, s1, s2, cara] = BANK[subjek][beg[kunci].pop()], pilihan = [betul, s1, s2]; for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1));[pilihan[i], pilihan[j]] = [pilihan[j], pilihan[i]]; }
-  return { teks, jawapan: betul, pilihan, cara };
+  const l = level(umur);
+  if (subjek === 'mt') return r() < .5 && l > 1 ? { ...soalan(l < 4 ? 0 : l < 7 ? 1 : l < 10 ? 2 : 3, r, r() < .7 || l < 4 ? 'kerja' : 'bank') } : matematik(l, r);
+  const a = kolam(subjek, umur), nama = subjek + (ikutLevel(subjek) || subjek === 'pi' ? l : umur >= 13 ? 'b' : 'a'), id = q => cap(q.teks + '|' + q.jawapan);
+  let dah = sudah[nama] || [], baru = a.filter(q => !dah.includes(id(q)));
+  if (!baru.length) { const akhir = dah.slice(-Math.min(5, a.length - 1)); dah = a.length > 1 ? akhir : []; baru = a.filter(q => !dah.includes(id(q))); }
+  const q = baru[Math.floor(r() * baru.length)]; dah.push(id(q)); sudah[nama] = dah; try { localStorage.setItem(KUNCI, JSON.stringify(sudah)); } catch (e) {}
+  return { ...q, pilihan: kocok(q.pilihan, r) };
 }

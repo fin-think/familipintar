@@ -1,12 +1,12 @@
 // node ujian/bandar-fasa.test.mjs
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=8';
+import * as E from '../app/bandar-ekonomi.js?v=9';
 import * as F from '../app/bandar-fasa.js';
 import { BANK, ambil } from '../app/bandar-soalan.js';
 let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 let bil = 0; for (const k in BANK) { const t = new Set(); for (const q of BANK[k]) { bil++; assert.equal(q.length, 6, q[1]); assert([1, 2].includes(q[0])); assert.equal(new Set(q.slice(2, 5)).size, 3, q[1]); assert(!t.has(q[1]), 'ulang ' + q[1]); t.add(q[1]); } for (const a of [1, 2]) assert(BANK[k].filter(q => q[0] === a).length >= 2, k + a); }
 for (const k of [...Object.keys(BANK), 'mt']) for (const u of [7, 12, 14, 18]) for (let i = 0; i < 60; i++) { const q = ambil(k, u, r); assert.equal(new Set(q.pilihan).size, 3); assert(q.pilihan.includes(q.jawapan)); }
-for (const k in F.KURSUS) for (const x of F.KURSUS[k].soal) assert(BANK[x] || x === 'mt', x);
+for (const k in F.KURSUS) for (const x of F.KURSUS[k].soal) assert(BANK[x] || ['mt', 'bm', 'sj'].includes(x), x);
 function main(tepat, pilih, umur = 12) {
   const s = F.mulaHidup({}, umur), jwb = n => { let b = 0; for (let i = 0; i < n; i++) if (r() < tepat) b++; return b; }, sub = Object.keys(F.SUBJEK); let i = 0, malam = 0;
   const makan = () => { if (E.perluMakan(s) && E.makanPercuma(s, E.tempatTidur(s))) E.makan(s, 'nasi'); };
