@@ -190,6 +190,7 @@ const GERAK = {
   salamkanan: { pinggul: .42,bongkok: .02, paha: -1.57, lutut: 3.1, tx: -.75,  tz: .1,  ts: .8,  toleh: -1.3 },
   salamkiri:  { pinggul: .42,bongkok: .02, paha: -1.57, lutut: 3.1, tx: -.75,  tz: .1,  ts: .8,  toleh: 1.3 }
 };
+GERAK.qunut = { ...GERAK.berdiri, tx: -1.75, tz: .3, ts: .8 };
 GERAK.bintang = { ...GERAK.berdiri, tz: -2.5 };
 GERAK.pandu = { pinggul: .5, bongkok: .05, paha: -1.4, lutut: .9, tx: -1.25, tz: .18, ts: .85, toleh: 0 };
 const TELEKUNG = { telekung: 1, gaya: 'kurung', kepala: 'tudung', baju: '#f6f4ee', warnaKepala: '#f6f4ee' };

@@ -40,7 +40,23 @@ const BACAAN = {
     ['كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ', "Kama barakta 'ala Ibrahim wa 'ala ali Ibrahim", 'Seperti Engkau berkati Nabi Ibrahim dan keluarganya.'],
     ['فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ', "Fil 'alamina innaka hamidun majid", 'Di seluruh alam. Sesungguhnya Engkau Maha Terpuji, lagi Maha Mulia.']
   ],
-  9: [['السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ', "Assalamu 'alaikum wa rahmatullah", 'Salam sejahtera ke atas kamu, serta rahmat Allah.', 2]]
+  9: [['السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ', "Assalamu 'alaikum wa rahmatullah", 'Salam sejahtera ke atas kamu, serta rahmat Allah.', 2]],
+  // Doa qunut (solat Subuh, rakaat kedua). Lafaz untuk solat sendiri
+  10: [
+    { tajuk: 'Doa qunut', nota: 'Sunat, rakaat kedua Subuh' },
+    ['اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ', 'Allahummahdini fiman hadait', 'Ya Allah, berilah aku petunjuk bersama orang yang Engkau beri petunjuk.'],
+    ['وَعَافِنِي فِيمَنْ عَافَيْتَ', "Wa 'afini fiman 'afait", 'Sihat dan selamatkanlah aku bersama orang yang Engkau selamatkan.'],
+    ['وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ', 'Wa tawallani fiman tawallait', 'Peliharalah aku bersama orang yang Engkau pelihara.'],
+    ['وَبَارِكْ لِي فِيمَا أَعْطَيْتَ', "Wa barik li fima a'tait", 'Berkatilah apa yang Engkau beri kepadaku.'],
+    ['وَقِنِي شَرَّ مَا قَضَيْتَ', 'Wa qini syarra ma qadait', 'Lindungilah aku daripada keburukan apa yang Engkau tetapkan.'],
+    ['فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ', "Fa innaka taqdi wa la yuqda 'alaik", 'Sesungguhnya Engkau yang menetapkan, dan tiada siapa menetapkan ke atas-Mu.'],
+    ['وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ', 'Wa innahu la yazillu man walait', 'Tidak akan hina orang yang Engkau lindungi.'],
+    ['وَلَا يَعِزُّ مَنْ عَادَيْتَ', "Wa la ya'izzu man 'adait", 'Tidak akan mulia orang yang Engkau musuhi.'],
+    ['تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ', "Tabarakta rabbana wa ta'alait", 'Maha Berkat Engkau wahai Tuhan kami, dan Maha Tinggi.'],
+    ['فَلَكَ الْحَمْدُ عَلَى مَا قَضَيْتَ', "Falakal hamdu 'ala ma qadait", 'Bagi-Mu segala puji atas apa yang Engkau tetapkan.'],
+    ['أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ', 'Astaghfiruka wa atubu ilaik', 'Aku memohon ampun dan bertaubat kepada-Mu.'],
+    ['وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ', "Wa sallallahu 'ala sayyidina Muhammadinin nabiyyil ummiyyi wa 'ala alihi wa sahbihi wa sallam", 'Semoga Allah memberi rahmat dan sejahtera ke atas penghulu kami Nabi Muhammad, Nabi yang ummi, serta keluarga dan sahabatnya.']
+  ]
 };
 BACAAN[7] = BACAAN[5];
 const BIL = { 2: 'dua', 3: 'tiga', 4: 'empat' };

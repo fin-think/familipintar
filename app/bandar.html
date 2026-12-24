@@ -100,7 +100,7 @@ body.main .fp-kembali{display:none!important}
 #lapis.solat{background:none;pointer-events:none}#lapis.solat #panel{pointer-events:auto;box-shadow:0 -6px 26px rgba(20,50,60,.25)}
 @media(min-width:720px){#lapis.solat{align-items:flex-end;padding-bottom:18px}}
 @media(max-height:480px) and (orientation:landscape){#lapis.solat{justify-content:flex-end;align-items:stretch;padding:0}#lapis.solat #panel{max-width:46%;max-height:100%;border-radius:22px 0 0 22px}}
-.gerak{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:2px 0 10px}.gerak i{height:7px;border-radius:4px;background:#e6dcc6}.gerak .y{background:var(--teal)}
+.gerak{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:2px 0 10px}.gerak{display:flex}.gerak i{flex:1 1 0;min-width:0}.gerak i{height:7px;border-radius:4px;background:#e6dcc6}.gerak .y{background:var(--teal)}
 #lapis.cipta{background:none;pointer-events:none}#lapis.cipta #panel{pointer-events:auto;max-height:56%;box-shadow:0 -6px 26px rgba(20,50,60,.25)}
 #panel header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
 #panel h2{margin:0;font-size:23px;line-height:1.1;font-weight:800;flex:1}
@@ -188,18 +188,19 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=19';
-import * as F from './bandar-fasa.js?v=19';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=19';
-import * as H from './bandar-hidup.js?v=19';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=19';
+import * as E from './bandar-ekonomi.js?v=20';
+import * as F from './bandar-fasa.js?v=20';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=20';
+import * as H from './bandar-hidup.js?v=20';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=20';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=20';
 import * as MB from './mle-bantuan.js?v=2';
-import * as K_ from './bandar-sukan.js?v=19';
-import * as GD from './bandar-godaan.js?v=19';
-import * as KB from './bandar-kebaikan.js?v=19';
-import * as BS from './bandar-bersama.js?v=19';
-import { ciptaMuzik } from './bandar-muzik.js?v=19';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=19';
+import * as K_ from './bandar-sukan.js?v=20';
+import * as GD from './bandar-godaan.js?v=20';
+import * as KB from './bandar-kebaikan.js?v=20';
+import * as BS from './bandar-bersama.js?v=20';
+import { ciptaMuzik } from './bandar-muzik.js?v=20';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=20';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -299,7 +300,8 @@ const LANGKAH = [
   ['duduk', 'Duduk antara dua sujud', 'Bangun dari sujud dan duduk sekejap dengan tenang.'],
   ['sujud', 'Sujud kedua', 'Sujud sekali lagi. Lepas ini, satu rakaat lengkap.'],
   ['duduk', 'Tahiyat akhir', ''],
-  ['salamkanan', 'Salam', 'Paling muka ke kanan dan beri salam, kemudian ke kiri.']
+  ['salamkanan', 'Salam', 'Paling muka ke kanan dan beri salam, kemudian ke kiri.'],
+  ['qunut', 'Doa qunut', 'Pada rakaat kedua Subuh, angkat kedua tapak tangan dan baca doa qunut. Tatal untuk baca semua.']
 ];
 const jamMinit = j => { const m = Math.round(j * 60), h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')}`; };
 let solatKini = null;
@@ -311,25 +313,33 @@ function pWaktuSolat() {
 function pSolat() {
   const h = E.halangSolat(s), w = E.waktuSolat(s), m = D.tempat === 'masjid'; if (h) { pWaktuSolat(); return roti(h); }
   if (!m && D.tempat !== E.tempatTidur(s) && D.tempat !== 'parents') return roti('Ini tempat solat tetamu di sini.', 'buruk');
-  panel('Solat ' + E.SOLAT[w].nama, `${E.SOLAT[w].rakaat} rakaat${m ? ' · berjemaah dengan imam' : ''}`, `<p>Ikut gerakan satu demi satu. Kita tunjuk satu rakaat lengkap sampai salam. Heret skrin untuk tengok dari sudut lain.</p>${btn('mula', 'Mula solat', 'k penuh')}`, { mula: () => mulaSolat(w) });
+  panel('Solat ' + E.SOLAT[w].nama, `${E.SOLAT[w].rakaat} rakaat${m ? ' · berjemaah dengan imam' : ''}`, `<p>Ikut gerakan satu demi satu. Kita tunjuk satu rakaat lengkap sampai salam. Heret skrin untuk tengok dari sudut lain.</p>${E.kuizSolat(s, w) < 2 ? `<div class="info">Ada ${2 - E.kuizSolat(s, w)} soalan pendek dulu. Jawab betul, dapat ${rm(E.HADIAH_SOLAT.soalan)} setiap satu.</div>` : ''}${btn('mula', 'Mula', 'k penuh')}`, { mula: () => tanyaSolat(w) });
+}
+// Dua soalan sebelum solat: satu tentang solat fardu, satu tentang solat sunat
+function tanyaSolat(w) {
+  const n_ = E.kuizSolat(s, w); if (n_ >= 2) return mulaSolat(w); const q = soalanSolat(w, n_, s.hari), di = D.tempat; $('roti').innerHTML = '';
+  panel(q.teks, `Sebelum solat ${E.SOLAT[w].nama} · Soalan ${n_ + 1} daripada 2`, `<div id="pilSolat" style="display:grid;gap:9px">${q.pilihan.map((x, i) => btn('jawab:' + i, x, 'p penuh')).join('')}</div><div id="hasilSolat"></div>`, { terus: () => D.tempat === di ? tanyaSolat(w) : tutup(), jawab: i => {
+    const bt = q.pilihan[+i] === q.jawapan, d = E.jawabKuiz(s, w, bt); $('pilSolat').querySelectorAll('button').forEach((b, j) => { b.disabled = true; b.classList.remove('p'); b.classList.add(q.pilihan[j] === q.jawapan ? 'betul' : j === +i ? 'salah' : 'p'); });
+    bunyi(bt ? 'syiling' : 'salah'); simpan(); segar();
+    $('hasilSolat').innerHTML = `<div class="info" style="margin-top:12px"><b>${bt ? `Betul! +${rm(d)}` : 'Belum tepat.'}</b> ${q.cara}</div>${btn('terus', n_ ? 'Mula solat' : 'Soalan seterusnya', 'k penuh')}`; $('hasilSolat').scrollIntoView({ block: 'nearest' }); } });
 }
 function mulaSolat(w) {
-  const j = s.watak.jantina; D.mulaSolat(j); document.body.classList.add('solat'); $('roti').innerHTML = ''; solatKini = { w, i: 0, t: 0, soal: 3 + Math.floor(Math.random() * 5), tanya: false, m: D.tempat === 'masjid' };
+  const j = s.watak.jantina; D.mulaSolat(j); document.body.classList.add('solat'); $('roti').innerHTML = ''; solatKini = { w, k: 0, i: 0, urut: turutan(w), t: 0, soal: 3 + Math.floor(Math.random() * 5), tanya: false, m: D.tempat === 'masjid' };
   const b = innerHeight <= 480 && innerWidth > innerHeight; D.bingkai(b ? .2 : 0, b ? 0 : innerWidth < 720 ? .15 : .12); lukisSolat();
 }
 function lukisSolat() {
   const q = solatKini, [p, nama, teks] = LANGKAH[q.i], r = E.SOLAT[q.w].rakaat; q.t = 0; q.tanya = false; D.poseSolat(p);
-  const ket = q.i === 8 ? `Ulang sampai rakaat ke-${r}. ${r > 2 ? 'Ada tahiyat awal selepas rakaat kedua. ' : ''}Pada rakaat akhir, duduk dan baca tahiyat serta selawat. Tatal untuk baca semua.` : q.i === 0 ? `${teks}<br><b>"${niat(E.SOLAT[q.w].nama, r, q.m)}"</b>` : q.i === 4 && q.w === 'subuh' ? `${teks} Pada rakaat kedua Subuh, baca doa qunut di sini.` : teks;
-  panel(`${q.i + 1}. ${nama}`, 'Solat ' + E.SOLAT[q.w].nama, `<div class="gerak">${LANGKAH.map((_, i) => `<i class="${i <= q.i ? 'y' : ''}"></i>`).join('')}</div><p${q.i ? '' : ' style="min-height:44px"'}>${ket}</p>${kotakBacaan(q.i)}${btn('terus', q.i < 9 ? 'Gerakan seterusnya' : 'Selesai', 'k penuh', true)}`, { terus: langkahSolat }, { kelas: 'solat', kunci: true });
+  const ket = q.i === 8 ? `Ulang sampai rakaat ke-${r}. ${r > 2 ? 'Ada tahiyat awal selepas rakaat kedua. ' : ''}Pada rakaat akhir, duduk dan baca tahiyat serta selawat. Tatal untuk baca semua.` : q.i === 0 ? `${teks}<br><b>"${niat(E.SOLAT[q.w].nama, r, q.m)}"</b>` : q.i === 4 && q.w === 'subuh' ? `${teks} Pada rakaat kedua Subuh, teruskan dengan doa qunut.` : q.i === QUNUT && q.m ? `${teks} Bila berjemaah, imam baca kuat dan makmum mengaminkan doanya.` : teks;
+  panel(`${q.k + 1}. ${nama}`, 'Solat ' + E.SOLAT[q.w].nama, `<div class="gerak">${q.urut.map((_, i) => `<i class="${i <= q.k ? 'y' : ''}"></i>`).join('')}</div><p${q.i ? '' : ' style="min-height:44px"'}>${ket}</p>${kotakBacaan(q.i)}${btn('terus', q.i !== 9 ? 'Gerakan seterusnya' : 'Selesai', 'k penuh', true)}`, { terus: langkahSolat }, { kelas: 'solat', kunci: true });
 }
 function langkahSolat() {
-  const q = solatKini; if (q.i === 9) return tamatSolat();
-  if (q.i + 1 === q.soal && !q.sudahTanya) { q.sudahTanya = q.tanya = true;
-    const betul = LANGKAH[q.i + 1][1], lain = LANGKAH.slice(1).map(x => x[1]).filter(x => x !== betul && x !== LANGKAH[q.i][1] && !(betul.startsWith('Sujud') && x.startsWith('Sujud'))).sort(() => Math.random() - .5).slice(0, 2), a = [betul, ...lain].sort(() => Math.random() - .5);
-    return panel('Apa gerakan seterusnya?', `Lepas ${LANGKAH[q.i][1].toLowerCase()}`, `<div style="display:grid;gap:9px">${a.map(x => btn('pilih:' + x, x, 'p penuh')).join('')}</div>`, { pilih: (x, b) => { if (x === betul) { bunyi('syiling'); q.i++; lukisSolat(); } else { bunyi('salah'); b.classList.add('salah'); b.disabled = true; } } }, { kelas: 'solat', kunci: true }); }
-  q.i++; bunyi('klik'); lukisSolat();
+  const q = solatKini; if (q.i === 9) return tamatSolat(); const maju_ = () => { q.i = q.urut[++q.k]; };
+  if (q.k + 1 === q.soal && !q.sudahTanya) { q.sudahTanya = q.tanya = true;
+    const betul = LANGKAH[q.urut[q.k + 1]][1], lain = LANGKAH.slice(1, 10).map(x => x[1]).filter(x => x !== betul && x !== LANGKAH[q.i][1] && !(betul.startsWith('Sujud') && x.startsWith('Sujud'))).sort(() => Math.random() - .5).slice(0, 2), a = [betul, ...lain].sort(() => Math.random() - .5);
+    return panel('Apa gerakan seterusnya?', `Lepas ${LANGKAH[q.i][1].toLowerCase()}${q.w === 'subuh' ? ', rakaat kedua Subuh' : ''}`, `<div style="display:grid;gap:9px">${a.map(x => btn('pilih:' + x, x, 'p penuh')).join('')}</div>`, { pilih: (x, b) => { if (x === betul) { bunyi('syiling'); maju_(); lukisSolat(); } else { bunyi('salah'); b.classList.add('salah'); b.disabled = true; } } }, { kelas: 'solat', kunci: true }); }
+  maju_(); bunyi('klik'); lukisSolat();
 }
-function tikSolat(dt) { const q = solatKini, l = q.t; q.t += dt; if (q.tanya) return; if (l < 1.1 && q.t >= 1.1) { const b = $('isi').querySelector('[data-a=terus]'); if (b && q.i < 9) b.disabled = false; } if (q.i === 9) { if (l < 1.8 && q.t >= 1.8) D.poseSolat('salamkiri'); if (l < 3.4 && q.t >= 3.4) { const b = $('isi').querySelector('[data-a=terus]'); if (b) b.disabled = false; } } }
+function tikSolat(dt) { const q = solatKini, l = q.t; q.t += dt; if (q.tanya) return; if (l < 1.1 && q.t >= 1.1) { const b = $('isi').querySelector('[data-a=terus]'); if (b && q.i !== 9) b.disabled = false; } if (q.i === 9) { if (l < 1.8 && q.t >= 1.8) D.poseSolat('salamkiri'); if (l < 3.4 && q.t >= 3.4) { const b = $('isi').querySelector('[data-a=terus]'); if (b) b.disabled = false; } } }
 function tamatSolat() {
   const q = solatKini, r = E.selesaiSolat(s, q.w, q.m); solatKini = null; document.body.classList.remove('solat'); D.tamatSolat(); D.bingkai(0, 0); bunyi('naik'); simpan(); segar(); tunjukMuka();
   panel('Alhamdulillah, selesai solat', E.SOLAT[q.w].nama, r ? `<div class="besar tambah">+${n(r.hadiah + r.penuh)}</div><p>Hadiah daripada mak ayah${q.m ? ', lebih sikit sebab solat berjemaah di masjid' : ''}.${r.penuh ? ` Termasuk ${r.penuh} sebab cukup 5 waktu hari ini.` : ''}</p>${brs('Solat hari ini', `${r.bil} / 5`)}${btn('ok', 'Teruskan hari', 'k penuh')}` : btn('ok', 'Teruskan hari', 'k penuh'), { ok: () => { tutup(); if (r) terlepas(r.lepas); } });
@@ -1002,7 +1012,7 @@ function pKonvo(X) {
   const U = s.uni; D.setWatak({ ...s.watak, baju: '#33363c', gaya: s.watak.jantina === 'P' ? 'kurung' : 'melayu', kepala: s.watak.kepala === 'tudung' ? 'tudung' : 'topi', warnaKepala: s.watak.kepala === 'tudung' ? s.watak.warnaKepala : '#33363c' }); tunjukMuka(); bunyi('naik');
   panel('Tahniah, kamu tamat belajar', F.KURSUS[U.kursus].nama, `<div class="besar">${X.pngk.toFixed(2)}</div><p>${F.KELAYAKAN[U.tahap].nama}, kelas ${F.kelasIjazah(X.pngk)}</p>${U.png.map((p, i) => `<div class="kat m"><span>Semester ${i + 1}</span>${bintang(p * 25)}<span class="n">${p.toFixed(2)}</span></div>`).join('')}${brs('Duit kamu', rm(s.tunai + s.simpan))}${brs('Hutang belajar', s.hutangBelajar ? rm(s.hutangBelajar) : 'Tiada', s.hutangBelajar ? 'tolak' : 'tambah')}${btn('ok', 'Masuk alam pekerjaan', 'k penuh')}`, { ok: () => { D.setWatak(s.watak); D.tayang(false); D.bingkai(0, 0); F.pascaSeterusnya(s) && !X.ipg ? pHaluan(() => mulaFasa()) : mulaFasa(); } }, { kunci: true });
 }
-function pagi() { tutup(); segarSampah(); misi(); semakBantuan(); solatLama = 'subuh'; panel('Dah masuk waktu Subuh', F.hariSPM(s) && !s.spm ? 'Hari ini hari SPM!' : cap(tajukHari(s)), `<p>Mula hari dengan solat Subuh, 2 rakaat.</p><div class="info">${KB.PAGI[s.hari % KB.PAGI.length]}</div><div class="dua">${btn('nanti', 'Nanti', 'p')}${btn('solat', 'Solat sekarang', 'k')}</div>`, { nanti: tutup, solat: () => mulaSolat('subuh') }); }
+function pagi() { tutup(); segarSampah(); misi(); semakBantuan(); solatLama = 'subuh'; panel('Dah masuk waktu Subuh', F.hariSPM(s) && !s.spm ? 'Hari ini hari SPM!' : cap(tajukHari(s)), `<p>Mula hari dengan solat Subuh, 2 rakaat.</p><div class="info">${KB.PAGI[s.hari % KB.PAGI.length]}</div><div class="dua">${btn('nanti', 'Nanti', 'p')}${btn('solat', 'Solat sekarang', 'k')}</div>`, { nanti: tutup, solat: () => tanyaSolat('subuh') }); }
 function nasihat(m) {
   const k = m.keluar, j = Object.values(k).reduce((a, b) => a + b, 0) || 1, masuk = Object.values(m.masuk).reduce((a, b) => a + b, 0);
   if (!m.bil) return 'Jelaskan bil tertunggak dulu sebelum beli benda lain.';

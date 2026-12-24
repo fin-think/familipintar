@@ -59,7 +59,7 @@ export const SOLAT = {
   maghrib: { nama: 'Maghrib', rakaat: 3, dari: 19.25, hingga: 20.5 },
   isyak:   { nama: 'Isyak',   rakaat: 4, dari: 20.5,  hingga: 22 }
 };
-export const HADIAH_SOLAT = { rumah: 5, masjid: 10, cukup5: 10 };   // RM, sekali bagi setiap waktu
+export const HADIAH_SOLAT = { rumah: 5, masjid: 10, cukup5: 10, soalan: 2 };   // RM, sekali bagi setiap waktu
 export const TERLEPAS = 8, CUKUP_MAKAN = 25;   // hidangan dengan kenyang 25 ke atas dikira satu waktu makan
 export const SYIF = { jam: 4, soalan: 5, had: 2, lulus: 3 };
 export const LABUR = {   // mu dan sigma setahun
@@ -239,6 +239,12 @@ export const bilSolat = s => Object.values(s.solat || {}).filter(v => v === 1).l
 export function halangSolat(s) {
   const w = waktuSolat(s); if (w) return s.solat[w] === 1 ? `Kamu dah solat ${SOLAT[w].nama}.` : '';
   const k = Object.keys(SOLAT).find(x => SOLAT[x].dari > s.jam); return `Belum masuk waktu ${SOLAT[k || 'subuh'].nama}.`;
+}
+// Dua soalan sebelum solat. Disimpan dalam s.solat, jadi mula semula setiap hari. Setiap soalan dijawab sekali sahaja.
+export const kuizSolat = (s, w) => ((s.solat || {}).kuiz || {})[w] || 0;
+export function jawabKuiz(s, w, betul) {
+  s.solat = s.solat || {}; const k = s.solat.kuiz = s.solat.kuiz || {}; if (!SOLAT[w] || (k[w] || 0) >= 2) return 0;
+  k[w] = (k[w] || 0) + 1; if (!betul) return 0; terima(s, HADIAH_SOLAT.soalan, 'Hadiah', 'Soalan solat'); return HADIAH_SOLAT.soalan;
 }
 export function selesaiSolat(s, w, diMasjid) {
   if (!SOLAT[w] || s.solat[w] === 1) return null;
