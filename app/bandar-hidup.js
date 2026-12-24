@@ -1,8 +1,8 @@
 /* bandar-hidup.js - Fasa 3 (kerjaya, zakat, peristiwa) dan Fasa 4 (kahwin, anak, generasi baru)
  * Fasa pekerja: 1 hari = 6 bulan. Fasa ibu bapa: 1 hari = 1 tahun, sampai anak berumur 17.
  */
-import * as E from './bandar-ekonomi.js?v=10';
-import * as F from './bandar-fasa.js?v=10';
+import * as E from './bandar-ekonomi.js?v=11';
+import * as F from './bandar-fasa.js?v=11';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---------------- KERJAYA (kunci kj_<kursus>) ----------------
@@ -100,7 +100,7 @@ const cari = E.MISI.reduce((o, m) => (o[m.id] = m, o), {});
 const mKerja = { ...cari.kerja, teks: s => s.mohon ? `Pergi temu duga di ${E.KERJA[s.mohon].nama}` : 'Cari kerja di Papan Kerja', ke: s => s.mohon ? [E.KERJA[s.mohon].tempat || s.mohon, 'syif'] : ['papan'] };
 const ikutKerja = m => ({ ...m, ke: s => { const k = m.ke(s); return k[1] === 'syif' ? kerjaKu(s) : k; }, teks: s => m.teks(s).replace(/hari\)/, 'kali)') });
 F.MISI_FASA.kerja = [mKerja, ikutKerja(cari.simpan), ikutKerja(cari.labur),
-  { id: 'kahwin', nama: 'Berkahwin', teks: s => s.kahwin ? 'Balik rumah dan tidur' : s.hariFasa < KAHWIN.hari ? 'Kumpul duit untuk kahwin' : 'Pergi ke Dewan bila bersedia', ke: s => s.kahwin ? [E.tempatTidur(s), 'tidur'] : s.hariFasa < KAHWIN.hari ? kerjaKu(s) : ['dewan', 'kahwin'], ok: () => false }];
+  { id: 'kahwin', nama: 'Berkahwin', teks: s => s.kahwin ? 'Tidur di rumah, atau jalani harian seperti biasa' : s.hariFasa < KAHWIN.hari ? 'Kumpul duit untuk kahwin' : 'Pergi ke Dewan bila bersedia', ke: s => s.kahwin ? [E.tempatTidur(s), 'tidur'] : s.hariFasa < KAHWIN.hari ? kerjaKu(s) : ['dewan', 'kahwin'], ok: () => false }];
 F.MISI_FASA.ibubapa = [
   { id: 'anak', nama: 'Masa bersama anak', teks: s => 'Main dan ajar anak di rumah', ke: s => [E.tempatTidur(s), 'anak'], ok: s => s.anak && s.anak.main && s.anak.ajar },
   { id: 'takaful', nama: 'Lindungi keluarga', teks: () => 'Ambil takaful di Bank', ke: () => ['bank', 'simpan'], ok: s => !!s.takaful },

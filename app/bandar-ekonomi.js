@@ -170,6 +170,17 @@ export function bagiMakAyah(s, a) {   // sekali sehari menambah sedikit kesihata
   s.bakti += a; if (s.baktiHari !== s.hari) { s.baktiHari = s.hari; s.sihat = apit(s.sihat + 3, 0, 100); } return '';
 }
 
+// ---------------- SENAMAN DAN TAMAN: percuma, setiap jenis sekali sehari tambah sihat ----------------
+export const SENAMAN = {
+  jalan:   { nama: 'Brisk walk', nota: 'Jalan pantas 150 meter keliling bandar.', jarak: 150, sihat: 6, kenyang: 3 },
+  jog:     { nama: 'Jogging', nota: 'Lari 300 meter keliling bandar. Tekan Lari.', jarak: 300, sihat: 10, kenyang: 6 },
+  bintang: { nama: 'Lompat bintang', nota: 'Lompat 10 kali di padang.', kali: 10, sihat: 6, kenyang: 3 }
+};
+export const TAMAN = { sihat: 5, jam: .25 };
+export function halangSenam(s, j) { if ((s.senam || {})[j]) return `Dah buat ${SENAMAN[j].nama.toLowerCase()} hari ini. Esok sambung lagi.`; if (s.kenyang < 20) return 'Perut lapar. Makan dulu sebelum bersenam.'; if (s.sihat < 20) return 'Badan tak sihat. Rehat dulu.'; return ''; }
+export function tamatSenam(s, j) { const S = SENAMAN[j]; (s.senam = s.senam || {})[j] = 1; s.sihat = apit(s.sihat + S.sihat, 0, 100); s.kenyang = apit(s.kenyang - S.kenyang, 0, 100); }
+export function mainTaman(s) { const baru = !s.taman; s.taman = 1; if (baru) s.sihat = apit(s.sihat + TAMAN.sihat, 0, 100); return { baru, lepas: lalu(s, TAMAN.jam) }; }
+
 // ---------------- SOLAT ----------------
 export const waktuSolat = s => Object.keys(SOLAT).find(k => s.jam >= SOLAT[k].dari && s.jam < SOLAT[k].hingga) || '';
 export const bilSolat = s => Object.values(s.solat || {}).filter(v => v === 1).length;
@@ -381,7 +392,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
     L.minggu = { no: hk / kala, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
     s.minggu = mingguBaru(nilaiBersih(s));
   }
-  s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
+  s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.senam = {}; s.taman = 0; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
   return L;
 }
 

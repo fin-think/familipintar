@@ -2,7 +2,7 @@
  * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=10';
+import * as E from './bandar-ekonomi.js?v=11';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
@@ -166,10 +166,10 @@ const langkahSekolah = s => {
   if (s.belajar.kelas < 3 && s.jam + BELAJAR.kelas.jam <= SEKOLAH.tamat + .01) return [`Pergi kelas (${s.belajar.kelas}/3)`, ['sekolah', 'kelas']];
   if (s.jam >= 12 && s.jam < 15 && !s.mkn.tengah) return ['Makan tengah hari', ['makan', 'pesan']];
   if (s.belajar.ulang < 2 && s.jam < 21) return [`Ulang kaji di rumah (${s.belajar.ulang}/2)`, rumahKu(s, 'ulangkaji')];
-  return ['Tidur, lompat ke 3 bulan lagi', rumahKu(s, 'tidur')];
+  return ['Tidur (lompat 3 bulan), atau jalani harian seperti biasa', rumahKu(s, 'tidur')];
 };
 const langkahUni = s => {
-  const U = s.uni; if (U.periksa !== null) return ['Balik dan tidur, tunggu pointer', rumahKu(s, 'tidur')];
+  const U = s.uni; if (U.periksa !== null) return ['Tidur dan tunggu pointer, atau jalani harian seperti biasa', rumahKu(s, 'tidur')];
   if (U.kuliah < 2 && s.jam + 2 <= KULIAH.tamat && !(s.jam >= 15)) return [`Pergi kuliah (${U.kuliah}/2)`, ['uni', 'kuliah']];
   if (s.jam >= 12 && s.jam < 15 && !s.mkn.tengah) return ['Makan tengah hari', ['uni', 'pesan']];
   if (s.belajar.ulang < 2 && s.jam < 16) return [`Ulang kaji sebelum peperiksaan (${s.belajar.ulang}/2)`, rumahKu(s, 'ulangkaji')];
