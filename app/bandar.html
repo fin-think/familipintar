@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Bandar - Famili Pintar</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--teal:#0d9488;--teal2:#0b6f67;--kuning:#ffc93c;--kuning2:#d99a12;--merah:#d9452b;--merah2:#a32f1a;--dakwat:#20343a;--lembut:#5d7278;--kertas:#fffaf0;--garis:#eadfc8;--hijau:#3f9b46}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -83,6 +83,11 @@ body.main .fp-kembali{display:none!important}
 #namaPet{width:100%;font:inherit;font-size:17px;padding:9px 13px;border:2px solid var(--garis);border-radius:12px;background:#fff;margin:4px 0 12px;user-select:text;-webkit-user-select:text}
 .pet{border-bottom:1.5px solid var(--garis);padding:4px 0 12px;margin-bottom:8px}.pet h3{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between}.pet h3 span{font-size:14.5px;color:var(--teal2)}.pet .kat{grid-template-columns:70px 1fr 40px}.pet .kat u i{background:var(--hijau)}.pet .kat.r u i{background:var(--merah)}.pet .tiga{margin:8px 0 0}.pet .tiga .b{font-size:15.5px;min-height:46px}
 #peta{width:100%;height:auto;display:block;border-radius:14px;background:#8ac662}#peta g[data-a]{cursor:pointer}#peta text{font-family:inherit;font-weight:800;fill:#20343a;text-anchor:middle}
+/* Bacaan solat: Arab, rumi, maksud */
+.bacaan{max-height:30vh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#e3f2ef}
+.bacaan h4{margin:4px 0 6px;font-size:15px}.bacaan h4 small{margin-left:8px;font-weight:500;color:#4d656b}.bacaan .ayat+.ayat{border-top:1px solid #c5dfda;margin-top:8px;padding-top:8px}.bacaan .ayat+h4{margin-top:16px}
+.bacaan p{margin:0}.bacaan .arab{font-family:Amiri,"Scheherazade New","Noto Naskh Arabic","Geeza Pro",serif;font-size:25px;line-height:1.9;text-align:right}.bacaan .rumi{font-size:14px;font-weight:700;color:#0b6f66}.bacaan .mak{font-size:14px;line-height:1.45}
+@media(max-height:480px) and (orientation:landscape){.bacaan{max-height:max(110px,calc(100vh - 226px))}}
 #lapis.solat{background:none;pointer-events:none}#lapis.solat #panel{pointer-events:auto;box-shadow:0 -6px 26px rgba(20,50,60,.25)}
 @media(min-width:720px){#lapis.solat{align-items:flex-end;padding-bottom:18px}}
 @media(max-height:480px) and (orientation:landscape){#lapis.solat{justify-content:flex-end;align-items:stretch;padding:0}#lapis.solat #panel{max-width:46%;max-height:100%;border-radius:22px 0 0 22px}}
@@ -175,6 +180,7 @@ import * as E from './bandar-ekonomi.js?v=8';
 import * as F from './bandar-fasa.js?v=8';
 import { ambil } from './bandar-soalan.js?v=8';
 import * as H from './bandar-hidup.js?v=8';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=8';
 import { ciptaMuzik } from './bandar-muzik.js?v=8';
 import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=8';
 
@@ -263,7 +269,7 @@ function pBakti() {
 const LANGKAH = [
   ['berdiri', 'Niat', 'Berdiri tegak menghadap kiblat. Niat dalam hati.'],
   ['takbir', 'Takbiratul ihram', 'Angkat kedua tangan separas telinga dan sebut Allahu Akbar.'],
-  ['qiyam', 'Qiyam', 'Letak tangan kanan di atas tangan kiri. Baca Al-Fatihah.'],
+  ['qiyam', 'Qiyam', 'Letak tangan kanan di atas tangan kiri. Baca doa iftitah, kemudian Al-Fatihah. Tatal untuk baca semua.'],
   ['rukuk', 'Rukuk', 'Tunduk sampai belakang rata. Tangan pegang lutut.'],
   ['berdiri', 'Iktidal', 'Bangun semula dan berdiri tegak.'],
   ['sujud', 'Sujud', 'Dahi, hidung, dua tapak tangan, dua lutut dan hujung jari kaki di lantai.'],
@@ -290,8 +296,8 @@ function mulaSolat(w) {
 }
 function lukisSolat() {
   const q = solatKini, [p, nama, teks] = LANGKAH[q.i], r = E.SOLAT[q.w].rakaat; q.t = 0; q.tanya = false; D.poseSolat(p);
-  const ket = q.i === 8 ? `Ulang sampai rakaat ke-${r}. ${r > 2 ? 'Ada tahiyat awal selepas rakaat kedua. ' : ''}Pada rakaat akhir, duduk dan baca tahiyat.` : teks;
-  panel(`${q.i + 1}. ${nama}`, 'Solat ' + E.SOLAT[q.w].nama, `<div class="gerak">${LANGKAH.map((_, i) => `<i class="${i <= q.i ? 'y' : ''}"></i>`).join('')}</div><p style="min-height:44px">${ket}</p>${btn('terus', q.i < 9 ? 'Gerakan seterusnya' : 'Selesai', 'k penuh', true)}`, { terus: langkahSolat }, { kelas: 'solat', kunci: true });
+  const ket = q.i === 8 ? `Ulang sampai rakaat ke-${r}. ${r > 2 ? 'Ada tahiyat awal selepas rakaat kedua. ' : ''}Pada rakaat akhir, duduk dan baca tahiyat serta selawat. Tatal untuk baca semua.` : q.i === 0 ? `${teks}<br><b>"${niat(E.SOLAT[q.w].nama, r, q.m)}"</b>` : q.i === 4 && q.w === 'subuh' ? `${teks} Pada rakaat kedua Subuh, baca doa qunut di sini.` : teks;
+  panel(`${q.i + 1}. ${nama}`, 'Solat ' + E.SOLAT[q.w].nama, `<div class="gerak">${LANGKAH.map((_, i) => `<i class="${i <= q.i ? 'y' : ''}"></i>`).join('')}</div><p${q.i ? '' : ' style="min-height:44px"'}>${ket}</p>${kotakBacaan(q.i)}${btn('terus', q.i < 9 ? 'Gerakan seterusnya' : 'Selesai', 'k penuh', true)}`, { terus: langkahSolat }, { kelas: 'solat', kunci: true });
 }
 function langkahSolat() {
   const q = solatKini; if (q.i === 9) return tamatSolat();
