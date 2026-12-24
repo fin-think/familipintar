@@ -4,8 +4,8 @@
  * Setiap baris: [aras, soalan, jawapan betul, salah 1, salah 2, penerangan]. Aras 1 = bawah 13 tahun, aras 2 = 13 tahun ke atas.
  * Tambah soalan: salin satu baris, ubah teks. Matematik dijana automatik dalam bandar-ekonomi.js.
  */
-import { soalan } from './bandar-ekonomi.js?v=12';
-import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=12';
+import { soalan } from './bandar-ekonomi.js?v=13';
+import { BM, SJ, PI } from './bandar-soalan-bmsj.js?v=13';
 export const BANK = {
   bi: [
     [1, 'What is the plural of "child"?', 'children', 'childs', 'childes', 'One child, two children.'],
@@ -146,7 +146,7 @@ export const BANK = {
     [1, 'Peti sejuk digunakan supaya makanan…', 'tahan lebih lama', 'lebih panas', 'cepat rosak', 'Suhu rendah melambatkan bakteria.'],
     [2, 'Cara memasak menggunakan wap air ialah…', 'mengukus', 'menggoreng', 'membakar', 'Mengukus tidak memerlukan minyak.'],
     [2, 'Bahan yang membuatkan roti naik ialah…', 'yis', 'garam', 'air sejuk', 'Yis menghasilkan gas karbon dioksida.'],
-    [2, 'Kos makanan 6 token, dijual 10. Untung kasar?', '4 token', '6 token', '16 token', '10 − 6 = 4.'],
+    [2, 'Kos makanan RM6, dijual RM10. Untung kasar?', 'RM4', 'RM6', 'RM16', '10 − 6 = 4.'],
     [2, 'Stok lama perlu digunakan…', 'dahulu', 'kemudian', 'dibuang terus', 'Prinsip masuk dahulu, keluar dahulu.']
   ]
 };
