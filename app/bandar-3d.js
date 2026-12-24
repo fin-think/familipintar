@@ -230,7 +230,7 @@ const BANGUNAN = { // pusat bangunan; pintu di sisi selatan (+z)
 };
 export const NAMA = Object.fromEntries(Object.entries(BANGUNAN).map(([k, v]) => [k, v.nama]));
 const BILIK = { rumah: 200, bank: 240, kerja: 280, makan: 320, parents: 360, hotel: 400, masjid: 440, haiwan: 480, kereta: 520, sekolah: 560, uni: 600, klinik: 640, pejabat: 680, dewan: 720 };
-const TITIK_SOLAT = { rumah: [-2.4, 1.8], parents: [-2.6, 2.2], hotel: [1.6, 2.2], uni: [2.6, 2.6], masjidL: [0, -1.2], masjidP: [0, 2.2] }; // kedudukan x bahagian dalam
+const TITIK_SOLAT = { rumah: [-2.4, 1.8], parents: [-2.6, 2.2], hotel: [1.6, 2.2], uni: [-1.8, 1.7], masjidL: [0, -1.2], masjidP: [0, 2.2] }; // kedudukan x bahagian dalam
 export const PETA = { bangunan: BANGUNAN, jalanZ: [-8, 18, 40, 62], jalanX: [-30, -9, 9, 30], stesen: [41, 29], taman: [20, 51], utara: -35, selatan: 71, tapak: [], padang: [-41, 6] };
 const HAD = 33, HADX = 50, HADS = 69;   // HADS = sempadan selatan. separuh saiz bandar (z, x). Untuk besarkan bandar: naikkan nilai ini dan tambah jalan + BANGUNAN
 
@@ -743,7 +743,7 @@ export function ciptaDunia(canvas) {
     mulaBola, giliranBola, isyaratBola(a) { if (akt) akt.lihat = a; }, tendangBola(o, habis) { const p = akt.jaga ? watak : lawan; akt.main = { ...o, t: 0, px: p.position.x, habis }; },
     mulaAktiviti, tamatAktiviti, lompatBintang() { if (akt && akt.k < .3) { akt.k = 1; return true; } }, get lari() { return lari; }, setLari(v) { lari = v; },
     orangDekat, kataOrang, setSampah, setKerja, setKawan, kataKawan, setSeru(v) { seru.visible = v; }, get keadaan() { const b = v => Math.round(v * 100) / 100; return { t: tempat, x: b(pos.x), z: b(pos.z), h: b(Math.atan2(Math.sin(hadap), Math.cos(hadap))), g: laju > .1 || Math.abs(vK) > .3 ? 1 : 0, po: poseKini, tl: mod === 'solat' && wKini.telekung ? 1 : 0 }; },
-    mulaMandi, aksiMandi(k) { if (akt && akt.jenis === 'mandi') { akt.k = k; akt.t = 0; } }, tamatMandi, setLalat(v) { adaLalat = v; }, zonPos: id => zon[tempat].find(q => q.id === id && !q.mati), setTua, hasut, pergiHasut() { hasutPergi = 1; }, mulaPet, aksiPet, tamatPet() { if (akt && akt.jenis === 'pet') { const m = akt.m; m.rotation.set(0, 0, 0); tamatAktiviti(); } },
+    mulaMandi, aksiMandi(k) { if (akt && akt.jenis === 'mandi') { akt.k = k; akt.t = 0; } }, tamatMandi, setLalat(v) { adaLalat = v; }, sejadahBertindan(q) { const p = TITIK_SOLAT[q]; if (!p) return null; const x = BILIK[q] + p[0], z = p[1] - .3; return kolaid[q].filter(k => k.x0 < x + .65 && k.x1 > x - .65 && k.z0 < z + 1.15 && k.z1 > z - 1.15).length; }, zonPos: id => zon[tempat].find(q => q.id === id && !q.mati), setTua, hasut, pergiHasut() { hasutPergi = 1; }, mulaPet, aksiPet, tamatPet() { if (akt && akt.jenis === 'pet') { const m = akt.m; m.rotation.set(0, 0, 0); tamatAktiviti(); } },
     setPet, setJumpa(ada, bakulAda) { sesat.visible = ada; zSesat.mati = !ada; bakul.visible = bakulAda; const q = zon.parents.find(x => x.id === 'hadiahPet'); q.mati = !bakulAda; },
     get pandangan() { return PANDANG[pandangan].nama; }, tukarPandangan() { pandangan = (pandangan + 1) % PANDANG.length; condong = 0; if (watak) watak.visible = true; if (PANDANG[pandangan].id === 'belakang') yaw = hadap + Math.PI; return PANDANG[pandangan].nama; }, get hadap() { return hadap; },
     setMod(m) { mod = m; if (m === 'cipta') hadap = 0; if (watak) watak.visible = true; }, setSasaran(s) { sasaran = s; }, get tempat() { return tempat; }, get pos() { return pos; }, info: () => R.info.render,

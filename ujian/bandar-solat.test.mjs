@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=20';
-import { SOALAN_SOLAT, JENIS, soalanSolat, turutan, QUNUT } from '../app/bandar-solat.js?v=20';
-import { bacaan } from '../app/bandar-bacaan.js?v=20';
+import * as E from '../app/bandar-ekonomi.js?v=21';
+import { SOALAN_SOLAT, JENIS, soalanSolat, turutan, QUNUT } from '../app/bandar-solat.js?v=21';
+import { bacaan } from '../app/bandar-bacaan.js?v=21';
 for (const w in E.SOLAT) for (const j of JENIS) for (const q of SOALAN_SOLAT[w][j]) { assert.equal(q.length, 5); assert.equal(new Set(q.slice(1, 4)).size, 3, q[0]); }
 for (const w in E.SOLAT) assert(soalanSolat(w, 0, 1).jawapan === E.SOLAT[w].rakaat + ' rakaat');
 assert.equal(Object.values(E.SOLAT).reduce((a, x) => a + x.rakaat, 0), 17);

@@ -1,5 +1,5 @@
 // node ujian/bandar-kebaikan.test.mjs
-import assert from 'node:assert/strict'; import * as K from '../app/bandar-kebaikan.js'; import * as E from '../app/bandar-ekonomi.js?v=20'; import { AYAT } from '../app/bandar-bersama.js';
+import assert from 'node:assert/strict'; import * as K from '../app/bandar-kebaikan.js'; import * as E from '../app/bandar-ekonomi.js?v=21'; import { AYAT } from '../app/bandar-bersama.js';
 const s = E.baru({}); assert(K.catat(s, 'salam', 'bank')); assert(!K.catat(s, 'salam', 'bank'), 'orang sama sekali sehari'); for (const d of 'abcdef') K.catat(s, 'salam', d); assert.equal(s.baik.jum, K.HAD_JENIS); assert(!K.catat(s, 'xx'));
 for (let i = 0; i < 9; i++) { K.catat(s, 'terima', i); K.catat(s, 'syukur', i); K.catat(s, 'khidmat', i); } assert.equal(s.baik.jum, K.HAD_HARI); assert(!K.adaKejutan(s));
 s.hari++; for (const k of ['salam', 'terima', 'syukur']) K.catat(s, k, 'x'); assert(K.adaKejutan(s)); let r = K.ambilKejutan(s); assert.equal(r.hadiah, 50); assert(!r.istiqamah && r.sebab.includes('ucap terima kasih')); assert(!K.adaKejutan(s)); assert.equal(K.ambilKejutan(s), null);

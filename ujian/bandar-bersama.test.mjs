@@ -1,5 +1,5 @@
 // node ujian/bandar-bersama.test.mjs
-import assert from 'node:assert/strict'; import * as B from '../app/bandar-bersama.js'; import * as K from '../app/bandar-sukan.js'; import * as E from '../app/bandar-ekonomi.js?v=20';
+import assert from 'node:assert/strict'; import * as B from '../app/bandar-bersama.js'; import * as K from '../app/bandar-sukan.js'; import * as E from '../app/bandar-ekonomi.js?v=21';
 // Firestore tiruan: satu koleksi, pendengar dipanggil setiap kali tulis
 let jam = 1e12, tulisan = 0; const DB = {}, dengar = [], hebah = () => dengar.forEach(f => f({ forEach: g => Object.values(DB).forEach(d => g({ data: () => structuredClone(d) })) }));
 const fs = { doc: (d, c, i) => i, collection: () => 0, where: () => 0, query: () => 0, onSnapshot: (q, f) => { dengar.push(f); hebah(); return () => dengar.splice(dengar.indexOf(f), 1); }, setDoc: async (i, d) => { tulisan++; DB[i] = structuredClone(d); hebah(); } }, FP = { fs, db: 0 };
