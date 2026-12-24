@@ -493,6 +493,14 @@ match /nowsihat_klien/{pid} {
       allow write: if false;
     }
 
+    // ===== myLifeEdu: adik-beradik main bersama. Satu dokumen setiap anak, ID = uid_anak. Hanya akaun sendiri =====
+    match /mle_bandar/{id} {
+      allow read: if login() && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow create, update: if bakalMilikSaya() && id.matches(request.auth.uid + '_.+')
+        && (resource == null || resource.data.owner_uid == request.auth.uid);
+      allow delete: if milikSaya();
+    }
+
     // ===== JomSolat (jomsolat.familipintar.com) =====
     // Anak guna log masuk tanpa nama (anonymous). Ibu bapa pautkan melalui kod 6 digit (tamat 15 minit).
     function jsIb(k) { return get(/databases/$(database)/documents/jomsolat_ibubapa/$(k)).data; }

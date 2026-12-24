@@ -184,6 +184,26 @@ export function bagiMakAyah(s, a) {   // sekali sehari menambah sedikit kesihata
   s.bakti += a; if (s.baktiHari !== s.hari) { s.baktiHari = s.hari; s.sihat = apit(s.sihat + 3, 0, 100); } return '';
 }
 
+// ---------------- KHIDMAT IBU BAPA: 3 tugas sehari di rumah mak ayah ----------------
+export const KHIDMAT = {
+  teh:     { nama: 'Buat air teh', ikon: '🍵', nota: 'Ayah baru balik kerja. Dia dahaga.' },
+  sapu:    { nama: 'Sapu lantai', ikon: '🧹', nota: 'Ada habuk di 5 tempat dalam rumah.' },
+  urut:    { nama: 'Urut bahu ayah', ikon: '💆', nota: 'Bahu ayah lenguh.' },
+  siram:   { nama: 'Siram pokok bunga', ikon: '🪴', nota: '5 pasu di depan rumah.' },
+  pinggan: { nama: 'Basuh pinggan', ikon: '🍽️', nota: 'Sinki dah penuh.' },
+  barang:  { nama: 'Beli barang dapur', ikon: '🛒', nota: 'Mak bagi senarai dan duit. Beli di Pasar Mini.' }
+};
+export const HADIAH_KHIDMAT = { satu: 10, semua: 20, bersama: 5, kasih: 12, istimewa: 200, jam: .25 };   // RM; kasih = isi bar Hati mak ayah (penuh 100)
+export const tugasKhidmat = s => { const k = Object.keys(KHIDMAT), h = s.hari - 1; return [0, 2, 3].map(i => k[(h + i) % k.length]); };
+export const siapHariIni = s => s.khidmat && s.khidmat.hari === s.hari ? s.khidmat.siap : {};
+export function siapKhidmat(s, k, bersama) {
+  if (!tugasKhidmat(s).includes(k) || siapHariIni(s)[k]) return null; const H = HADIAH_KHIDMAT;
+  s.khidmat = { hari: s.hari, siap: { ...siapHariIni(s), [k]: 1 } }; s.khidmatJum = (s.khidmatJum || 0) + 1; s.kasih = (s.kasih || 0) + H.kasih; s.sihat = apit(s.sihat + 2, 0, 100);
+  const semua = tugasKhidmat(s).every(x => s.khidmat.siap[x]), istimewa = s.kasih >= 100; if (istimewa) { s.kasih -= 100; s.anakBaik = (s.anakBaik || 0) + 1; }
+  const hadiah = H.satu + (bersama ? H.bersama : 0) + (semua ? H.semua : 0) + (istimewa ? H.istimewa : 0); terima(s, hadiah, 'Hadiah', 'Khidmat mak ayah');
+  return { hadiah, semua, istimewa, bersama: !!bersama, lepas: lalu(s, H.jam) };
+}
+
 // ---------------- SENAMAN DAN TAMAN: percuma, setiap jenis sekali sehari tambah sihat ----------------
 export const SENAMAN = {
   jalan:   { nama: 'Brisk walk', nota: 'Jalan pantas 150 meter keliling bandar.', jarak: 150, sihat: 6, kenyang: 3 },
