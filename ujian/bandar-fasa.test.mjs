@@ -1,6 +1,6 @@
 // node ujian/bandar-fasa.test.mjs
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=7';
+import * as E from '../app/bandar-ekonomi.js?v=8';
 import * as F from '../app/bandar-fasa.js';
 import { BANK, ambil } from '../app/bandar-soalan.js';
 let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -33,7 +33,7 @@ console.log(main(.2, { laluan: 'tvet', kursus: 'automotif', uni: 'awam', biaya: 
 let s = F.mulaHidup({}, 12); s.hariFasa = 4; E.tidur(s, true, r); assert(F.lompat(s).spmBelum); assert.equal(s.hariFasa, 4);
 F.tamatSPM(s, {}); assert.equal(s.spm.bm, 18); assert.equal(F.kredit(s), 0); assert(!F.bolehLaluan(s, 'diploma')); assert(F.bolehLaluan(s, 'tvet'));
 assert(E.halangMohon(s, 'kerja')); F.terusKerja(s); assert(E.halangMohon(s, 'bank')); assert.equal(E.halangMohon(s, 'kerja'), '');
-const nb = E.nilaiBersih(s); s.hutangBelajar = 25; for (let i = 0; i < 3; i++) F.lompat(s); assert.equal(s.hutangBelajar, 0); assert.equal(E.nilaiBersih(s), nb - 25);
-// fasa pekerja: laporan minggu keluar tepat 7 hari selepas mula
-s = F.mulaHidup({}, 12); s.hari = 11; s.spm = { bm: 60, bi: 60, mt: 60, sn: 60, sj: 60, pi: 60 }; F.terusKerja(s); let hari = 0, L; do { s.sihat = 100; L = E.tidur(s, true, r); F.lompat(s); hari++; } while (!L.minggu); assert.equal(hari, 7); assert.equal(L.minggu.no, 1);
+const nb = E.nilaiBersih(s); s.hutangBelajar = 125; for (let i = 0; i < 3; i++) F.lompat(s); assert.equal(s.hutangBelajar, 0); assert.equal(E.nilaiBersih(s), nb - 125);
+// fasa pekerja: laporan keluar setiap 2 malam selepas mula
+s = F.mulaHidup({}, 12); s.hari = 11; s.spm = { bm: 60, bi: 60, mt: 60, sn: 60, sj: 60, pi: 60 }; F.terusKerja(s); let hari = 0, L; do { s.sihat = 100; L = E.tidur(s, true, r); F.lompat(s); hari++; } while (!L.minggu); assert.equal(hari, 2); assert.equal(L.minggu.no, 1);
 console.log(bil, 'soalan. LULUS fasa');

@@ -90,6 +90,7 @@ export function baru(watak, tinggal = 'bilik') {   // hari pertama bermula pukul
     log: [], minggu: mingguBaru(modal), siap: {}
   };
 }
+export const bekerja = s => !s.fasa || s.fasa === 'kerja' || s.fasa === 'ibubapa';   // fasa yang boleh kerja penuh, beli rumah dan kereta
 export function mingguBaru(mula) { return { mula, masuk: {}, keluar: {}, untungBank: 0, solat: 0 }; }
 
 export function nilaiLabur(s, k) {
@@ -97,8 +98,8 @@ export function nilaiLabur(s, k) {
   return Object.keys(s.labur).reduce((j, x) => j + nilaiLabur(s, x), 0);
 }
 export const nilaiKereta = s => s.kereta ? s.kereta.nilai : 0;
-export function harta(s) { return s.tunai + s.simpan + nilaiLabur(s) + s.nilaiRumah + nilaiKereta(s); }
-export function hutang(s) { return s.baki + s.tunggakan + (s.hutangBelajar || 0); }
+export function harta(s) { return s.tunai + s.simpan + nilaiLabur(s) + s.nilaiRumah + nilaiKereta(s) + (s.tabungAnak || 0); }
+export function hutang(s) { return s.baki + s.tunggakan + (s.hutangBelajar || 0) + (s.riba || 0); }
 export function nilaiBersih(s) { return harta(s) - hutang(s); }
 export function milik(s) { return !!RUMAH[s.rumah].harga; }
 
@@ -233,10 +234,10 @@ function malamPet(s, L) {
 
 // ---------------- KERJA ----------------
 export function pangkat(s, k = s.kerja) { let p = 0; PANGKAT.forEach((x, i) => { if ((s.lulus[k] || 0) >= x.perlu) p = i; }); return p; }
-export function gaji(s, k = s.kerja) { const p = PANGKAT[pangkat(s, k)], K = KERJA[k]; return { asas: K.asas + p.asas + (s.gajiLayak || 0), betul: K.betul + p.betul }; }
+export function gaji(s, k = s.kerja) { const p = PANGKAT[pangkat(s, k)], K = KERJA[k]; const f = K.kerjaya && s.layak === 'diploma' ? .85 : 1; return { asas: bulat((K.asas + p.asas) * f) + (K.kerjaya ? 0 : s.gajiLayak || 0), betul: K.betul + p.betul }; }
 export const hadSyif = s => s.fasa === 'uni' ? 1 : SYIF.had;
 export function halangMohon(s, k) {   // sekolah: tiada kerja; uni: sambilan; bank: perlu diploma atau ijazah
-  if (s.fasa === 'sekolah') return 'Kamu masih sekolah. Fokus SPM dulu.'; if (k === 'bank' && s.fasa === 'uni') return 'Bank tiada kerja sambilan.'; if (k === 'bank' && s.fasa === 'kerja' && !['diploma', 'ijazah'].includes(s.layak)) return 'Bank perlukan diploma atau ijazah.'; return '';
+  if (s.fasa === 'sekolah') return 'Kamu masih sekolah. Fokus SPM dulu.'; if (k === 'bank' && s.fasa === 'uni') return 'Bank tiada kerja sambilan.'; if (k === 'bank' && bekerja(s) && s.fasa && !['diploma', 'ijazah'].includes(s.layak)) return 'Bank perlukan diploma atau ijazah.'; return '';
 }
 export function mulaKerja(s, k) { s.kerja = k; s.mohon = ''; s.siap.kerja = true; }
 export function halangKerja(s) {
@@ -252,7 +253,7 @@ export function tamatSyif(s, betul) {
   const lama = pangkat(s), g = gaji(s), K = KERJA[s.kerja], jum = g.asas + g.betul * betul;
   terima(s, jum, 'Gaji', 'Syif ' + K.nama);
   const lepas = lalu(s, SYIF.jam); s.kenyang = apit(s.kenyang - 6, 0, 100);
-  s.syif++; if (betul >= SYIF.lulus) s.lulus[s.kerja]++;
+  s.syif++; if (betul >= SYIF.lulus) s.lulus[s.kerja] = (s.lulus[s.kerja] || 0) + 1;
   let percuma = ''; if (K.bonus) { percuma = perluMakan(s) ? waktuKini(s) : ''; kesanMakan(s, { kenyang: 30, sihat: 2 }); }
   const kini = pangkat(s);
   return { gaji: jum, lepas, percuma, makan: !!K.bonus, naik: kini > lama ? PANGKAT[kini].nama : '' };
@@ -343,7 +344,7 @@ export function jualRumah(s) {
 function gauss(r) { return apit(Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185 * r()), -2.5, 2.5); }
 export function skorMinggu(s) {
   const beza = nilaiBersih(s) + s.minggu.untungBank - s.minggu.mula;
-  const duit = bulat(apit(15 + beza / 40, 0, 50)), badan = bulat(s.sihat * .3), bil = s.tunggakan ? 0 : 20;
+  const duit = bulat(apit(15 + beza / (s.fasa ? 14 : 40), 0, 50)), badan = bulat(s.sihat * .3), bil = s.tunggakan ? 0 : 20;
   return { beza, duit, badan, bil, jumlah: duit + badan + bil };
 }
 // diRumah=false: tertidur di luar, rehat separuh. Pulangkan laporan untuk dipaparkan.
@@ -354,7 +355,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
   if (nilaiLabur(s)) s.hariLabur++;
   L.solat = bilSolat(s); malamPet(s, L);   // baki hari tetap berlalu: tidur awal tanpa makan tidak menjimatkan
   if (s.tunggakan && s.tunai) L.jelas = bayarTunggakan(s);
-  if (R.sewa && (!s.fasa || s.fasa === 'kerja')) L.bayar.push(wajib(s, R.sewa, 'Rumah', { bilik: 'Sewa bilik', hotel: 'Bilik hotel' }[s.rumah] || 'Sewa rumah'));
+  if (R.sewa && bekerja(s)) L.bayar.push(wajib(s, R.sewa, 'Rumah', { bilik: 'Sewa bilik', hotel: 'Bilik hotel' }[s.rumah] || 'Sewa rumah'));
   if (s.baki) { const a = Math.min(s.ansuran, s.baki); s.baki -= a; L.bayar.push(wajib(s, a, 'Rumah', 'Ansuran rumah')); if (!s.baki) { s.ansuran = 0; L.langsai = true; } }
   if (s.nilaiRumah) s.nilaiRumah += R.naik;
   const pengsan = s.sihat <= 0;
@@ -369,13 +370,14 @@ export function tidur(s, diRumah = true, r = Math.random) {
     x.sejarah.push(x.harga); if (x.sejarah.length > 14) x.sejarah.shift();
   });
   const hk = s.hari - (s.hariKerja || 1) + 1;   // minggu dikira dari hari pertama fasa pekerja
-  if ((!s.fasa || s.fasa === 'kerja') && hk % 7 === 0) {
+  const kala = s.fasa ? 2 : 7;   // laporan dan bil: setiap 2 malam dalam fasa kehidupan
+  if (bekerja(s) && hk % kala === 0) {
     if (R.bil) L.bayar.push(wajib(s, R.bil + Math.floor(r() * 30), 'Bil', 'Bil air dan elektrik'));
     if (s.kereta) { L.bayar.push(wajib(s, KERETA[s.kereta.jenis].cukai, 'Kereta', 'Cukai jalan dan insurans')); L.susut = bulat(s.kereta.nilai * SUSUT.minggu); s.kereta.nilai -= L.susut; s.minggu.keluar['Susut nilai'] = (s.minggu.keluar['Susut nilai'] || 0) + L.susut; }
     L.hibah = Math.floor(s.simpan * (.005 + r() * .01));
     if (L.hibah) { s.simpan += L.hibah; catat(s, L.hibah, 'Hibah', 'Hibah bank'); }
     const k = skorMinggu(s);
-    L.minggu = { no: hk / 7, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
+    L.minggu = { no: hk / kala, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
     s.minggu = mingguBaru(nilaiBersih(s));
   }
   s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;

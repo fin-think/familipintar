@@ -111,6 +111,7 @@ const putar = a => new T.LatheGeometry(a.map(([x, y]) => new T.Vector2(x, y)), 1
 const BADAN = putar([[0, -.34], [.3, -.33], [.5, -.22], [.6, 0], [.61, .25], [.55, .6], [.42, .88], [.24, 1.02], [0, 1.05]]);
 const KAIN = putar([[0, -.8], [.7, -.8], [.74, -.76], [.69, -.5], [.63, -.1], [.6, .18], [0, .2]]);
 const SAMPING = putar([[0, -.3], [.63, -.26], [.645, 0], [.62, .18], [0, .2]]);
+const TUDUNG = putar([[.4, -.46], [.76, -.5], [.78, -.42], [.71, -.24], [.62, -.06], [.52, .06], [.4, .16]]);
 const matWatak = new T.MeshPhongMaterial({ vertexColors: true, specular: '#3a3a3a', shininess: 45 });   // kilat lembut macam mainan
 // Gaya kartun Famili Pintar: kepala bulat besar, badan lembut, pipi merah
 export function binaWatak(w) {
@@ -132,7 +133,7 @@ export function binaWatak(w) {
   const tangan = [-1, 1].map(a => { const p = new T.Group(); p.position.set(a * .52, .7, 0); p.userData.y = 1; const b = new Bina(); bola(b, a * .04, -.29, 0, .185, .42, .195, w.baju); bola(b, a * .05, -.72, .02, .17, .17, .17, w.kulit, 1); siap(b, p); atas.add(p); return p; });
   const kep = new T.Group(); kep.position.y = .93; kep.scale.setScalar(1.24); atas.add(kep);
   { const b = new Bina(), k = w.kulit, Y = .46, wr = w.warnaRambut, kw = w.warnaKepala, gl = '#262b38'; b.g(BOLA_H, .66, .62, .62, 0, Y, 0, k);
-    if (w.kepala === 'tudung') { b.g(BOLA_H, .755, .74, .726, 0, Y, -.15, kw); bola(b, 0, -.06, -.04, .74, .44, .62, kw); if (w.telekung) { bola(b, 0, -.28, -.06, .58, .52, .44, kw); } else bola(b, 0, -.2, .06, .6, .4, .56, kw); }
+    if (w.kepala === 'tudung') { b.g(BOLA_H, .755, .74, .726, 0, Y, -.15, kw); b.g(TUDUNG, 1, w.telekung ? 1.5 : 1, .84, 0, w.telekung ? .02 : 0, 0, kw); }
     else {
       for (const a of [-1, 1]) bola(b, a * .66, Y - .03, 0, .1, .14, .1, k, 1);
       const R = w.rambut, tutup = w.kepala !== 'tiada';
@@ -222,14 +223,14 @@ export function binaKereta(jenis, w) {
 // ---------------- DUNIA ----------------
 const BANGUNAN = { // pusat bangunan; pintu di sisi selatan (+z)
   rumah: { x: -20, z: -19, nama: 'Rumah' }, bank: { x: 20, z: -19, nama: 'Bank Bandar' },
-  parents: { x: -41, z: -19, nama: 'Rumah Mak Ayah' }, hotel: { x: 41, z: -19, nama: 'Hotel' }, masjid: { x: 0, z: -19, nama: 'Masjid' }, haiwan: { x: 41, z: 7, nama: 'Kedai Haiwan' }, kereta: { x: 0, z: 29, nama: 'Kedai Kereta' }, sekolah: { x: -41, z: 29, nama: 'Sekolah' }, uni: { x: 20, z: 29, nama: 'Universiti' },
+  parents: { x: -41, z: -19, nama: 'Rumah Mak Ayah' }, hotel: { x: 41, z: -19, nama: 'Hotel' }, masjid: { x: 0, z: -19, nama: 'Masjid' }, haiwan: { x: 41, z: 7, nama: 'Kedai Haiwan' }, kereta: { x: 0, z: 29, nama: 'Kedai Kereta' }, sekolah: { x: -41, z: 29, nama: 'Sekolah' }, uni: { x: 20, z: 29, nama: 'Universiti' }, klinik: { x: -20, z: 29, nama: 'Klinik' }, pejabat: { x: 0, z: 51, nama: 'Pejabat' }, dewan: { x: -20, z: 51, nama: 'Dewan' },
   kerja: { x: -20, z: 7, nama: 'Pasar Mini' }, makan: { x: 20, z: 7, nama: 'Kedai Makan' }
 };
 export const NAMA = Object.fromEntries(Object.entries(BANGUNAN).map(([k, v]) => [k, v.nama]));
-const BILIK = { rumah: 200, bank: 240, kerja: 280, makan: 320, parents: 360, hotel: 400, masjid: 440, haiwan: 480, kereta: 520, sekolah: 560, uni: 600 };
+const BILIK = { rumah: 200, bank: 240, kerja: 280, makan: 320, parents: 360, hotel: 400, masjid: 440, haiwan: 480, kereta: 520, sekolah: 560, uni: 600, klinik: 640, pejabat: 680, dewan: 720 };
 const TITIK_SOLAT = { rumah: [-2.4, 1.8], parents: [-2.6, 2.2], hotel: [1.6, 2.2], uni: [2.6, 2.6], masjidL: [0, -1.2], masjidP: [0, 2.2] }; // kedudukan x bahagian dalam
-export const PETA = { bangunan: BANGUNAN, jalanZ: [-8, 18, 40], jalanX: [-30, -9, 9, 30], stesen: [41, 29], utara: -35, selatan: 49, tapak: [['Klinik', -20, 29]], padang: [-41, 6] };
-const HAD = 33, HADX = 50, HADS = 47;   // HADS = sempadan selatan. separuh saiz bandar (z, x). Untuk besarkan bandar: naikkan nilai ini dan tambah jalan + BANGUNAN
+export const PETA = { bangunan: BANGUNAN, jalanZ: [-8, 18, 40, 62], jalanX: [-30, -9, 9, 30], stesen: [41, 29], taman: [20, 51], utara: -35, selatan: 71, tapak: [], padang: [-41, 6] };
+const HAD = 33, HADX = 50, HADS = 69;   // HADS = sempadan selatan. separuh saiz bandar (z, x). Untuk besarkan bandar: naikkan nilai ini dan tambah jalan + BANGUNAN
 
 // ikut: kamera melekat pada arah watak (tanda = arah pusing kiri/kanan)
 const PANDANG = [{ id: 'belakang', nama: 'Belakang' }, { id: 'depan', nama: 'Depan', ikut: 1 }, { id: 'mata', nama: 'Mata watak', ikut: -1 }, { id: 'jauh', nama: 'Jauh' }, { id: 'atas', nama: 'Dari atas' }];
@@ -247,11 +248,11 @@ export function ciptaDunia(canvas) {
 
   // --- tanah, jalan, plaza ---
   const B = new Bina(), C = new Bina();
-  B.k(190, .5, 180, 0, -.56, 8, '#7cb557'); B.k(HADX * 2 + 3, .06, HAD + HADS + 3, 0, -.07, (HADS - HAD) / 2, '#8ac662');
+  B.k(190, .5, 205, 0, -.56, 19, '#7cb557'); B.k(HADX * 2 + 3, .06, HAD + HADS + 3, 0, -.07, (HADS - HAD) / 2, '#8ac662');
   const jalan = '#6d7480', kaki5 = '#d9d2c1';
-  for (const z of [-8, 18, 40]) { B.k(103, .04, 7.4, 0, 0, z, kaki5); B.k(103, .04, 5, 0, .02, z, jalan); for (let x = -48; x <= 48; x += 4) if (Math.abs(Math.abs(x) - 9) > 2.5 && Math.abs(Math.abs(x) - 30) > 2.5) B.k(1.6, .02, .18, x, .055, z, '#f3f0e4'); }
-  for (const x of [-30, -9, 9, 30]) { B.k(7.4, .035, 83, x, 0, 7, kaki5); B.k(5, .04, 83, x, .021, 7, jalan); for (let z = -31; z <= 45; z += 4) if (Math.abs(z + 8) > 4 && Math.abs(z - 18) > 4 && Math.abs(z - 40) > 4) B.k(.18, .02, 1.6, x, .056, z, '#f3f0e4'); }
-  for (const z of [-8, 18, 40]) for (const x of [-30, -9, 9, 30]) for (let i = -2; i <= 2; i++) B.k(.5, .02, 1.6, x + i * .95, .066, z + 3.4, '#ffffff');
+  for (const z of [-8, 18, 40, 62]) { B.k(103, .04, 7.4, 0, 0, z, kaki5); B.k(103, .04, 5, 0, .02, z, jalan); for (let x = -48; x <= 48; x += 4) if (Math.abs(Math.abs(x) - 9) > 2.5 && Math.abs(Math.abs(x) - 30) > 2.5) B.k(1.6, .02, .18, x, .055, z, '#f3f0e4'); }
+  for (const x of [-30, -9, 9, 30]) { B.k(7.4, .035, 105, x, 0, 18, kaki5); B.k(5, .04, 105, x, .021, 18, jalan); for (let z = -31; z <= 67; z += 4) if (Math.abs(z + 8) > 4 && Math.abs(z - 18) > 4 && Math.abs(z - 40) > 4 && Math.abs(z - 62) > 4) B.k(.18, .02, 1.6, x, .056, z, '#f3f0e4'); }
+  for (const z of [-8, 18, 40, 62]) for (const x of [-30, -9, 9, 30]) for (let i = -2; i <= 2; i++) B.k(.5, .02, 1.6, x + i * .95, .066, z + 3.4, '#ffffff');
   B.k(10.4, .05, 18.4, 0, 0, 5, '#e6dcc4'); for (let i = -2; i <= 2; i++) for (let j = -4; j <= 4; j++) if ((i + j) % 2) B.k(1.98, .02, 1.98, i * 2.05, .045, 5 + j * 2.03, '#dccfb0');
   // pancuran
   B.s(2.5, .42, 0, 0, 4, '#d6ccb5'); B.g(new T.TorusGeometry(2.35, .2, 8, 28).rotateX(Math.PI / 2).toNonIndexed(), 1, 1, 1, 0, .46, 4, '#e4dbc6'); C.s(2.2, .05, 0, .42, 4, '#5cc3e6'); B.s(.38, 1.3, 0, .3, 4, '#d6ccb5'); B.bola(1.05, .3, 1.05, 0, 1.52, 4, '#e4dbc6'); C.s(.86, .06, 0, 1.76, 4, '#7fd4ef'); C.bola(.2, .34, .2, 0, 2.02, 4, '#c9eefa'); hal('bandar', 0, 4, 4.4, 4.4, 1);
@@ -263,12 +264,12 @@ export function ciptaDunia(canvas) {
     hal('bandar', x, z, .6, .6, 0); };
   // semak dan bunga di tepi jalan
   for (let i = 0; i < 34; i++) { const x = ((i * 37) % 97) - 48, z = [-12.6, -3.4, 13.4, 22.8][i % 4]; if ([-30, -9, 9, 30].some(j => Math.abs(x - j) < 5) || Math.abs(x) < 7 || [-41, -20, 20, 41].some(j => Math.abs(x - j) < 3.4)) continue; B.bola(.5, .38, .45, x, .25, z, '#58a850'); B.bola(.36, .3, .34, x + .45, .2, z + .1, '#68b85e'); for (let k = 0; k < 3; k++) B.g(BOLA_K, .09, .09, .09, x - .25 + k * .3, .58 - k * .06, z + .2, ['#f7a8c4', '#ffd45e', '#ffffff'][(i + k) % 3]); }
-  [[-49, -13], [-49, 0], [-13, -28], [13, -28], [49, -13], [49, 12], [-49, 13], [-49, 24], [-34, 34], [-13.6, 1], [13.6, 1], [49, 0], [36, 0], [-26, 0], [26, 0]].forEach((p, i) => pokok(p[0], p[1], 0));
+  [[-49, -13], [-49, 0], [-13, -28], [13, -28], [49, -13], [49, 12], [-49, 13], [-49, 24], [-34, 34], [-46, 48], [-38, 53], [-42, 57], [46, 48], [38, 53], [43, 57], [-49, 66], [49, 66], [-13.6, 1], [13.6, 1], [49, 0], [36, 0], [-26, 0], [26, 0]].forEach((p, i) => pokok(p[0], p[1], 0));
   [[-4.6, 13], [4.6, 13], [-4.6, -3], [4.6, -3], [-24, -31], [24, -31], [0, -31], [-48, -31], [48, -31], [-26, 24], [26, 24], [-47, 45], [47, 45]].forEach(p => pokok(p[0], p[1], 1));
-  for (let i = 0; i < 64; i++) { const s = i % 2 ? 1 : -1, f = (i >> 2) / 15 - .5, u = 5 + (i * 7 % 5) * 1.6; const [x, z] = i % 4 < 2 ? [f * 124, s > 0 ? HADS + u : -HAD - u] : [s * (HADX + u), f * 98 + 7]; const s2 = 1.7 + i % 3 * .35; B.bola(s2, s2 * .95, s2, x, s2 * .7, z, i % 3 ? '#55a54e' : '#68b85e'); B.bola(s2 * .7, s2 * .65, s2 * .7, x + s2 * .7, s2 * .5, z + .5, '#5fb057'); }
-  for (const [x, z, r] of [[-70, -58, 22], [-34, -66, 26], [8, -68, 24], [48, -62, 27], [82, -40, 20], [-84, -22, 20], [-86, 20, 18], [86, 14, 20], [-50, 76, 20], [0, 82, 24], [52, 76, 20]]) B.bola(r, r * .42, r * .8, x, -1, z, x % 4 ? '#7cbd62' : '#8ac86c');
+  for (let i = 0; i < 64; i++) { const s = i % 2 ? 1 : -1, f = (i >> 2) / 15 - .5, u = 5 + (i * 7 % 5) * 1.6; const [x, z] = i % 4 < 2 ? [f * 124, s > 0 ? HADS + u : -HAD - u] : [s * (HADX + u), f * 120 + 18]; const s2 = 1.7 + i % 3 * .35; B.bola(s2, s2 * .95, s2, x, s2 * .7, z, i % 3 ? '#55a54e' : '#68b85e'); B.bola(s2 * .7, s2 * .65, s2 * .7, x + s2 * .7, s2 * .5, z + .5, '#5fb057'); }
+  for (const [x, z, r] of [[-70, -58, 22], [-34, -66, 26], [8, -68, 24], [48, -62, 27], [82, -40, 20], [-84, -22, 20], [-86, 20, 18], [86, 14, 20], [-50, 98, 20], [0, 104, 24], [52, 98, 20], [-88, 60, 20], [88, 58, 20]]) B.bola(r, r * .42, r * .8, x, -1, z, x % 4 ? '#7cbd62' : '#8ac86c');
   // lampu jalan
-  for (const x of [-34.4, -13.2, 13.2, 34.4]) for (const z of [-3.6, 13.6, 35.6]) { B.s(.09, 3.3, x, 0, z, '#5b616c'); B.s(.24, .2, x, 0, z, '#5b616c'); C.bola(.32, .32, .32, x, 3.5, z, '#fff0b8'); B.g(KUBAH, .34, .2, .34, x, 3.68, z, '#5b616c'); hal('bandar', x, z, .3, .3, 0); }
+  for (const x of [-34.4, -13.2, 13.2, 34.4]) for (const z of [-3.6, 13.6, 35.6, 57.6]) { B.s(.09, 3.3, x, 0, z, '#5b616c'); B.s(.24, .2, x, 0, z, '#5b616c'); C.bola(.32, .32, .32, x, 3.5, z, '#fff0b8'); B.g(KUBAH, .34, .2, .34, x, 3.68, z, '#5b616c'); hal('bandar', x, z, .3, .3, 0); }
 
   const tanda = (teks, x, y, z, w, h, latar, warna, induk = bandar) => { const p = papan(teks, w, h, latar, warna); p.position.set(x, y, z); induk.add(p); return p; };
   const tingkap = (x, y, z, w, h) => { B.k(w + .24, h + .24, .1, x, y - .12, z, '#ffffff'); C.k(w, h, .1, x, y, z + .04, '#a9dcee'); };
@@ -282,7 +283,7 @@ export function ciptaDunia(canvas) {
   { const { x, z } = BANGUNAN.makan; B.k(12, .2, 9, x, 0, z, '#d8d2c4'); B.k(11, 3.9, 6.4, x, .2, z - 1.2, '#ffe08a'); B.bumbung(12.8, 2.3, 9.6, x, 4.1, z - .2, '#c2452d'); for (const a of [-5.4, 5.4]) B.k(.26, 4, .26, x + a, .1, z + 4, '#8a5f3a');
     B.k(2.2, 2.8, .2, x, .2, z + 2, '#6b3b1f'); tingkap(x - 3.5, 1.1, z + 2, 2.6, 1.6); tingkap(x + 3.5, 1.1, z + 2, 2.6, 1.6); for (const a of [-4, 4]) { B.s(.7, .1, x + a, .95, z + 3.6, '#fffdf6'); B.k(.14, .8, .14, x + a, .2, z + 3.6, '#4b4f57'); } tanda('KEDAI MAKAN', x, 4.42, z + 4.66, 6, .8, '#7a2c18', '#ffe08a'); hal('bandar', x, z - .8, 12, 7.4, 6); hal('bandar', x - 4, z + 3.6, 1.6, 1.6, 1); hal('bandar', x + 4, z + 3.6, 1.6, 1.6, 1); }
   // --- tapak akan datang ---
-  for (const [n, x, z] of [['KLINIK', -20, 29]]) {
+  for (const [n, x, z] of []) {
     B.k(12, .08, 8, x, 0, z, '#cdb083'); for (let i = -2; i <= 2; i++) { B.k(.2, 1.1, .2, x + i * 2.9, 0, z + 3.9, '#f2b134'); B.k(.2, 1.1, .2, x + i * 2.9, 0, z - 3.9, '#f2b134'); }
     for (const s of [-3.9, 3.9]) { B.k(11.8, .22, .1, x, .75, z + s, '#f2b134'); B.k(11.8, .22, .1, x, .35, z + s, '#ffffff'); } for (const s of [-5.8, 5.8]) { B.k(.1, .22, 7.8, x + s, .75, z, '#f2b134'); B.k(.1, .22, 7.8, x + s, .35, z, '#ffffff'); }
     B.kon(1.5, 1.2, x - 3.4, .05, z - 1, '#b58d55'); B.k(1.8, .5, .9, x + 3.4, .05, z - 1, '#c2553b'); B.k(1.2, .5, .9, x + 3.4, .55, z - 1, '#c2553b'); B.k(.16, 2.4, .16, x - 1.7, 0, z + 2, '#8a5f3a'); B.k(.16, 2.4, .16, x + 1.7, 0, z + 2, '#8a5f3a');
@@ -314,6 +315,16 @@ export function ciptaDunia(canvas) {
   // --- Universiti ---
   { const { x, z } = BANGUNAN.uni; B.k(13, .3, 10, x, 0, z, '#d8d2c4'); B.k(12, 5, 6.6, x, .3, z - 1.2, '#f3ead9'); B.k(12.4, .6, 7, x, 5.3, z - 1.2, '#7a3b5e'); B.bumbung(7, 2.1, 7.6, x, 5.7, z - .8, '#7a3b5e'); for (const a of [-2.8, -1.4, 1.4, 2.8]) B.s(.28, 4.6, x + a, .3, z + 3.1, '#fffdf6'); B.k(6.8, .7, 2, x, 4.9, z + 2.9, '#fffdf6'); B.k(2, 2.9, .2, x, .3, z + 2.2, '#5a2a45');
     for (const a of [-4.8, 4.8]) { tingkap(x + a, 1, z + 2.15, 1.7, 1.5); tingkap(x + a, 3.3, z + 2.15, 1.7, 1.3); } B.k(2.2, 4, 2.2, x, 7.2, z - 1.6, '#f3ead9'); B.g(KON, 1.9, 1.7, 1.9, x, 12, z - 1.6, '#7a3b5e'); C.g(BULAT, .7, .1, .7, x, 9.7, z - .46, '#fffdf6', 0, Math.PI / 2); B.k(.08, .5, .06, x, 9.7, z - .38, '#33363c'); B.k(.34, .08, .06, x + .14, 9.68, z - .38, '#33363c'); tanda('UNIVERSITI', x, 5.25, z + 3.93, 5.2, .56, '#7a3b5e'); hal('bandar', x, z - 1, 12.4, 7, 8); for (const a of [-2.8, -1.4, 1.4, 2.8]) hal('bandar', x + a, z + 3.1, .5, .5, 0); }
+  // --- Klinik ---
+  { const { x, z } = BANGUNAN.klinik; B.k(12, .2, 9, x, 0, z, '#d8d2c4'); B.k(11, 4.4, 7, x, .2, z - .8, '#ffffff'); B.k(11.4, .5, 7.4, x, 4.6, z - .8, '#3fae9a'); B.k(2.3, 2.8, .2, x, .2, z + 2.7, '#8fd3cb'); for (const a of [-3.6, 3.6]) tingkap(x + a, 1.1, z + 2.7, 2.6, 1.6); tanda('KLINIK', x - .4, 3.9, z + 2.8, 3.4, .66, '#3fae9a'); B.k(.36, 1.2, .16, x + 2.7, 3.35, z + 2.82, '#3fae9a'); B.k(1.2, .36, .16, x + 2.7, 3.77, z + 2.84, '#3fae9a'); hal('bandar', x, z - .4, 12, 8, 5.5); }
+  // --- Pejabat ---
+  { const { x, z } = BANGUNAN.pejabat; B.k(12, .2, 9, x, 0, z, '#d8d2c4'); B.k(9.6, 12, 7, x, .2, z - .8, '#7fb6d9'); for (let i = 0; i < 5; i++) { B.k(9.9, .34, 7.3, x, 2.7 + i * 2.3, z - .8, '#f4f7fa'); if (i < 4) for (const a of [-3.3, -1.1, 1.1, 3.3]) C.k(1.7, 1.5, .1, x + a, 3.35 + i * 2.3, z + 2.75, '#c9ecf8'); } B.k(5, .3, 2.2, x, 2.9, z + 3.6, '#2b3a55'); B.k(2.6, 2.6, .2, x, .2, z + 2.75, '#2b3a55'); tanda('PEJABAT', x, 3.42, z + 3.9, 4, .62, '#2b3a55'); hal('bandar', x, z - .8, 10, 7.6, 12); }
+  // --- Dewan ---
+  { const { x, z } = BANGUNAN.dewan; B.k(13, .2, 10, x, 0, z, '#d8d2c4'); B.k(12, 4.2, 7.4, x, .2, z - .8, '#fbeee6'); B.bumbung(13.4, 3, 9.4, x, 4.3, z - .6, '#b8577f'); for (const a of [-2, 2]) B.s(.24, 3.6, x + a, .2, z + 3.9, '#ffffff'); B.k(5, .4, 2.6, x, 3.7, z + 3.6, '#ffffff'); B.k(2.4, 2.8, .2, x, .2, z + 3, '#8a3f5e'); for (const a of [-4.2, 4.2]) tingkap(x + a, 1.1, z + 3, 2, 1.7); for (const a of [-2, 2]) for (let i = 0; i < 4; i++) B.g(BOLA_K, .2, .2, .2, x + a + Math.cos(i * 1.6) * .22, 3.4, z + 4 + Math.sin(i * 1.6) * .22, ['#f7a8c4', '#ffffff', '#ffd45e', '#f7a8c4'][i]); tanda('DEWAN', x, 3.92, z + 4.93, 3, .5, '#8a3f5e'); hal('bandar', x, z - .8, 12.2, 7.8, 6); }
+  // --- Taman permainan ---
+  { const x = 20, z = 51; B.k(13, .06, 12, x, 0, z, '#f2d9a4'); B.k(2, .2, 2, x - 3, 2, z - 2, '#ee5d4a'); for (const a of [-.9, .9]) for (const d of [-.9, .9]) B.s(.1, 3.2, x - 3 + a, 0, z - 2 + d, '#4a8df0'); B.kon(1.7, 1.2, x - 3, 3.2, z - 2, '#ffc247'); B.g(plat(1.1, 3.6, .14, .3), 1, 1, 1, x - 3, 1.05, z + .5, '#ffc247', 0, -1.03); hal('bandar', x - 3, z - 1.2, 2.4, 4, 2);
+    for (const a of [-1.7, 1.7]) for (const d of [-.6, .6]) B.g(BULAT, .08, 3, .08, x + 3.2 + a, 1.45, z - 2 + d, '#3fae74', 0, d * .45); B.g(new T.CylinderGeometry(.08, .08, 3.6, 8).rotateZ(Math.PI / 2).toNonIndexed(), 1, 1, 1, x + 3.2, 2.85, z - 2, '#3fae74'); for (const a of [-.8, .8]) { for (const b of [-.3, .3]) B.k(.04, 2, .04, x + 3.2 + a + b, .8, z - 2, '#5b616c'); B.k(.8, .1, .4, x + 3.2 + a, .75, z - 2, '#ee5d4a'); } hal('bandar', x + 3.2, z - 2, 3.8, 1.2, 2); B.k(1.9, .12, .7, x + 3.5, .45, z + 3.4, '#a5713f'); B.k(1.5, .45, .5, x + 3.5, 0, z + 3.4, '#4b4f57'); tanda('TAMAN PERMAINAN', x, 3.1, z - 5.6, 4.6, .7, '#3fae74'); for (const a of [-1.6, 1.6]) B.k(.14, 3.2, .14, x + a, 0, z - 5.7, '#8a5f3a'); }
+  const zTaman = { id: 'taman', x: 20, z: 53.5, r: 3.4, label: 'Main di taman' }; zon.bandar.push(zTaman);
   // --- Stesen minyak ---
   { const x = 41, z = 29; B.k(12, .12, 9, x, 0, z, '#cfd3d6'); for (const a of [-4.2, 4.2]) { B.s(.24, 4, x + a, .1, z, '#ffffff'); hal('bandar', x + a, z, .6, .6, 5); } B.k(11, .8, 6.4, x, 4, z, '#3fae74'); B.k(11.1, .2, 6.5, x, 4.2, z, '#ffffff'); tanda('STESEN MINYAK', x, 4.42, z + 3.24, 5.4, .62, '#3fae74');
     for (const a of [-1.7, 1.7]) { B.k(1, 1.7, .7, x + a, .12, z, '#ee5d4a'); B.k(.7, .5, .1, x + a, 1.05, z + .36, '#dff3fb'); B.bola(.12, .3, .12, x + a + .55, 1, z + .1, '#33363c'); hal('bandar', x + a, z, 1.1, .8, 2); } }
@@ -343,7 +354,7 @@ export function ciptaDunia(canvas) {
   // --- bahagian dalam ---
   const dalam = {}, penjaga = []; let bakul = null;
   const NPC = (t, x, z, w) => { const o = binaWatak(w); o.scale.setScalar(.8); o.position.set(BILIK[t] + x, 0, z); dalam[t].add(o); penjaga.push(o); return o; };
-  for (const [t, dinding, lantai, alas] of [['rumah', '#f6e7cf', '#c79a63', '#e4572e'], ['bank', '#e3f1ee', '#e8e2d2', '#0f766e'], ['kerja', '#fbeed3', '#dcd6c8', '#e4572e'], ['makan', '#ffeab0', '#c98d5a', '#7a2c18'], ['parents', '#fbf0d8', '#c79a63', '#3f7a5a'], ['hotel', '#efe3cc', '#8c3b34', '#2b3a55'], ['masjid', '#f7f3e6', '#1f8a80', '#0f766e'], ['haiwan', '#e9f3fa', '#d9cdb8', '#8a4f9e'], ['kereta', '#e8eef4', '#c9ced4', '#2f6fde'], ['sekolah', '#fdf6e3', '#d9b98a', '#2f6fde'], ['uni', '#f3ead9', '#c9b08a', '#7a3b5e']]) {
+  for (const [t, dinding, lantai, alas] of [['rumah', '#f6e7cf', '#c79a63', '#e4572e'], ['bank', '#e3f1ee', '#e8e2d2', '#0f766e'], ['kerja', '#fbeed3', '#dcd6c8', '#e4572e'], ['makan', '#ffeab0', '#c98d5a', '#7a2c18'], ['parents', '#fbf0d8', '#c79a63', '#3f7a5a'], ['hotel', '#efe3cc', '#8c3b34', '#2b3a55'], ['masjid', '#f7f3e6', '#1f8a80', '#0f766e'], ['haiwan', '#e9f3fa', '#d9cdb8', '#8a4f9e'], ['kereta', '#e8eef4', '#c9ced4', '#2f6fde'], ['sekolah', '#fdf6e3', '#d9b98a', '#2f6fde'], ['uni', '#f3ead9', '#c9b08a', '#7a3b5e'], ['klinik', '#f2faf8', '#d5e6e2', '#3fae9a'], ['pejabat', '#eaf2f8', '#b9c4cf', '#2b3a55'], ['dewan', '#fdf1ec', '#d9a98a', '#8a3f5e']]) {
     const g = dalam[t] = new T.Group(); g.visible = false; S.add(g); const o = BILIK[t], b = new Bina(o, 0), c = new Bina(o, 0);
     b.k(40, .2, 34, 0, -.32, 0, '#33424a'); b.k(14, .2, 11, 0, -.2, 0, lantai); for (let i = -3; i <= 3; i++) b.k(.05, .01, 11, i * 2, 0, 0, gelap(lantai, .88));
     b.k(14.4, 4, .3, 0, 0, -5.6, dinding); b.k(.3, 4, 11.2, -7.1, 0, 0, gelap(dinding, .93)); b.k(.3, 4, 11.2, 7.1, 0, 0, gelap(dinding, .93)); b.k(14.4, .35, .36, 0, 0, -5.55, gelap(dinding, .7)); b.k(14.6, .16, .5, 0, 4, -5.6, gelap(dinding, .7));
@@ -369,11 +380,23 @@ export function ciptaDunia(canvas) {
     if (TITIK_SOLAT[t]) { const [x, z] = TITIK_SOLAT[t]; sejadah(x, z - .3, t === 'parents' ? '#8c3b34' : '#0f766e'); Z('solat', x, z, 'Solat', 1.2); }
     const meja = (x, z, w = '#a5713f') => { b.k(1.5, .1, .9, x, .82, z, w); for (const a of [-.6, .6]) b.k(.1, .82, .7, x + a, 0, z, '#6d7480'); b.k(.8, .45, .6, x, 0, z + .95, '#4a8df0'); hal(t, o + x, z + .3, 1.6, 1.8); };
     const mejaTulis = (x, z) => { b.k(1.2, .95, 1.9, x, 0, z, '#a5713f'); b.k(1.3, .08, 2, x, .95, z, '#c99a63'); b.k(.5, .1, .7, x, 1.03, z - .3, '#ee5d4a'); b.k(.5, .1, .7, x, 1.13, z - .3, '#4a8df0'); b.k(.55, .03, .4, x + .05, 1.03, z + .5, '#ffffff'); hal(t, o + x, z, 1.3, 2); };
+    if (t === 'klinik') {
+      kaunter(-3.6, 5, '#3fae9a', 'KAUNTER'); Z('rawat', -3.6, -1.2, 'Jumpa doktor', 2.2); NPC(t, -3.6, -3.8, { ...WATAK_LALAI.P, baju: '#f4f4f0', warnaKepala: '#3fae9a' });
+      b.k(2.2, .7, 4, 5.2, 0, -3, '#dfe6ea'); b.k(2, .26, 3.8, 5.2, .7, -3, '#ffffff'); b.k(1.3, .2, .7, 5.2, .95, -4.3, '#8fd3cb'); hal(t, o + 5.2, -3, 2.3, 4.1); mejaTulis(1.6, -3.4); Z('syif', 1.8, -1.4, 'Bilik doktor', 1.4); for (const x of [-5.8, -4.6, -3.4]) { b.k(.9, .5, .8, x, 0, 3, '#3fae9a'); b.k(.9, .8, .2, x, .4, 3.4, '#2f8c7c'); } hal(t, o - 4.6, 3.1, 3.4, 1);
+    }
+    if (t === 'pejabat') {
+      kaunter(0, 4, '#2b3a55', 'PENYAMBUT TETAMU'); Z('syif', 0, -1.2, 'Masuk kerja', 2.2); NPC(t, 0, -3.8, { ...WATAK_LALAI.P, baju: '#4a8df0', warnaKepala: '#2b3a55' });
+      for (const [x, z] of [[-5, -3], [5, -3], [-5, 1.4], [5, 1.4]]) { b.k(2.2, .1, 1.1, x, .85, z, '#e8dcc6'); for (const a of [-.95, .95]) b.k(.12, .85, .9, x + a, 0, z, '#6d7480'); b.k(.9, .6, .08, x, 1.05, z - .25, '#33363c'); c.k(.8, .5, .02, x, 1.1, z - .2, '#bfe6f5'); b.s(.3, .5, x, 0, z + .9, '#4a8df0'); hal(t, o + x, z + .2, 2.3, 1.7); } NPC(t, -5, -1.7, { ...WATAK_LALAI.L, baju: '#8a4f9e', kulit: PILIHAN.kulit[2] }).rotation.y = Math.PI;
+    }
+    if (t === 'dewan') {
+      b.k(7, .4, 2.6, 0, 0, -4.2, '#f7dfe6'); hal(t, o, -4.3, 7.1, 2.6); b.k(6, 2.8, .2, 0, .4, -5.35, '#f7a8c4'); b.k(2.8, .7, 1, 0, .4, -4.6, '#ffffff'); b.k(2.8, 1.1, .3, 0, .9, -5.05, '#e8c765'); for (const x of [-2.6, 2.6]) for (let i = 0; i < 9; i++) b.g(BOLA_K, .24, .24, .24, x + Math.cos(i * 2.4) * .3, 1 + i * .26, -4.9 + Math.sin(i * 2.4) * .24, ['#ffffff', '#f48fb1', '#ffd45e'][i % 3]); Z('kahwin', 0, -1.6, 'Rancang perkahwinan', 2.4);
+      for (const x of [-4.8, 4.8]) for (const z of [-.6, 2.8]) { b.s(1, .1, x, .85, z, '#ffffff'); b.s(.12, .85, x, 0, z, '#e8c765'); b.g(BOLA_K, .22, .2, .22, x, 1.1, z, '#f48fb1'); for (const a of [-1.4, 1.4]) b.s(.32, .5, x + a, 0, z, '#e8c765'); hal(t, o + x, z, 1.8, 1.8); } NPC(t, 2.6, -2.2, { ...WATAK_LALAI.P, emosi: 'gembira', baju: '#b8577f', warnaKepala: '#ffd45e' });
+    }
     if (t === 'sekolah') {
       b.k(6.4, 2, .14, -.6, 1.5, -5.36, '#a5713f'); b.k(6, 1.7, .1, -.6, 1.65, -5.28, '#ffffff'); const q = papan('BERSEDIA SPM', 3.6, .6, '#ffffff', '#2f6fde'); q.position.set(o - .6, 2.8, -5.2); g.add(q);
       b.k(2, .95, .9, -.6, 0, -3.7, '#a5713f'); hal(t, o - .6, -3.7, 2.1, 1); NPC(t, 1.4, -4, { ...WATAK_LALAI.P, baju: '#d1477a', warnaKepala: '#8a4f9e' }); Z('kelas', -.6, -2, 'Masuk kelas', 2); for (const x of [-4.6, -1.8, 1]) for (const z of [.4]) meja(x, z); NPC(t, -4.6, 1.5, { ...WATAK_LALAI.L, baju: '#f4f4f0', seluar: '#2f6b4f' }).rotation.y = Math.PI; NPC(t, 1, 1.5, { ...WATAK_LALAI.P, baju: '#f4f4f0', kain: '#2a9fb5', warnaKepala: '#f4f4f0', kulit: PILIHAN.kulit[2] }).rotation.y = Math.PI;
       b.k(1.1, 1, 3, 6, 0, -3, '#ffc247'); b.k(1.2, .08, 3.1, 6, 1, -3, '#fffdf6'); hal(t, o + 6, -3, 1.2, 3.1); const k = papan('KANTIN', 2.2, .56, '#c2452d'); k.position.set(o + 6.92, 2.7, -3); k.rotation.y = -Math.PI / 2; g.add(k); Z('pesan', 4.5, -3, 'Beli di kantin', 1.6);
-      mejaTulis(6.2, 2.2); Z('tuisyen', 4.7, 2.2, 'Kelas tuisyen', 1.6); NPC(t, 6.4, 3.8, { ...WATAK_LALAI.L, gaya: 'melayu', kepala: 'songkok', baju: '#3f9b46' }).rotation.y = -Math.PI / 2;
+      mejaTulis(6.2, 2.2); Z('tuisyen', 4.7, 2.2, 'Kelas tuisyen', 1.6); Z('syif', 1.9, -2.6, 'Meja cikgu', 1.1); NPC(t, 6.4, 3.8, { ...WATAK_LALAI.L, gaya: 'melayu', kepala: 'songkok', baju: '#3f9b46' }).rotation.y = -Math.PI / 2;
     }
     if (t === 'uni') {
       b.k(.2, 2.3, 5.4, -2.6, 0, -2.8, '#e4d6bd'); hal(t, o - 2.6, -2.8, .3, 5.5); b.k(2.2, .5, 3.6, -5.6, 0, -3.5, '#5a2a45'); b.k(2, .3, 3.4, -5.6, .5, -3.5, '#fffdf6'); b.k(2.02, .34, 2, -5.6, .5, -2.8, '#c26a95'); b.k(1.3, .22, .7, -5.6, .8, -4.8, '#ffffff'); hal(t, o - 5.6, -3.5, 2.3, 3.7); Z('tidur', -4, -3, 'Tidur', 1.4); b.k(1.3, 2.6, .8, -3.6, 0, -5, '#a5713f'); hal(t, o - 3.6, -5, 1.4, .9); Z('almari', -3.7, -4, 'Tukar baju', .9);
@@ -382,6 +405,9 @@ export function ciptaDunia(canvas) {
       b.k(1.1, 1, 2.6, 6.1, 0, -3.4, '#c2452d'); b.k(1.2, .08, 2.7, 6.1, 1, -3.4, '#fffdf6'); hal(t, o + 6.1, -3.4, 1.2, 2.7); const k = papan('KAFE', 2, .56, '#c2452d'); k.position.set(o + 6.92, 2.7, -3.4); k.rotation.y = -Math.PI / 2; g.add(k); Z('pesan', 4.7, -3.4, 'Beli di kafe', 1.5);
       mejaTulis(6.2, .9); Z('periksa', 4.8, .9, 'Dewan peperiksaan', 1.4); NPC(t, 6.4, 2.6, { ...WATAK_LALAI.P, baju: '#5a2a45', warnaKepala: '#f4f4f0', kulit: PILIHAN.kulit[1] }).rotation.y = -Math.PI / 2;
     }
+    if (t === 'kereta') { b.k(1.8, 1, .8, -.6, 0, -4.6, '#ee5d4a'); b.k(1.6, .1, .7, -.6, 1, -4.6, '#8f979d'); hal(t, o - .6, -4.6, 1.9, .9); Z('syif', -.6, -3.2, 'Bengkel', 1.2); }
+    if (t === 'masjid') { b.k(1.1, 1.1, .8, -5.6, 0, 3, '#3fae74'); b.k(.5, .06, .1, -5.6, 1.1, 3, '#25272c'); hal(t, o - 5.6, 3, 1.2, .9); const q = papan('TABUNG', 1.6, .46, '#3fae74'); q.position.set(o - 5.6, 1.75, 3.1); g.add(q); Z('infaq', -4.4, 3.6, 'Zakat dan sedekah', 1.4); }
+    if (t === 'parents' || t === 'rumah' || t === 'hotel') { const q = { id: 'anak', x: o + .1, z: .9, r: 1.5, label: 'Bersama anak', mati: true }; zon[t].push(q); }
     if (t === 'parents' || t === 'rumah') { mejaTulis(-6.1, 4.3); Z('ulangkaji', -4.7, 4.3, 'Ulang kaji', 1.5); }
     if (t === 'kereta') {
       kaunter(-4, 4.4, '#2f6fde', 'JUALAN'); Z('kedaiKereta', -4, -1.2, 'Tengok kereta', 2.2); NPC(t, -4, -3.8, { ...WATAK_LALAI.L, baju: '#2f6fde', emosi: 'gembira' });
@@ -442,6 +468,17 @@ export function ciptaDunia(canvas) {
   let pets = []; function setPet(a) { pets.forEach(m => { S.remove(m); m.geometry.dispose(); }); pets = a.map((p, i) => { const m = binaPet(p.jenis, p.asal === 'jumpa' ? '#a9adb5' : ''); m.position.set(pos.x + .8 * (i + 1), 0, pos.z + 1); S.add(m); return m; }); }
   function gerakPet(dt) { let ax = pos.x, az = pos.z; pets.forEach((m, i) => { m.visible = (mod === 'main' || mod === 'solat') && tempat !== 'masjid' && !pandu; const dx = ax - m.position.x, dz = az - m.position.z, d = Math.hypot(dx, dz), jr = i ? 1 : 1.5; let l = 0; if (d > 9) { m.position.set(ax + .6, 0, az + 1); } else if (d > jr) { l = Math.min((d - jr) * 5, 8); m.position.x += dx / d * l * dt; m.position.z += dz / d * l * dt; const h = Math.atan2(dx, dz); m.rotation.y += Math.atan2(Math.sin(h - m.rotation.y), Math.cos(h - m.rotation.y)) * Math.min(1, dt * 10); } m.position.y = l > .4 ? Math.abs(Math.sin(t * 11 + i)) * (m.userData.jenis === 'arnab' ? .4 : .14) : m.userData.jenis === 'burung' ? 0 : 0; m.scale.y = 1 + Math.sin(t * 3 + i) * .02; ax = m.position.x; az = m.position.z; }); }
 
+  // --- keluarga: pasangan dan anak di rumah, atau anak ikut berjalan ---
+  let kel = { p: null, a: null, tempat: '', ikut: false, skala: .4 };
+  function setKeluarga(k) { // { pasangan, anak, umur, tempat, ikut }
+    for (const x of ['p', 'a']) if (kel[x]) { S.remove(kel[x]); kel[x].userData.buang(); kel[x] = null; } for (const q of ['parents', 'rumah', 'hotel']) zon[q].find(z => z.id === 'anak').mati = true; kel = { p: null, a: null, tempat: '', ikut: false }; if (!k) return;
+    Object.assign(kel, { tempat: k.tempat, ikut: !!k.ikut }); const o = BILIK[k.tempat]; if (k.pasangan) { kel.p = binaWatak({ ...k.pasangan, emosi: 'gembira' }); kel.p.scale.setScalar(.8); kel.p.position.set(o + .3, 0, -2.4); S.add(kel.p); }
+    if (k.anak) { kel.a = binaWatak({ ...k.anak, emosi: 'gembira' }); kel.a.scale.setScalar(.34 + Math.min(17, k.umur) * .026); kel.a.position.set(k.ikut ? pos.x + 1 : o + .1, 0, k.ikut ? pos.z + 1 : -.6); S.add(kel.a); const z = zon[k.tempat].find(q => q.id === 'anak'); if (z) z.mati = false; }
+  }
+  function gerakKeluarga(dt) {
+    if (kel.p) { kel.p.visible = tempat === kel.tempat || !!kel.sanding; if (kel.p.visible) kel.p.userData.gerak(dt, 0, false); } if (!kel.a) return; const m = kel.a; if (!kel.ikut) { m.visible = tempat === kel.tempat; if (m.visible) m.userData.gerak(dt, 0, false); return; }
+    m.visible = mod === 'main' && !pandu; const dx = pos.x - m.position.x, dz = pos.z - m.position.z, d = Math.hypot(dx, dz); if (d > 9) m.position.set(pos.x - .8, 0, pos.z + .8); let l = 0; if (d > 1.7 && d <= 9) { l = Math.min((d - 1.7) * 5, 7.4); m.position.x += dx / d * l * dt; m.position.z += dz / d * l * dt; const h = Math.atan2(dx, dz); m.rotation.y += Math.atan2(Math.sin(h - m.rotation.y), Math.cos(h - m.rotation.y)) * Math.min(1, dt * 10); } m.userData.gerak(dt, Math.min(1, l / 5), false);
+  }
   // --- bayang bulat, penanda ---
   const cBayang = document.createElement('canvas'); cBayang.width = cBayang.height = 64; { const x = cBayang.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(20,30,20,.45)'); g.addColorStop(1, 'rgba(20,30,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
   const mBayang = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cBayang), transparent: true, depthWrite: false }), gBayang = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
@@ -476,7 +513,7 @@ export function ciptaDunia(canvas) {
   }
   function zonDekat() { let z = null, m = 1e9; for (const q of zon[tempat]) { if (q.mati) continue; const d = Math.hypot(q.x - pos.x, q.z - pos.z); if (d < q.r && d < m) { m = d; z = q; } } return z; }
   function titikSasaran() {
-    if (!sasaran) return null; const [b, z] = sasaran; if (b === 'stesen' || b === 'keretaku') return tempat === 'bandar' ? (b === 'stesen' ? zMinyak : zKereta) : zon[tempat].find(q => q.id === 'keluar');
+    if (!sasaran) return null; const [b, z] = sasaran; if (b === 'stesen' || b === 'keretaku' || b === 'taman') return tempat === 'bandar' ? (b === 'stesen' ? zMinyak : b === 'taman' ? zTaman : zKereta) : zon[tempat].find(q => q.id === 'keluar');
     if (tempat === 'bandar') return zon.bandar.find(q => q.id === (b === 'papan' ? b : 'masuk:' + b));
     return zon[tempat].find(q => q.id === (tempat === b ? z : 'keluar'));
   }
@@ -516,7 +553,7 @@ export function ciptaDunia(canvas) {
     else penjaga.forEach(p => { if (p.parent.visible) p.userData.gerak(dt, 0, false); });
     if (mod === 'solat' && watak) watak.rotation.y = Math.PI;
     const q = mod === 'main' ? titikSasaran() : null; penanda.visible = !!q; if (q) { penanda.position.set(q.x, 0, q.z); const dl = tempat !== 'bandar'; penanda.userData.a.scale.setScalar(dl ? .6 : 1); penanda.userData.a.position.y = (dl ? 2.9 : 3.6) + Math.sin(t * 4) * .25; penanda.userData.a.rotation.y = t * 2; penanda.userData.a.visible = Math.hypot(q.x - pos.x, q.z - pos.z) > 2.2; penanda.userData.c.position.y = .12; }
-    if (awan) awan.position.x = Math.sin(t * .02) * 9; gerakPet(dt); if (sesat.visible) { sesat.rotation.y = Math.sin(t * .7) * .8; sesat.position.y = Math.max(0, Math.sin(t * 3)) * .12; }
+    if (awan) awan.position.x = Math.sin(t * .02) * 9; gerakPet(dt); gerakKeluarga(dt); if (sesat.visible) { sesat.rotation.y = Math.sin(t * .7) * .8; sesat.position.y = Math.max(0, Math.sin(t * 3)) * .12; }
     kamera(dt);
   }
   function kamera(dt) {
@@ -555,6 +592,7 @@ export function ciptaDunia(canvas) {
     tamatSolat() { this.poseSolat(null); setWatak(asal); mod = 'main'; lihat.set(pos.x, 1.6, pos.z); },
     emosi(e) { if (watak && e !== emosiKini) { emosiKini = e; watak.userData.emosi(e); } }, tayang(on) { if (on === tayang) return; tayang = on; if (on) { hadap = 0; yaw = 0; } },
     setKereta, naikKereta, turunKereta, get pandu() { return pandu; }, get laju() { return vK; }, setHadLaju(v) { hadLaju = v; }, ambilJarak() { const j = jarakPandu; jarakPandu = 0; return j; },
+    setKeluarga, sanding(w) { setKeluarga({ pasangan: w, tempat: 'dewan' }); kel.sanding = true; kel.p.position.set(pos.x + 1.2, 0, pos.z); kel.p.rotation.y = 0; },
     setPet, setJumpa(ada, bakulAda) { sesat.visible = ada; zSesat.mati = !ada; bakul.visible = bakulAda; const q = zon.parents.find(x => x.id === 'hadiahPet'); q.mati = !bakulAda; },
     get pandangan() { return PANDANG[pandangan].nama; }, tukarPandangan() { pandangan = (pandangan + 1) % PANDANG.length; condong = 0; if (watak) watak.visible = true; if (PANDANG[pandangan].id === 'belakang') yaw = hadap + Math.PI; return PANDANG[pandangan].nama; }, get hadap() { return hadap; },
     setMod(m) { mod = m; if (m === 'cipta') hadap = 0; if (watak) watak.visible = true; }, setSasaran(s) { sasaran = s; }, get tempat() { return tempat; }, get pos() { return pos; }, info: () => R.info.render,

@@ -2,7 +2,7 @@
  * Setiap baris: [aras, soalan, jawapan betul, salah 1, salah 2, penerangan]. Aras 1 = bawah 13 tahun, aras 2 = 13 tahun ke atas.
  * Tambah soalan: salin satu baris, ubah teks. Matematik dijana automatik dalam bandar-ekonomi.js.
  */
-import { soalan } from './bandar-ekonomi.js?v=7';
+import { soalan } from './bandar-ekonomi.js?v=8';
 export const BANK = {
   bm: [
     [1, 'Pilih penjodoh bilangan: "se… kucing".', 'ekor', 'buah', 'orang', 'Haiwan guna penjodoh bilangan ekor.'],
@@ -162,6 +162,16 @@ export const BANK = {
     [2, 'Kontrak ialah…', 'perjanjian yang mengikat', 'sejenis cukai', 'surat jemputan', 'Kedua-dua pihak perlu menunaikan janji.'],
     [2, 'Orang yang memberi keterangan di mahkamah ialah…', 'saksi', 'penonton', 'pengawal', 'Saksi mesti bercakap benar.'],
     [2, 'Seseorang dianggap tidak bersalah sehingga…', 'dibuktikan bersalah', 'ditahan', 'dituduh', 'Ini prinsip asas keadilan jenayah.']
+  ],
+  keluarga: [
+    [1, 'Suami isteri sebaiknya merancang duit…', 'bersama-sama', 'secara rahsia', 'bila dah berhutang', 'Berbincang mengelakkan salah faham.'],
+    [1, 'Majlis kahwin yang baik ialah majlis yang…', 'ikut kemampuan', 'paling mahal', 'guna hutang besar', 'Hidup selepas majlis lebih penting.'],
+    [1, 'Sebelum ada anak, keluarga elok ada…', 'tabung kecemasan', 'kereta sport', 'hutang baru', 'Anak perlukan susu, pakaian dan rawatan.'],
+    [1, 'Bila marah dengan ahli keluarga, kita patut…', 'bertenang dan berbincang', 'menjerit', 'pecahkan barang', 'Bertenang dulu, kemudian cari jalan penyelesaian.'],
+    [2, 'Takaful keluarga membantu apabila…', 'berlaku musibah', 'kita mahu bercuti', 'harga barang murah', 'Peserta saling membantu melalui tabarru\'.'],
+    [2, 'Mas kahwin ialah hak…', 'isteri', 'suami', 'tetamu', 'Mahar diberikan kepada isteri.'],
+    [2, 'Nafkah asas keluarga termasuk…', 'makanan, pakaian dan tempat tinggal', 'percutian mewah', 'telefon terbaru', 'Keperluan didahulukan daripada kehendak.'],
+    [2, 'Tabung pendidikan anak sebaiknya bermula…', 'seawal mungkin', 'selepas anak masuk uni', 'bila ada hutang', 'Lebih awal bermula, lebih ringan simpanan setiap bulan.']
   ],
   masak: [
     [1, 'Sebelum memasak, kita perlu…', 'cuci tangan', 'tidur dulu', 'buka tingkap', 'Kebersihan mencegah keracunan makanan.'],

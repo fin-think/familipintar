@@ -1,8 +1,8 @@
 /* bandar-fasa.js - fasa kehidupan: pelajar Form 5 -> uni -> pekerja -> ibu bapa (fasa 3 penuh & 4 akan datang)
- * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja masih 1 hari = 1 hari.
+ * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=7';
+import * as E from './bandar-ekonomi.js?v=8';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
@@ -47,7 +47,7 @@ export const BIAYA = {
 };
 export const TINGGAL = { asrama: { nama: 'Asrama', kos: 60, rumah: 'asrama', nota: 'Dalam kampus.' }, bilik: { nama: 'Sewa bilik luar', kos: 130, rumah: 'bilik', nota: 'Ada dapur, boleh masak sendiri.' }, ibubapa: { nama: 'Rumah mak ayah', kos: 30, rumah: 'ibubapa', nota: 'Tambang bas sahaja. Makan pagi dan malam percuma.' } };
 export const KULIAH = { soalan: 4, had: 2, jam: 2, mula: 8, tamat: 17, cukup: 12, periksaMula: 14, periksaTamat: 19, periksaSoalan: 5, periksaJam: 2 };
-export const LULUS_PNGK = 2;
+export const LULUS_PNGK = 2, BAYAR_BALIK = 50;   // hutang belajar dibayar setiap malam dalam fasa pekerja
 
 // ---------------- MULA ----------------
 export function mulaHidup(watak, umur) {
@@ -153,7 +153,7 @@ export function lompat(s) {
         X.tamat = true; mulaKerjaya(s, U.tahap); return X; } X.ulang = true; U.ulang = 1; U.sem++; }
     s.hariFasa++; X.baris.push(...mulaSem(s));
   } else {
-    s.hariFasa++; if (s.hutangBelajar) { const a = Math.min(10, s.hutangBelajar); s.hutangBelajar -= a; E.wajib(s, a, 'Belajar', 'Bayar pembiayaan belajar'); X.baris.push({ nota: 'Bayar pembiayaan belajar', jumlah: -a }); }
+    s.hariFasa++; if (s.hutangBelajar) { const a = Math.min(BAYAR_BALIK, s.hutangBelajar); s.hutangBelajar -= a; E.wajib(s, a, 'Belajar', 'Bayar pembiayaan belajar'); X.baris.push({ nota: 'Bayar pembiayaan belajar', jumlah: -a }); }
   }
   return X;
 }
@@ -175,7 +175,7 @@ const langkahUni = s => {
   if (s.belajar.ulang < 2 && s.jam < 16) return [`Ulang kaji sebelum peperiksaan (${s.belajar.ulang}/2)`, rumahKu(s, 'ulangkaji')];
   if (s.jam + 2 <= KULIAH.periksaTamat) return ['Ambil peperiksaan akhir', ['uni', 'periksa']]; return ['Terlepas peperiksaan. Tidur dulu', rumahKu(s, 'tidur')];
 };
-const MISI_FASA = {
+export const MISI_FASA = {
   sekolah: [{ id: 'spm', nama: 'Lulus SPM', teks: s => langkahSekolah(s)[0], ke: s => langkahSekolah(s)[1], ok: () => false }],
   uni: [{ id: 'uni', nama: 'Tamat pengajian', teks: s => langkahUni(s)[0], ke: s => langkahUni(s)[1], ok: () => false }]
 };
