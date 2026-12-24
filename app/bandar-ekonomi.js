@@ -9,6 +9,7 @@ export const JAM_MULA = 6, JAM_TAMAT = 22;
 export const RUMAH = {
   ibubapa: { nama: 'Rumah mak ayah', sewa: 0, rehat: 16, bil: 0 },
   hotel:   { nama: 'Hotel',         sewa: 120, rehat: 20, bil: 0 },
+  asrama:  { nama: 'Asrama uni', sewa: 0, rehat: 14, bil: 0 },
   bilik:   { nama: 'Bilik sewa',    sewa: 40, rehat: 12, bil: 70 },
   sewa:    { nama: 'Rumah sewa',    sewa: 75, rehat: 18, bil: 110 },
   kampung: { nama: 'Rumah kampung', harga: 6000,  rehat: 20, bil: 120, naik: 5 },
@@ -37,7 +38,7 @@ export const PANGKAT = [
 ];
 export const TEMUDUGA = { soalan: 3, lulus: 2 };
 export const WAKTU = {   // terlepas satu waktu makan: sihat -8
-  sarapan: { nama: 'Sarapan', pendek: 'Sarapan', dari: 7, hingga: 10 },
+  sarapan: { nama: 'Sarapan', pendek: 'Sarapan', dari: 6, hingga: 10 },
   tengah:  { nama: 'Makan tengah hari', pendek: 'Tgh hari', dari: 12, hingga: 15 },
   malam:   { nama: 'Makan malam', pendek: 'Malam', dari: 19, hingga: 22 }
 };
@@ -89,7 +90,7 @@ export function baru(watak, tinggal = 'bilik') {   // hari pertama bermula pukul
     log: [], minggu: mingguBaru(modal), siap: {}
   };
 }
-function mingguBaru(mula) { return { mula, masuk: {}, keluar: {}, untungBank: 0, solat: 0 }; }
+export function mingguBaru(mula) { return { mula, masuk: {}, keluar: {}, untungBank: 0, solat: 0 }; }
 
 export function nilaiLabur(s, k) {
   if (k) return Math.floor(s.labur[k].unit * s.labur[k].harga);
@@ -97,7 +98,7 @@ export function nilaiLabur(s, k) {
 }
 export const nilaiKereta = s => s.kereta ? s.kereta.nilai : 0;
 export function harta(s) { return s.tunai + s.simpan + nilaiLabur(s) + s.nilaiRumah + nilaiKereta(s); }
-export function hutang(s) { return s.baki + s.tunggakan; }
+export function hutang(s) { return s.baki + s.tunggakan + (s.hutangBelajar || 0); }
 export function nilaiBersih(s) { return harta(s) - hutang(s); }
 export function milik(s) { return !!RUMAH[s.rumah].harga; }
 
@@ -113,7 +114,7 @@ export function belanja(s, jumlah, kat, nota) {
   s.tunai -= jumlah; catat(s, -jumlah, kat, nota); return true;
 }
 // Bayaran wajib: tunai dulu, kemudian simpanan, selebihnya jadi tunggakan (hutang tanpa caj)
-function wajib(s, jumlah, kat, nota) {
+export function wajib(s, jumlah, kat, nota) {
   const t = Math.min(s.tunai, jumlah), p = Math.min(s.simpan, jumlah - t), kurang = jumlah - t - p;
   s.tunai -= t; s.simpan -= p; s.tunggakan += kurang;
   catat(s, -jumlah, kat, nota);
@@ -158,8 +159,8 @@ export function makanJiran(s) { if (!bolehJiran(s)) return 'Jiran dah bantu hari
 // Makan percuma: di rumah mak ayah (sarapan dan malam; pelawat seminggu sekali) dan sarapan hotel
 export function halangPercuma(s, di) {
   const w = waktuKini(s);
-  if (di === 'hotel') { if (s.rumah !== 'hotel') return 'Sarapan percuma untuk tetamu hotel sahaja.'; if (w !== 'sarapan') return 'Sarapan hotel dari 7 hingga 10 pagi.'; }
-  else { if (w !== 'sarapan' && w !== 'malam') return 'Mak masak untuk sarapan (7 hingga 10 pagi) dan makan malam (7 hingga 10 malam).'; if (s.rumah !== 'ibubapa' && s.lawat && s.hari - s.lawat < 7) return `Mak ayah jemput makan lagi pada hari ${s.lawat + 7}.`; }
+  if (di === 'hotel') { if (s.rumah !== 'hotel') return 'Sarapan percuma untuk tetamu hotel sahaja.'; if (w !== 'sarapan') return 'Sarapan hotel dari 6 hingga 10 pagi.'; }
+  else { if (w !== 'sarapan' && w !== 'malam') return 'Mak masak untuk sarapan (6 hingga 10 pagi) dan makan malam (7 hingga 10 malam).'; if (s.rumah !== 'ibubapa' && s.lawat && s.hari - s.lawat < 7) return `Mak ayah jemput makan lagi pada hari ${s.lawat + 7}.`; }
   return s.mkn[w] ? 'Kamu dah makan untuk waktu ini.' : '';
 }
 export function makanPercuma(s, di) { const h = halangPercuma(s, di); if (h) return h; if (di !== 'hotel' && s.rumah !== 'ibubapa') s.lawat = s.hari; kesanMakan(s, { kenyang: 35, sihat: 6 }); s.siap.makan = true; return ''; }
@@ -232,12 +233,16 @@ function malamPet(s, L) {
 
 // ---------------- KERJA ----------------
 export function pangkat(s, k = s.kerja) { let p = 0; PANGKAT.forEach((x, i) => { if ((s.lulus[k] || 0) >= x.perlu) p = i; }); return p; }
-export function gaji(s, k = s.kerja) { const p = PANGKAT[pangkat(s, k)], K = KERJA[k]; return { asas: K.asas + p.asas, betul: K.betul + p.betul }; }
+export function gaji(s, k = s.kerja) { const p = PANGKAT[pangkat(s, k)], K = KERJA[k]; return { asas: K.asas + p.asas + (s.gajiLayak || 0), betul: K.betul + p.betul }; }
+export const hadSyif = s => s.fasa === 'uni' ? 1 : SYIF.had;
+export function halangMohon(s, k) {   // sekolah: tiada kerja; uni: sambilan; bank: perlu diploma atau ijazah
+  if (s.fasa === 'sekolah') return 'Kamu masih sekolah. Fokus SPM dulu.'; if (k === 'bank' && s.fasa === 'uni') return 'Bank tiada kerja sambilan.'; if (k === 'bank' && s.fasa === 'kerja' && !['diploma', 'ijazah'].includes(s.layak)) return 'Bank perlukan diploma atau ijazah.'; return '';
+}
 export function mulaKerja(s, k) { s.kerja = k; s.mohon = ''; s.siap.kerja = true; }
 export function halangKerja(s) {
   const K = KERJA[s.kerja]; if (!K) return 'Kamu belum ada kerja.';
   if (s.jam < K.buka) return `Syif mula pukul ${K.buka} pagi.`;
-  if (s.syif >= SYIF.had) return 'Dah cukup 2 syif hari ni. Esok datang lagi.';
+  if (s.syif >= hadSyif(s)) return s.fasa === 'uni' ? 'Kerja sambilan satu syif sehari sahaja.' : 'Dah cukup 2 syif hari ni. Esok datang lagi.';
   if (s.jam + SYIF.jam > K.tutup) return `Dah lewat. Syif 4 jam mesti habis sebelum pukul ${K.tutup - 12} ${K.tutup >= 19 ? 'malam' : 'petang'}.`;
   if (s.kenyang < 15) return 'Perut kosong. Makan dulu sebelum kerja.';
   if (s.sihat < 20) return 'Badan tak sihat. Makan elok dan tidur dulu.';
@@ -309,7 +314,7 @@ export function kiraBiaya(k) {
   const h = RUMAH[k].harga, deposit = bulat(h * BIAYA.deposit), pokok = h - deposit, untung = bulat(pokok * BIAYA.untung), jumlah = pokok + untung;
   return { harga: h, deposit, pokok, untung, jumlah, ansuran: Math.ceil(jumlah / BIAYA.hari), hari: BIAYA.hari };
 }
-export const tempatTidur = s => s.rumah === 'ibubapa' ? 'parents' : s.rumah === 'hotel' ? 'hotel' : 'rumah';   // bangunan tempat pemain tidur
+export const tempatTidur = s => s.rumah === 'ibubapa' ? 'parents' : s.rumah === 'hotel' ? 'hotel' : s.rumah === 'asrama' ? 'uni' : 'rumah';   // bangunan tempat pemain tidur
 export function sewa(s, k) {
   if (milik(s)) return 'Jual rumah kamu dulu.';
   if (s.rumah === k) return 'Kamu memang tinggal di sini.';
@@ -349,7 +354,7 @@ export function tidur(s, diRumah = true, r = Math.random) {
   if (nilaiLabur(s)) s.hariLabur++;
   L.solat = bilSolat(s); malamPet(s, L);   // baki hari tetap berlalu: tidur awal tanpa makan tidak menjimatkan
   if (s.tunggakan && s.tunai) L.jelas = bayarTunggakan(s);
-  if (R.sewa) L.bayar.push(wajib(s, R.sewa, 'Rumah', { bilik: 'Sewa bilik', hotel: 'Bilik hotel' }[s.rumah] || 'Sewa rumah'));
+  if (R.sewa && (!s.fasa || s.fasa === 'kerja')) L.bayar.push(wajib(s, R.sewa, 'Rumah', { bilik: 'Sewa bilik', hotel: 'Bilik hotel' }[s.rumah] || 'Sewa rumah'));
   if (s.baki) { const a = Math.min(s.ansuran, s.baki); s.baki -= a; L.bayar.push(wajib(s, a, 'Rumah', 'Ansuran rumah')); if (!s.baki) { s.ansuran = 0; L.langsai = true; } }
   if (s.nilaiRumah) s.nilaiRumah += R.naik;
   const pengsan = s.sihat <= 0;
@@ -363,13 +368,14 @@ export function tidur(s, diRumah = true, r = Math.random) {
     x.harga = Math.max(15, +(x.harga * (1 + a.mu + a.sigma * gauss(r))).toFixed(2));
     x.sejarah.push(x.harga); if (x.sejarah.length > 14) x.sejarah.shift();
   });
-  if (s.hari % 7 === 0) {
+  const hk = s.hari - (s.hariKerja || 1) + 1;   // minggu dikira dari hari pertama fasa pekerja
+  if ((!s.fasa || s.fasa === 'kerja') && hk % 7 === 0) {
     if (R.bil) L.bayar.push(wajib(s, R.bil + Math.floor(r() * 30), 'Bil', 'Bil air dan elektrik'));
     if (s.kereta) { L.bayar.push(wajib(s, KERETA[s.kereta.jenis].cukai, 'Kereta', 'Cukai jalan dan insurans')); L.susut = bulat(s.kereta.nilai * SUSUT.minggu); s.kereta.nilai -= L.susut; s.minggu.keluar['Susut nilai'] = (s.minggu.keluar['Susut nilai'] || 0) + L.susut; }
     L.hibah = Math.floor(s.simpan * (.005 + r() * .01));
     if (L.hibah) { s.simpan += L.hibah; catat(s, L.hibah, 'Hibah', 'Hibah bank'); }
     const k = skorMinggu(s);
-    L.minggu = { no: s.hari / 7, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
+    L.minggu = { no: hk / 7, ...k, nilai: nilaiBersih(s), solat: s.minggu.solat || 0, pet: s.minggu.pet || 0, masuk: { ...s.minggu.masuk }, keluar: { ...s.minggu.keluar } };
     s.minggu = mingguBaru(nilaiBersih(s));
   }
   s.hari++; s.jam = JAM_MULA; s.syif = 0; s.mkn = {}; s.solat = {}; s.sihatMakan = 0; s.jiran = 0; s.siap.tidur = true;
@@ -387,8 +393,8 @@ export const MISI = [
   { id: 'langsai',nama: 'Bebas hutang', teks: s => s.baki ? `Habiskan hutang rumah (${s.baki.toLocaleString('en-US')} lagi)` : 'Miliki rumah tanpa hutang', ke: () => ['bank', 'biaya'], ok: s => s.siap.rumah && milik(s) && hutang(s) === 0 },
   { id: 'kaya',   nama: 'Harta 20,000', teks: () => 'Capai nilai bersih 20,000 token', ke: pergiKerja, ok: s => nilaiBersih(s) >= 20000 }
 ];
-export function semakMisi(s) {   // tanda misi yang siap mengikut turutan; pulangkan misi yang baru siap
+export function semakMisi(s, MISI_ = MISI) {   // tanda misi yang siap mengikut turutan; pulangkan misi yang baru siap
   s.misi = s.misi || 0; const baru = [];
-  while (s.misi < MISI.length && MISI[s.misi].ok(s)) { baru.push(MISI[s.misi]); s.misi++; }
+  while (s.misi < MISI_.length && MISI_[s.misi].ok(s)) { baru.push(MISI_[s.misi]); s.misi++; }
   return baru;
 }

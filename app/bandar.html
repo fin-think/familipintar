@@ -112,6 +112,9 @@ body.main .fp-kembali{display:none!important}
 .info{background:#e4f3ef;border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.35;margin:10px 0}
 .awas{background:#fde8dc}
 .soal{font-size:21px;font-weight:700;line-height:1.25;margin:6px 0 14px!important}
+.satu{display:grid;gap:9px;margin:10px 0}.satu .b{justify-content:flex-start;text-align:left;min-height:52px}
+.subjek{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:12px;padding:9px 13px 11px;margin:0 0 7px;box-shadow:inset 0 0 0 2px var(--garis),inset 0 -4px 0 var(--garis);line-height:1.15}.subjek .kat{grid-template-columns:1fr 30px;padding:0}
+.pilih:disabled{opacity:.55;cursor:default;box-shadow:inset 0 0 0 2px var(--garis);transform:none}
 .tiga .b.jwb{min-height:62px;font-size:23px}
 .b.betul{background:var(--hijau);color:#fff;box-shadow:inset 0 -4px 0 #2c7a33}.b.salah{background:var(--merah);color:#fff;box-shadow:inset 0 -4px 0 var(--merah2)}
 .titik{display:flex;gap:6px}.titik i{width:16px;height:16px;border-radius:5px;background:#e6dcc6}.titik .y{background:var(--hijau)}.titik .x{background:var(--merah)}
@@ -141,7 +144,7 @@ body.pandu .kekunci{display:none}
 
 <main id="mula"><div>
   <h1>Famili Pintar</h1>
-  <p>Jaga duit, makan dan kesihatan kamu di bandar ini. Cari kerja, simpan, melabur dan beli rumah sendiri.</p>
+  <p>Jaga duit, makan dan kesihatan kamu di bandar ini. Dari Form 5 ke universiti, kerja, sampai ada keluarga sendiri.</p>
   <div id="fp-tempat"></div>
   <button class="b k penuh" id="btnMain" disabled>Sedang buka bandar…</button>
   <button class="b p penuh" id="btnSemula" hidden>Mula semula</button>
@@ -168,8 +171,10 @@ body.pandu .kekunci{display:none}
 
 <script src="../fpapp.js?v=4"></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=6';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=6';
+import * as E from './bandar-ekonomi.js?v=7';
+import * as F from './bandar-fasa.js?v=7';
+import { ambil } from './bandar-soalan.js?v=7';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=7';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -183,7 +188,7 @@ const kini = () => FP.user && FP.anakDipilih ? { uid: FP.user.uid, id: FP.anakDi
 const kunciT = p => 'fp_bandar_' + (p ? p.uid + '_' + p.id : 'tetamu');
 const medan = p => 'fp_anak_' + p.id + '_' + KUNCI + '_simpan';
 let calon = null, tunda = 0, giliran = 0;
-const sah = x => x && x.v === 2 && x.watak && typeof x.tunai === 'number' ? x : null;
+const sah = x => x && x.v === 3 && x.fasa && x.watak && typeof x.tunai === 'number' ? x : null;
 function bacaT(p) { try { return sah(JSON.parse(localStorage.getItem(kunciT(p)))); } catch (e) { return null; } }
 function simpan(terus) {
   if (!s) return; s.masa = Date.now(); const p = pemilik; if (D.pandu && s.kereta) Object.assign(s.kereta, { x: D.pos.x, z: D.pos.z, h: D.hadap });
@@ -198,9 +203,11 @@ async function muatCalon() {
   if (p) { $('btnMain').disabled = true; const d = await FP.baca('mynasab_users', p.uid); if (g !== giliran) return; const a = sah(d && d[medan(p)]); if (a && (!c || (a.masa || 0) > (c.masa || 0))) c = a; }
   calon = { p, s: c }; lukisMula();
 }
+// Nama hari ikut fasa: "Form 5, hari 2/4", "semester 3/6", "hari 12"
+const tajukHari = x => x.fasa === 'sekolah' ? `Form 5, hari ${x.hariFasa}/${F.FASA.sekolah.hari}` : x.fasa === 'uni' ? `semester ${x.hariFasa}/${x.uni.sem}` : `hari ${x.hariFasa}`;
 function lukisMula() {
   if (!sedia) return; const c = calon && calon.s, p = calon && calon.p;
-  $('btnMain').disabled = false; $('btnMain').textContent = c ? `Sambung hari ${c.hari}` : 'Cipta watak'; $('btnSemula').hidden = !c;
+  $('btnMain').disabled = false; $('btnMain').textContent = c ? `Sambung ${tajukHari(c)}` : 'Cipta watak'; $('btnSemula').hidden = !c;
   $('nota').textContent = p ? `Permainan ${p.nama || 'anak'} disimpan dalam akaun keluarga.` : 'Boleh main terus. Untuk simpan ke akaun dan Kalendar, minta ibu atau bapa log masuk dan pilih nama kamu.';
 }
 
@@ -230,6 +237,7 @@ const brs = (l, v, k = '') => `<div class="baris"><span>${l}</span><span class="
 function buat(ralat, baik, lukis) { if (ralat) { bunyi('salah'); roti(ralat, 'buruk'); } else { bunyi('syiling'); if (baik) { roti(baik, 'baik'); if (sedang) gembira(3); } simpan(); } segar(); if (lukis) lukis(); }
 
 // ---- Waktu makan ----
+const cap = x => x[0].toUpperCase() + x.slice(1);
 const jam12 = j => `${(j + 11) % 12 + 1} ${j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam'}`;
 function notaWaktu() {
   const w = E.waktuKini(s); if (!w) return `<div class="info" style="margin-top:0">Sekarang bukan waktu makan. Makan masih menambah Kenyang.</div>`;
@@ -292,8 +300,8 @@ function tamatSolat() {
 // ---- Peta ----
 function pergi(k) { tuju = [k]; tutup(); roti(`Ikut anak panah ke ${namaTuju(k)}.`); if (D.tempat === k) tuju = null; }
 function pPeta() {
-  if (jeda || !sedang) return; const X = 52, Z0 = PETA.utara, ZT = PETA.selatan - PETA.utara, W = { kereta: '#2f6fde', bank: '#0f766e', kerja: '#e4572e', makan: '#c2452d', rumah: '#7c8791', parents: '#3f7a5a', hotel: '#2b3a55', masjid: '#17a398', haiwan: '#8a4f9e' }, di = D.tempat, rmh = E.tempatTidur(s);
-  const kini = di === 'bandar' ? D.pos : { x: PETA.bangunan[di].x, z: PETA.bangunan[di].z + 5.5 }, a = di === 'bandar' ? 180 - D.hadap * 180 / Math.PI : 180, m = E.MISI[s.misi], mk = tuju || (m && m.ke(s)), mt = mk && (mk[0] === 'papan' ? { x: 0, z: -2 } : mk[0] === 'stesen' ? { x: PETA.stesen[0], z: PETA.stesen[1] } : mk[0] === 'keretaku' ? s.kereta : PETA.bangunan[mk[0]]);
+  if (jeda || !sedang) return; const X = 52, Z0 = PETA.utara, ZT = PETA.selatan - PETA.utara, W = { kereta: '#2f6fde', bank: '#0f766e', kerja: '#e4572e', makan: '#c2452d', rumah: '#7c8791', parents: '#3f7a5a', hotel: '#2b3a55', masjid: '#17a398', haiwan: '#8a4f9e', sekolah: '#4a8df0', uni: '#7a3b5e' }, di = D.tempat, rmh = E.tempatTidur(s);
+  const kini = di === 'bandar' ? D.pos : { x: PETA.bangunan[di].x, z: PETA.bangunan[di].z + 5.5 }, a = di === 'bandar' ? 180 - D.hadap * 180 / Math.PI : 180, m = F.senaraiMisi(s)[s.misi], mk = tuju || (m && m.ke(s)), mt = mk && (mk[0] === 'papan' ? { x: 0, z: -2 } : mk[0] === 'stesen' ? { x: PETA.stesen[0], z: PETA.stesen[1] } : mk[0] === 'keretaku' ? s.kereta : PETA.bangunan[mk[0]]);
   const label = (x, y, t, c = '') => { const p = t.split(' '), b = t.length > 11 && p.length > 1 ? [p.slice(0, -1).join(' '), p[p.length - 1]] : [t]; return b.map((q, i) => `<text x="${x}" y="${y + i * 3.6}" font-size="3.3" ${c}>${q}</text>`).join(''); };
   const svg = `<svg id="peta" viewBox="${-X} ${Z0} ${X * 2} ${ZT}" role="group" aria-label="Peta bandar">` +
     PETA.jalanZ.map(z => `<rect x="${-X}" y="${z - 2.5}" width="${X * 2}" height="5" fill="#77808c"/>`).join('') + PETA.jalanX.map(x => `<rect x="${x - 2.5}" y="${Z0}" width="5" height="${ZT}" fill="#77808c"/>`).join('') +
@@ -332,7 +340,7 @@ function pJumpa() { panel('Anak kucing sesat', '', `<p>Anak kucing ini seorang d
 function pBakul() { panel('Hadiah mak ayah', '', `<p>Mak ayah nak hadiahkan kamu seekor haiwan. Pilih satu.</p><div class="dua">${btn('pilih:kucing', '🐱 Kucing', 'p')}${btn('pilih:arnab', '🐰 Arnab', 'p')}</div>`, { pilih: k => pAmbil(k, 'hadiah', pBakul) }); }
 // ---- Kereta ----
 function pKedaiKereta() {
-  if (s.kereta) return pKeretaSaya();
+  if (s.kereta) return pKeretaSaya(); if (s.fasa !== 'kerja') return bukaNanti('Beli kereta');
   panel('Kedai Kereta', `Tunai ${n(s.tunai)} token`, Object.entries(E.KERETA).map(([k, K]) => `<div class="baris"><span><b>${K.nama}</b><small>Minyak penuh ${n(100 * K.minyak)} · Servis ${K.servis} · Cukai ${K.cukai} seminggu</small></span>${btn('pilih:' + k, n(K.harga), 'k')}</div>`).join('') + `<div class="info">Kereta buat kamu cepat sampai, tapi ada kos setiap minggu dan nilainya turun. Beli bila gaji kamu cukup.</div>`, { pilih: k => pBeliKereta(k, WARNA_KERETA[0]) });
 }
 function pBeliKereta(k, w) {
@@ -357,7 +365,7 @@ function tikKereta() {
 }
 // ---- Kedai makan ----
 function pMakan() {
-  panel('Kedai Makan', `Tunai ${n(s.tunai)} token · Kenyang ${Math.round(s.kenyang)} · Sihat ${Math.round(s.sihat)}`,
+  panel({ sekolah: 'Kantin', uni: 'Kafe uni' }[D.tempat] || 'Kedai Makan', `Tunai ${n(s.tunai)} token · Kenyang ${Math.round(s.kenyang)} · Sihat ${Math.round(s.sihat)}`,
     notaWaktu() + Object.entries(E.MAKANAN).map(([k, m]) => `<div class="baris"><span class="ikon">${m.ikon}</span><span style="flex:1"><b>${m.nama}</b><small>Kenyang +${m.kenyang} · Sihat ${m.sihat > 0 ? '+' + m.sihat : '−' + -m.sihat}</small></span>${btn('beli:' + k, n(m.harga), 'k', s.tunai < m.harga)}</div>`).join('') +
     `<div class="info">Makan di rumah lebih murah: ${E.MASAK.harga} token sekali masak, tapi ambil masa 1 jam.</div>`,
     { beli: k => buat(E.makan(s, k), E.MAKANAN[k].sihat < 0 ? 'Sedap, tapi kurang sihat.' : 'Alhamdulillah, kenyang.', pMakan) });
@@ -365,41 +373,117 @@ function pMakan() {
 // ---- Kerja ----
 const butirKerja = k => { const K = E.KERJA[k], G = E.gaji(s, k); return `${K.nota} Gaji ${G.asas} + ${G.betul} setiap jawapan betul.${K.bonus ? ' ' + K.bonus + '.' : ''}`; };
 function pPapan() {
-  panel('Papan Kerja', s.kerja ? `Kerja sekarang: ${E.KERJA[s.kerja].jawatan}, ${E.KERJA[s.kerja].nama}` : 'Pilih satu, kemudian pergi temu duga', Object.entries(E.KERJA).map(([k, K]) => `<div class="baris"><span><b>${K.jawatan}, ${K.nama}</b><small>${butirKerja(k)}<br>Buka ${jam12(K.buka)} hingga ${jam12(K.tutup)}</small></span>${s.kerja === k ? '<span class="n tambah">Kerja kamu</span>' : btn('mohon:' + k, 'Mohon', 'k')}</div>`).join(''),
+  panel('Papan Kerja', s.kerja ? `Kerja sekarang: ${E.KERJA[s.kerja].jawatan}, ${E.KERJA[s.kerja].nama}` : 'Pilih satu, kemudian pergi temu duga', Object.entries(E.KERJA).map(([k, K]) => `<div class="baris"><span><b>${K.jawatan}, ${K.nama}</b><small>${butirKerja(k)}<br>Buka ${jam12(K.buka)} hingga ${jam12(K.tutup)}</small></span>${s.kerja === k ? '<span class="n tambah">Kerja kamu</span>' : E.halangMohon(s, k) ? '' : btn('mohon:' + k, 'Mohon', 'k')}</div>`).join('') + (Object.keys(E.KERJA).map(k => E.halangMohon(s, k)).filter((x, i, a) => x && a.indexOf(x) === i).map(x => `<div class="info">${x}</div>`).join('')),
     { mohon: k => { s.mohon = k; bunyi('klik'); simpan(); tutup(); roti(`Pergi ke ${E.KERJA[k].nama} untuk temu duga. Ikut anak panah.`); } });
 }
 function pKerja(k) {
   const K = E.KERJA[k];
+  const hm = E.halangMohon(s, k); if (hm && s.kerja !== k) return halang(hm);
   if (s.kerja !== k) return panel(`Kerja di ${K.nama}`, 'Jawatan: ' + K.jawatan, `<p>${butirKerja(k)}</p>${brs('Waktu kerja', `${jam12(K.buka)} hingga ${jam12(K.tutup)}`)}<div class="info">Temu duga: ${E.TEMUDUGA.soalan} soalan. Betul ${E.TEMUDUGA.lulus} atau lebih, kamu diterima.${s.kerja ? ` Kamu akan berhenti dari ${E.KERJA[s.kerja].nama}, tapi pangkat di sana disimpan.` : ''}</div>${btn('mula', 'Mula temu duga', 'k penuh')}`, { mula: () => temuduga(k) });
   const p = E.pangkat(s), G = E.gaji(s), h = E.halangKerja(s), naik = E.PANGKAT[p + 1], lunch = s.jam < 12 && s.jam + E.SYIF.jam >= 15 && k !== 'makan';
   panel(K.nama, `${K.jawatan} · ${E.PANGKAT[p].nama}`,
     `<p>Satu syif 4 jam. Jawab ${E.SYIF.soalan} soalan. Gaji asas ${G.asas} token, tambah ${G.betul} token bagi setiap jawapan betul.</p>` +
-    brs('Syif hari ini', `${s.syif} / ${E.SYIF.had}`) + (naik ? brs(`Naik pangkat jadi ${naik.nama}`, `${naik.perlu - s.lulus[k]} syif lagi`) : brs('Pangkat', 'Paling tinggi')) +
+    brs('Syif hari ini', `${s.syif} / ${E.hadSyif(s)}`) + (naik ? brs(`Naik pangkat jadi ${naik.nama}`, `${naik.perlu - s.lulus[k]} syif lagi`) : brs('Pangkat', 'Paling tinggi')) +
     `<div class="info">Syif dikira untuk naik pangkat bila ${E.SYIF.lulus} jawapan atau lebih betul.</div>` + (h ? `<div class="info awas">${h}</div>` : (lunch ? '<div class="info awas">Kalau mula sekarang, kamu terlepas makan tengah hari.</div>' : '') + (E.solatDalamSyif(s) ? `<div class="info awas">Waktu ${E.SOLAT[E.solatDalamSyif(s)].nama} habis semasa syif ini. Solat dulu sebelum mula.</div>` : '')) + btn('mula', 'Mula syif', 'k penuh', !!h), { mula: () => syif(E.tahapSoalan(s, p)) });
 }
-// Satu set soalan; habis(bilangan betul)
-function soalSiasat(k, tahap, jum, tajuk, tamat, habis) {
+// Satu set soalan. jana() pulangkan { teks, jawapan, pilihan, cara }; habis(bilangan betul)
+function soalSiasat(jana, jum, tajuk, tamat, habis) {
   const hasil = []; let q, jawab = false;
   const lukis = () => {
-    q = E.soalan(tahap, Math.random, k); jawab = false;
-    panel(`${tajuk} ${hasil.length + 1}`, '', `<div class="titik">${Array.from({ length: jum }, (_, i) => `<i class="${hasil[i] === undefined ? '' : hasil[i] ? 'y' : 'x'}"></i>`).join('')}</div><p class="soal">${q.teks}</p><div class="tiga">${q.pilihan.map(x => btn('jwb:' + x, x, 'p jwb')).join('')}</div><div id="cara"></div>`,
-      { jwb: (x, b) => { if (jawab) return; jawab = true; const ok = +x === q.jawapan; hasil.push(ok); bunyi(ok ? 'syiling' : 'salah');
-          document.querySelectorAll('.jwb').forEach(e => { e.disabled = true; const v = +e.dataset.a.split(':')[1]; if (v === q.jawapan) e.classList.add('betul'); else if (e === b) e.classList.add('salah'); });
-          $('cara').innerHTML = `<div class="info ${ok ? '' : 'awas'}">${ok ? 'Betul. ' : 'Belum tepat. '}${q.cara}</div>` + btn('terus', hasil.length < jum ? 'Seterusnya' : tamat, 'k penuh'); $('isi').scrollTop = 1e4; },
+    q = jana(hasil.length); jawab = false; const pendek = q.pilihan.every(x => String(x).length < 8);
+    panel(`${tajuk} ${hasil.length + 1}`, q.subjek || '', `<div class="titik">${Array.from({ length: jum }, (_, i) => `<i class="${hasil[i] === undefined ? '' : hasil[i] ? 'y' : 'x'}"></i>`).join('')}</div><p class="soal">${esc(q.teks)}</p><div class="${pendek ? 'tiga' : 'satu'}">${q.pilihan.map((x, i) => btn('jwb:' + i, esc(x), 'p jwb')).join('')}</div><div id="cara"></div>`,
+      { jwb: (x, b) => { if (jawab) return; jawab = true; const ok = q.pilihan[+x] === q.jawapan; hasil.push(ok); bunyi(ok ? 'syiling' : 'salah');
+          document.querySelectorAll('.jwb').forEach((e, i) => { e.disabled = true; if (q.pilihan[i] === q.jawapan) e.classList.add('betul'); else if (e === b) e.classList.add('salah'); });
+          $('cara').innerHTML = `<div class="info ${ok ? '' : 'awas'}">${ok ? 'Betul. ' : 'Belum tepat. '}${esc(q.cara)}</div>` + btn('terus', hasil.length < jum ? 'Seterusnya' : tamat, 'k penuh'); $('isi').scrollTop = 1e4; },
         terus: () => hasil.length < jum ? lukis() : habis(hasil.filter(Boolean).length) }, { kunci: true });
   };
   lukis();
 }
+const umurAnak = () => s.umur || 12;
+// ---- Sekolah ----
+const bintang = m => `<u><i style="width:${m}%"></i></u>`;
+function pilihSubjek(jenis, tajuk, nota) {
+  const B = F.BELAJAR[jenis];
+  panel(tajuk, `Sesi ${s.belajar[jenis] + 1} daripada ${B.had}`, `<p>${nota}</p>` + Object.entries(F.SUBJEK).map(([k, x]) => `<button class="subjek" data-a="pilih:${k}"><b>${x}</b><span class="kat ${s.ilmu[k] < 50 ? '' : 'm'}">${bintang(s.ilmu[k])}<span class="n">${s.ilmu[k]}</span></span></button>`).join('') + `<div class="info">Pilih subjek yang paling lemah dulu. Persediaan ini jadi 60% markah SPM.</div>`,
+    { pilih: k => soalSiasat(() => ({ ...ambil(k, umurAnak()), subjek: F.SUBJEK[k] }), B.soalan, 'Soalan', 'Tamat sesi', b => { const r = F.tamatBelajar(s, jenis, k, b); tamatSesi(F.SUBJEK[k], b, B.soalan, `Persediaan naik ${r.naik}, sekarang ${s.ilmu[k]}/100.`, r.lepas); }) });
+}
+function tamatSesi(sub, b, jum, nota, lepas, lagi) {
+  bunyi('syiling'); simpan(); segar(); tunjukMuka();
+  panel('Sesi tamat', sub, `<div class="besar">${b}<span style="font-size:20px"> / ${jum} betul</span></div><p>${nota}</p>${btn('ok', 'Teruskan', 'k penuh')}`, { ok: () => { tutup(); terlepas(lepas); if (lagi) lagi(); } }, { kunci: true });
+}
+const halang = h => { bunyi('salah'); roti(h, 'buruk'); };
+function pKelas() {
+  if (F.hariSPM(s) && !s.spm) { const h = F.halangSPM(s); return h ? halang(h) : pSPM(); }
+  const h = F.halangKelas(s); if (h) return halang(h); pilihSubjek('kelas', 'Kelas', 'Cikgu tanya: hari ini nak belajar subjek apa?');
+}
+function pTuisyen() { const h = F.halangTuisyen(s); if (h) return halang(h); sahkan('Kelas tuisyen', `Bayar ${F.BELAJAR.tuisyen.kos} token, 2 jam. Setiap jawapan betul beri lebih banyak persediaan.`, 'Daftar', () => pilihSubjek('tuisyen', 'Tuisyen', 'Pilih satu subjek.')); }
+function pUlangkaji() {
+  const h = F.halangUlang(s); if (h) return halang(h); if (D.tempat !== E.tempatTidur(s)) return halang('Kamu tidak tinggal di sini.');
+  if (s.fasa === 'sekolah') return pilihSubjek('ulang', 'Ulang kaji', 'Pilih subjek untuk diulang kaji selama 1 jam.');
+  soalSiasat(() => soalUni(), F.BELAJAR.ulang.soalan, 'Ulang kaji', 'Tamat', b => { const r = F.tamatBelajar(s, 'ulang', '', b); tamatSesi(F.KURSUS[s.uni.kursus].nama, b, F.BELAJAR.ulang.soalan, notaTitik(), r.lepas); });
+}
+function pSPM() {
+  const sub = Object.keys(F.SUBJEK), betul = {}; let i = 0;
+  const satu = () => { const k = sub[i]; soalSiasat(() => ({ ...ambil(k, umurAnak()), subjek: `Kertas ${i + 1} daripada ${sub.length}` }), F.SPM_SOALAN, F.SUBJEK[k], i < sub.length - 1 ? 'Kertas seterusnya' : 'Hantar kertas', b => { betul[k] = b; if (++i < sub.length) return satu(); const l = F.tamatSPM(s, betul); bunyi('naik'); simpan(true); segar(); tunjukMuka(); panel('SPM selesai', '', `<p>Alhamdulillah, semua kertas dah dijawab. Keputusan keluar selepas kamu tidur malam ini.</p>${btn('ok', 'Keluar dewan', 'k penuh')}`, { ok: () => { tutup(); terlepas(l); } }, { kunci: true }); }); };
+  panel('Dewan SPM', 'Bawa bertenang', `<p>${sub.length} kertas, ${F.SPM_SOALAN} soalan setiap satu. Markah: 60% persediaan kamu, 40% jawapan hari ini.</p>${Object.entries(F.SUBJEK).map(([k, x]) => `<div class="kat ${s.ilmu[k] < 50 ? '' : 'm'}"><span>${x}</span>${bintang(s.ilmu[k])}<span class="n">${s.ilmu[k]}</span></div>`).join('')}${btn('mula', 'Bismillah, mula', 'k penuh')}`, { mula: satu });
+}
+// ---- Keputusan SPM dan hala tuju ----
+function pKeputusan() {
+  bunyi('naik'); tunjukMuka(); const p = F.purata(s);
+  if (!s.hantarSPM) { s.hantarSPM = 1; skor('spm', 'SPM', p); simpan(true); }
+  panel('Keputusan SPM', s.watak.nama || '', Object.entries(F.SUBJEK).map(([k, x]) => `<div class="baris"><span>${x}</span><span class="n">${F.gred(s.spm[k])}</span></div>`).join('') + `<div class="jumlah"><span>Purata</span><span>${p}</span></div><div class="info">${p >= 85 ? 'Cemerlang! Kamu layak mohon biasiswa.' : p >= 65 ? 'Bagus. Banyak pintu terbuka untuk kamu.' : 'Setiap orang ada jalan sendiri. TVET dan kerja juga boleh membawa kejayaan.'}</div>${btn('ok', 'Pilih hala tuju', 'k penuh')}`, { ok: pLaluan }, { kunci: true });
+}
+let mohon = {};
+const kad = (k, a, b, m, mati) => `<button class="pilih" data-a="pilih:${k}"${mati ? ' disabled' : ''}>${m ? `<span class="m">${m}</span>` : ''}<b>${a}</b><small>${b}</small></button>`;
+function pLaluan() {
+  D.tayang(false); D.bingkai(0, 0);
+  panel('Lepas SPM, nak ke mana?', `Kamu ada ${F.kredit(s)} kredit`, Object.entries(F.LALUAN).map(([k, L]) => { const ok = F.bolehLaluan(s, k); return kad(k, L.nama, L.nota + (ok ? (L.kos ? ` Kos ${L.kos}.` : '') : ` Perlu ${L.kredit} kredit.`), '', !ok); }).join('') + `<div class="info">Syarat dalam game diringkaskan. Semak syarat sebenar di UPU atau institusi.</div>`,
+    { pilih: k => { mohon = { laluan: k }; k === 'kerja' ? sahkan('Terus bekerja?', 'Kamu mula cari gaji pada umur 18 tahun. Tiada hutang belajar, tapi gaji permulaan lebih rendah.', 'Ya, kerja', () => { F.terusKerja(s); mulaFasa(); }, pLaluan) : pKursus(); } }, { kunci: true });
+}
+function pKursus() {
+  const th = F.LALUAN[mohon.laluan].tahap;
+  panel('Pilih kursus', F.LALUAN[mohon.laluan].nama, F.senaraiKursus(th).map(k => { const K = F.KURSUS[k], x = F.kurangKursus(s, k, th), T = F.TEMPOH[th].tahun || K.tahun; return kad(k, K.nama, x.length ? 'Belum layak. Perlu ' + x.join(', ') : `${String(T).replace('.5', ' setengah')} tahun`, '', !!x.length); }).join('') + btn('balik', 'Balik', 'p penuh'), { balik: pLaluan, pilih: k => { mohon.kursus = k; pUni(); } }, { kunci: true });
+}
+function pUni() {
+  const th = F.LALUAN[mohon.laluan].tahap, p = F.purata(s);
+  panel('Pilih tempat belajar', F.KURSUS[mohon.kursus].nama, Object.entries(F.UNI).map(([k, U]) => { const ok = p >= U.purata[th]; return kad(k, U.nama, ok ? 'Yuran satu semester' : `Perlu purata SPM ${U.purata[th]}`, n(F.yuranSem(mohon.kursus, k)), !ok); }).join('') + btn('balik', 'Balik', 'p penuh'), { balik: pKursus, pilih: k => { mohon.uni = k; pBelanjaUni(); } }, { kunci: true });
+}
+function pBelanjaUni() {
+  const y = F.yuranSem(mohon.kursus, mohon.uni), p = F.purata(s);
+  panel('Siapa bayar yuran?', `Yuran ${n(y)} satu semester`, Object.entries(F.BIAYA).map(([k, B]) => { const ok = !B.purata || p >= B.purata; return kad(k, B.nama, ok ? B.nota : `Perlu purata SPM ${B.purata}. Kamu ${p}.`, k === 'pembiayaan' ? 'Hutang' : '', !ok); }).join('') + btn('balik', 'Balik', 'p penuh'), { balik: pUni, pilih: k => { mohon.biaya = k; pTinggalUni(); } }, { kunci: true });
+}
+function pTinggalUni() { panel('Nak tinggal di mana?', 'Bayaran satu semester', Object.entries(F.TINGGAL).map(([k, x]) => kad(k, x.nama, x.nota, n(x.kos))).join('') + btn('balik', 'Balik', 'p penuh'), { balik: pBelanjaUni, pilih: k => { mohon.tinggal = k; pSahUni(); } }, { kunci: true }); }
+function pSahUni() {
+  const m = mohon, y = F.yuranSem(m.kursus, m.uni), th = F.LALUAN[m.laluan].tahap, sem = F.TEMPOH[th].sem;
+  panel('Rancangan kamu', '', brs('Laluan', F.LALUAN[m.laluan].nama) + brs('Kursus', F.KURSUS[m.kursus].nama) + brs('Tempat', m.uni === 'awam' ? 'Awam' : 'Swasta') + brs('Tinggal', F.TINGGAL[m.tinggal].nama) + brs('Bayar dengan', F.BIAYA[m.biaya].nama) + brs('Yuran dan tempat tinggal', n(y + F.TINGGAL[m.tinggal].kos) + ' sesemester') + (m.biaya === 'pembiayaan' ? `<div class="info awas">Lepas ${sem} semester, hutang belajar kamu ${n((y + F.BIAYA.pembiayaan.elaun) * sem)} token.</div>` : '') + `<div class="dua">${btn('tukar', 'Tukar', 'p')}${btn('ok', 'Daftar', 'k')}</div>`, { tukar: pLaluan, ok: () => { const a = F.masukUni(s, m); mulaFasa(a); } }, { kunci: true });
+}
+// Masuk fasa baru: laporan ringkas, simpan dan tukar tempat
+function mulaFasa(baris) {
+  const uni = s.fasa === 'uni'; $('lapis').hidden = true; D.tayang(false); D.bingkai(0, 0); D.setRumah(s.rumah); bunyi('naik'); simpan(true);
+  tirai(() => { D.masuk(E.tempatTidur(s)); D.setWaktu(s.jam); segar(true); }); tuju = null;
+  const L = uni ? F.LALUAN[s.uni.laluan] : null;
+  panel(uni ? 'Selamat datang ke uni' : 'Kamu kini pekerja', `Umur ${Math.floor(s.umurW)} tahun`, (uni ? (L.pra ? `<p>${L.nama} dah selesai. Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>` : `<p>Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>`) + barisDuit(baris) + `<div class="info">Setiap hari = satu semester. Pergi 2 kuliah, ulang kaji, kemudian ambil peperiksaan selepas pukul 2 petang.</div>` : `<p>Kelayakan kamu: ${F.KELAYAKAN[s.layak].nama}.${s.gajiLayak ? ` Gaji setiap syif tambah ${s.gajiLayak} token.` : ''} Kamu balik tinggal dengan mak ayah dulu, dan boleh pindah bila-bila.</p>${s.hutangBelajar ? `<div class="info awas">Hutang belajar ${n(s.hutangBelajar)} token. 10 token dibayar setiap hari.</div>` : ''}<div class="info">Mulai sekarang, satu hari = satu hari.</div>`) + btn('ok', 'Mula', 'k penuh'), { ok: () => { tutup(); pMisi(); } }, { kunci: true });
+}
+const barisDuit = a => (a || []).map(x => brs(x.nota, (x.jumlah < 0 ? '−' : '+') + n(Math.abs(x.jumlah)), x.jumlah < 0 ? 'tolak' : 'tambah')).join('');
+// ---- Uni ----
+const soalUni = () => { const k = F.pilihSoal(s); return { ...ambil(k, umurAnak()), subjek: k === 'wang' ? 'Urus kewangan' : F.KURSUS[s.uni.kursus].nama }; };
+const notaTitik = () => `Persediaan semester: ${Math.min(s.uni.titik, F.KULIAH.cukup)}/${F.KULIAH.cukup}. Penuh = separuh pointer kamu selamat.`;
+function pKuliah() { const h = F.halangKuliah(s); if (h) return halang(h); soalSiasat(soalUni, F.KULIAH.soalan, 'Kuliah', 'Tamat kuliah', b => { const l = F.tamatKuliah(s, b); tamatSesi(F.KURSUS[s.uni.kursus].nama, b, F.KULIAH.soalan, notaTitik(), l); }); }
+function pPeriksa() {
+  const h = F.halangPeriksa(s); if (h) return halang(h);
+  sahkan('Peperiksaan akhir', `${F.KULIAH.periksaSoalan} soalan, 2 jam. ${notaTitik()}${s.uni.titik < 8 && s.jam < 16 ? ' Persediaan masih kurang, kamu boleh ulang kaji dulu.' : ''}`, 'Mula', () => soalSiasat(soalUni, F.KULIAH.periksaSoalan, 'Soalan', 'Hantar', b => { const l = F.tamatPeriksa(s, b); tamatSesi('Peperiksaan akhir', b, F.KULIAH.periksaSoalan, 'Pointer keluar selepas kamu tidur.', l); }));
+}
+function skor(tahap, label, m) { if (pemilik && FP.anakDipilih && FP.anakDipilih.id === pemilik.id) FP.catat({ tahap, label, skor: Math.round(m), jumlah: 100 }); }
 function temuduga(k) {
   const K = E.KERJA[k], T = E.TEMUDUGA;
-  soalSiasat(k, E.tahapSoalan(s, 0), T.soalan, 'Temu duga', 'Lihat keputusan', b => {
+  soalSiasat(() => E.soalan(E.tahapSoalan(s, 0), Math.random, k), T.soalan, 'Temu duga', 'Lihat keputusan', b => {
     if (b < T.lulus) { bunyi('salah'); return panel('Belum berjaya', '', `<p>${b} daripada ${T.soalan} betul. Tak apa, cuba lagi atau mohon kerja lain.</p><div class="dua">${btn('nanti', 'Nanti dulu', 'p')}${btn('lagi', 'Cuba lagi', 'k')}</div>`, { nanti: tutup, lagi: () => temuduga(k) }); }
     E.mulaKerja(s, k); bunyi('naik'); simpan(true); tunjukMuka();
     panel('Tahniah, kamu diterima', '', `<p>Kamu kini ${K.jawatan.toLowerCase()} di ${K.nama}. Datang antara pukul ${jam12(K.buka)} dan ${jam12(K.tutup - E.SYIF.jam)} untuk mula syif.</p>${btn('ok', 'Mula bekerja', 'k penuh')}`, { ok: () => { tutup(); pKerja(k); } });
   });
 }
 function syif(tahap) {
-  soalSiasat(s.kerja, tahap, E.SYIF.soalan, { kerja: 'Pelanggan', makan: 'Pesanan', bank: 'Pelanggan' }[s.kerja], 'Tamat syif', b => {
+  soalSiasat(() => E.soalan(tahap, Math.random, s.kerja), E.SYIF.soalan, { kerja: 'Pelanggan', makan: 'Pesanan', bank: 'Pelanggan' }[s.kerja], 'Tamat syif', b => {
     const r = E.tamatSyif(s, b); bunyi(r.naik ? 'naik' : 'syiling'); simpan(); segar(); tunjukMuka();
     panel('Syif tamat', '', `<div class="besar tambah">+${n(r.gaji)}</div><p>${b} daripada ${E.SYIF.soalan} jawapan betul.</p>` + (r.naik ? `<div class="info"><b>Tahniah, kamu naik pangkat jadi ${r.naik}.</b> Gaji lebih tinggi, soalan lebih mencabar.</div>` : '') + (r.makan ? `<div class="info">Kedai belanja kamu makan.${r.percuma ? ` ${E.WAKTU[r.percuma].nama} dah siap.` : ''}</div>` : '') + brs('Tunai sekarang', n(s.tunai)) + btn('ok', 'Terima gaji', 'k penuh'), { ok: () => { tutup(); terlepas(r.lepas); } }, { kunci: true });
   });
@@ -407,8 +491,8 @@ function syif(tahap) {
 // ---- Bank ----
 const amaun = f => [100, 500, 1000].map(x => btn(`${f}:${x}`, n(x), 'p')).join('');
 function pSimpan() {
-  panel('Simpanan', `Tunai ${n(s.tunai)} token`, `<div class="besar">${n(s.simpan)}</div><p>token dalam simpanan</p><div class="tajuk">Simpan</div><div class="tiga">${amaun('masuk')}</div>${btn('masuk:999999999', 'Simpan semua', 'penuh', !s.tunai)}<div class="tajuk">Keluarkan</div><div class="tiga">${amaun('keluar')}</div>
-    <div class="info">Bank mungkin beri hibah, iaitu hadiah, setiap 7 hari. Lagi banyak simpanan, lagi banyak hibah. Jumlahnya tidak dijanjikan.</div>${s.tunggakan ? `<div class="info awas">Bil tertunggak: ${n(s.tunggakan)} token</div>${btn('tunggak', 'Bayar bil tertunggak', 'k penuh', !s.tunai)}` : ''}`,
+  panel('Simpanan', `Tunai ${n(s.tunai)} token`, `<div class="besar">${n(s.simpan)}</div><p>token dalam simpanan</p><div class="tajuk">Simpan</div><div class="tiga">${(s.fasa === 'kerja' ? [100, 500, 1000] : [20, 50, 100]).map(x => btn('masuk:' + x, n(x), 'p')).join('')}</div>${btn('masuk:999999999', 'Simpan semua', 'penuh', !s.tunai)}<div class="tajuk">Keluarkan</div><div class="tiga">${amaun('keluar')}</div>
+    <div class="info">Bank mungkin beri hibah, iaitu hadiah, dari semasa ke semasa. Lagi banyak simpanan, lagi banyak hibah. Jumlahnya tidak dijanjikan.</div>${s.tunggakan ? `<div class="info awas">Bil tertunggak: ${n(s.tunggakan)} token</div>${btn('tunggak', 'Bayar bil tertunggak', 'k penuh', !s.tunai)}` : ''}`,
     { masuk: a => +a < 1e8 && s.tunai < +a ? buat('Tunai tak cukup.') : buat(E.simpanMasuk(s, +a), 'Duit disimpan.', pSimpan), keluar: a => s.simpan < +a ? buat('Simpanan tak cukup.') : buat(E.simpanKeluar(s, +a), 'Duit dikeluarkan.', pSimpan), tunggak: () => { E.bayarTunggakan(s); buat('', 'Bil dibayar.', pSimpan); } });
 }
 function graf(a) { const lo = Math.min(...a), hi = Math.max(...a), w = 96, h = 34, t = a.map((v, i) => `${(a.length < 2 ? 1 : i / (a.length - 1)) * (w - 8) + 4},${hi === lo ? h / 2 : h - 5 - (v - lo) / (hi - lo) * (h - 10)}`); const naik = a[a.length - 1] >= a[0]; return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${t.join(' ')}" fill="none" stroke="${naik ? '#3f9b46' : '#d9452b'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${t[t.length - 1].split(',')[0]}" cy="${t[t.length - 1].split(',')[1]}" r="3.6" fill="${naik ? '#3f9b46' : '#d9452b'}"/></svg>`; }
@@ -420,7 +504,9 @@ function pLabur() {
       `<div class="tiga" style="border-bottom:1.5px solid var(--garis);padding-bottom:12px">${btn(`beli:${k}:100`, 'Beli 100', 'p', s.tunai < 100)}${btn(`beli:${k}:500`, 'Beli 500', 'p', s.tunai < 500)}${btn(`jual:${k}`, 'Jual semua', 'k', !v)}</div>`; }).join(''),
     { beli: (k, a) => buat(E.beliLabur(s, k, +a), `Beli ${E.LABUR[k].nama} ${a} token.`, pLabur), jual: k => { const r = E.jualLabur(s, k); buat(r.ralat, r.ralat ? '' : `Dapat ${n(r.dapat)} token, ${r.beza < 0 ? 'rugi ' + n(-r.beza) : 'untung ' + n(r.beza)}.`, pLabur); } });
 }
+const bukaNanti = apa => panel(apa, 'Belum dibuka', `<p>${apa} dibuka bila kamu dah bekerja. Fokus belajar dulu, tapi boleh mula menyimpan dari sekarang.</p>${btn('ok', 'Ok', 'k penuh')}`, { ok: tutup });
 function pBiaya() {
+  if (s.fasa !== 'kerja') return bukaNanti('Beli rumah');
   if (E.milik(s)) return pRumah();
   panel('Beli rumah', `Tunai ${n(s.tunai)} token`, `<p>Bila rumah milik sendiri, tiada sewa lagi dan nilainya boleh naik.</p>` + ['kampung', 'teres'].map(k => { const R = E.RUMAH[k], b = E.kiraBiaya(k); return `<div class="tajuk">${R.nama}</div>${brs('Harga tunai', n(b.harga))}${brs('Atau deposit', `${n(b.deposit)}, kemudian ${n(b.ansuran)} sehari`)}<div class="dua">${btn('tunai:' + k, 'Beli tunai', 'p', s.tunai < b.harga)}${btn('lihat:' + k, 'Pembiayaan', 'k')}</div>`; }).join(''),
     { tunai: k => sahkan('Beli ' + E.RUMAH[k].nama.toLowerCase() + '?', `Bayar ${n(E.RUMAH[k].harga)} token sekarang. Tunai tinggal ${n(s.tunai - E.RUMAH[k].harga)} token.`, 'Ya, beli', () => belirumah(k, 'tunai'), pBiaya), lihat: pTerma });
@@ -432,6 +518,7 @@ function pTerma(k) {
 function belirumah(k, c) { const r = E.beliRumah(s, k, c); if (r) return buat(r); D.setRumah(k); bunyi('naik'); simpan(true); tutup(); roti(`Tahniah, ${E.RUMAH[k].nama.toLowerCase()} kini milik kamu.`, 'baik'); }
 // ---- Rumah ----
 function pRumah() {
+  if (s.fasa !== 'kerja') return bukaNanti('Sewa atau beli rumah');
   const R = E.RUMAH[s.rumah], m = E.milik(s);
   if (m) return panel(R.nama, 'Milik kamu', brs('Nilai rumah', n(s.nilaiRumah)) + (s.baki ? brs('Baki pembiayaan', n(s.baki), 'tolak') + brs('Ansuran', n(s.ansuran) + ' sehari') : brs('Hutang rumah', 'Tiada')) + (s.baki ? `<div class="tajuk">Bayar lebih awal</div><div class="tiga">${btn('bayar:100', '100', 'p', s.tunai < 1)}${btn('bayar:500', '500', 'p', s.tunai < 500 && s.tunai < s.baki)}${btn('bayar:' + s.baki, 'Semua', 'k', s.tunai < s.baki)}</div>` : '') + `<div class="tajuk">Jual rumah</div><p>Kamu dapat ${n(s.nilaiRumah - s.baki)} token selepas tolak hutang, dan pindah ke bilik sewa.</p>` + btn('jual', 'Jual rumah', 'p penuh', s.nilaiRumah < s.baki),
     { bayar: a => buat(E.bayarBaki(s, +a), s.baki ? 'Hutang rumah berkurang.' : 'Rumah habis dibayar.', pRumah), jual: () => sahkan('Jual rumah ini?', `Kamu dapat ${n(s.nilaiRumah - s.baki)} token.`, 'Ya, jual', () => { buat(E.jualRumah(s), 'Rumah dijual.'); D.setRumah(s.rumah); tutup(); }, pRumah) });
@@ -442,21 +529,26 @@ function pDapur() {
   panel('Dapur', `Kenyang ${Math.round(s.kenyang)} · Sihat ${Math.round(s.sihat)}`, notaWaktu() + `<div class="baris"><span class="ikon">🍲</span><span style="flex:1"><b>Masak sendiri</b><small>Kenyang +${E.MASAK.kenyang} · Sihat +${E.MASAK.sihat} · 1 jam</small></span>${btn('masak', n(E.MASAK.harga), 'k', s.tunai < E.MASAK.harga)}</div>` + (j ? `<div class="baris"><span class="ikon">🥘</span><span style="flex:1"><b>Jiran hantar lauk</b><small>Duit kamu hampir habis. Jiran mahu bantu.</small></span>${btn('jiran', 'Terima', 'k')}</div>` : ''), { masak: () => buat(E.masak(s), 'Siap masak. Jimat dan sihat.', pDapur), jiran: () => buat(E.makanJiran(s), 'Alhamdulillah, jiran yang baik.', pDapur) });
 }
 function sahkan(t, teks, ya, f, balik) { panel(t, '', `<p>${teks}</p><div class="dua">${btn('tidak', 'Tidak', 'p')}${btn('ya', ya, 'k')}</div>`, { ya: f, tidak: balik || tutup }); }
-function pTidur() { if (E.tempatTidur(s) !== D.tempat) return roti(`Kamu tinggal di ${E.RUMAH[s.rumah].nama.toLowerCase()}. Balik ke sana untuk tidur.`, 'buruk'); const w = Object.keys(E.WAKTU).filter(k => !s.mkn[k]).map(k => E.WAKTU[k].nama.toLowerCase()); sahkan('Tidur sekarang?', `Hari ${s.hari} akan tamat.${s.jam < 17 ? ' Hari masih awal, kamu masih boleh kerja.' : ''}${s.kenyang < 25 ? ' Perut kamu lapar, jadi rehat kurang berkesan.' : ''}${w.length ? ` Belum makan: ${w.join(', ')}.` : ''}${s.solat.isyak !== 1 ? ' Belum solat Isyak.' : ''}${s.pet.some(p => !p.mkn) ? ' Haiwan kamu belum makan.' : ''}`, 'Ya, tidur', () => malam(true)); }
+function pTidur() { if (E.tempatTidur(s) !== D.tempat) return roti(`Kamu tinggal di ${E.RUMAH[s.rumah].nama.toLowerCase()}. Balik ke sana untuk tidur.`, 'buruk'); const w = Object.keys(E.WAKTU).filter(k => !s.mkn[k]).map(k => E.WAKTU[k].nama.toLowerCase()); sahkan('Tidur sekarang?', `${s.fasa === 'sekolah' ? 'Masa akan lompat 3 bulan.' : s.fasa === 'uni' ? 'Masa akan lompat ke semester seterusnya.' : 'Hari ini akan tamat.'}${F.hariSPM(s) && !s.spm ? ' Kamu belum ambil SPM!' : ''}${s.fasa === 'uni' && s.uni.periksa === null ? ' Kamu belum ambil peperiksaan, pointer akan jadi 0.' : ''}${s.jam < 17 ? ' Hari masih awal.' : ''}${s.kenyang < 25 ? ' Perut kamu lapar, jadi rehat kurang berkesan.' : ''}${w.length ? ` Belum makan: ${w.join(', ')}.` : ''}${s.solat.isyak !== 1 ? ' Belum solat Isyak.' : ''}${s.pet.some(p => !p.mkn) ? ' Haiwan kamu belum makan.' : ''}`, 'Ya, tidur', () => malam(true)); }
 
 // ---- Malam & laporan ----
 function malam(diRumah) {
   if (D.pandu) turun();
-  const L = E.tidur(s, diRumah); bunyi('naik'); $('roti').innerHTML = ''; tirai(() => { if (!diRumah || L.pengsan) D.masuk(E.tempatTidur(s)); if (L.titip.length) segarPet(); D.setWaktu(s.jam); segar(true); });
+  const L = E.tidur(s, diRumah), X = F.lompat(s); if (X.tamat) D.setRumah(s.rumah); bunyi('naik'); $('roti').innerHTML = ''; tirai(() => { if (!diRumah || L.pengsan || X.tamat) D.masuk(E.tempatTidur(s)); pakaian(); if (L.titip.length) segarPet(); D.setWaktu(s.jam); segar(true); });
   if (L.minggu && pemilik && FP.anakDipilih && FP.anakDipilih.id === pemilik.id) FP.catat({ tahap: 'minggu', label: 'Minggu ' + L.minggu.no, skor: L.minggu.jumlah, jumlah: 100 });
+  if (X.png !== undefined) skor('uni', 'Semester ' + X.sem, X.png * 25);
   simpan(true);
   const awal = L.pengsan ? `<div class="info awas">Kesihatan kamu jatuh ke 0 dan kamu dirawat di klinik. Makan elok setiap hari supaya tidak jatuh sakit.</div>` : L.lewat ? `<div class="info awas">Dah pukul 10 malam dan kamu belum balik. Tidur di luar kurang rehat.</div>` : ''; const lps = L.lepas.length ? `<div class="info awas">Terlepas makan: ${L.lepas.map(k => E.WAKTU[k].nama.toLowerCase()).join(', ')}. Sihat −${E.TERLEPAS} setiap satu.</div>` : '';
   const pinjam = L.bayar.reduce((j, b) => j + b.simpan, 0), kurang = L.bayar.reduce((j, b) => j + b.kurang, 0);
-  panel(`Hari ${L.hari} tamat`, '', awal + lps + L.bayar.map(b => brs(b.nota, '−' + n(b.jumlah), 'tolak')).join('') + (L.jelas ? brs('Bil lama dibayar', '−' + n(L.jelas), 'tolak') : '') + (L.susut ? brs('Nilai kereta turun', '−' + n(L.susut), 'tolak') : '') + (L.hibah ? brs('Hibah bank', '+' + n(L.hibah), 'tambah') : '') + (!L.bayar.length && !L.hibah ? '<p>Tiada bayaran malam ini.</p>' : '') +
-    (pinjam ? `<div class="info">Tunai tak cukup, jadi ${n(pinjam)} token diambil dari simpanan.</div>` : '') + (kurang ? `<div class="info awas">Duit tak cukup. ${n(kurang)} token jadi bil tertunggak.</div>` : '') + (L.langsai ? `<div class="info">Rumah kamu habis dibayar. Tiada ansuran lagi.</div>` : '') + (L.titip.length ? `<div class="info awas">${esc(L.titip.join(', '))} lama tak dijaga, jadi Kedai Haiwan jaga dia dulu. Kamu boleh ambil semula di sana.</div>` : '') + L.pet.map(p => brs(`Jaga ${esc(p.nama)}, ${p.markah}/3 markah`, p.duit ? '+' + p.duit : '0', p.duit ? 'tambah' : '')).join('') + brs('Solat hari ini', `${L.solat} / 5`) + brs('Nilai bersih', n(E.nilaiBersih(s))) + btn('ok', L.minggu ? 'Lihat laporan minggu' : `Selamat pagi, hari ${s.hari}`, 'k penuh'),
-    { ok: () => L.minggu ? pMinggu(L.minggu) : pagi() }, { kunci: true });
+  panel(X.bulan ? `${X.bulan} bulan berlalu` : X.spmBelum ? 'Kamu belum ambil SPM' : 'Hari tamat', X.bulan && !X.tamat ? `Umur ${Math.floor(s.umurW)} tahun` : '', (X.spmBelum ? '<div class="info awas">Dewan SPM dibuka pukul 7:30 hingga 11 pagi. Esok pergi awal ke sekolah.</div>' : '') + (X.png !== undefined ? `<div class="besar">${X.png.toFixed(2)}</div><p>Pointer semester ${X.sem}${X.png === 0 ? '. Kamu tidak ambil peperiksaan.' : ''}</p>` : '') + (X.hilangBiasiswa ? '<div class="info awas">Pointer bawah 3.00, jadi biasiswa ditamatkan. Yuran seterusnya guna pembiayaan pendidikan, iaitu hutang.</div>' : '') + (X.ulang ? '<div class="info awas">Purata pointer bawah 2.00. Kamu perlu ulang satu semester.</div>' : '') + awal + lps + barisDuit(X.baris) + L.bayar.map(b => brs(b.nota, '−' + n(b.jumlah), 'tolak')).join('') + (L.jelas ? brs('Bil lama dibayar', '−' + n(L.jelas), 'tolak') : '') + (L.susut ? brs('Nilai kereta turun', '−' + n(L.susut), 'tolak') : '') + (L.hibah ? brs('Hibah bank', '+' + n(L.hibah), 'tambah') : '') + (!L.bayar.length && !L.hibah && !X.baris.length && !X.bulan ? '<p>Tiada bayaran malam ini.</p>' : '') +
+    (pinjam ? `<div class="info">Tunai tak cukup, jadi ${n(pinjam)} token diambil dari simpanan.</div>` : '') + (kurang ? `<div class="info awas">Duit tak cukup. ${n(kurang)} token jadi bil tertunggak.</div>` : '') + (L.langsai ? `<div class="info">Rumah kamu habis dibayar. Tiada ansuran lagi.</div>` : '') + (L.titip.length ? `<div class="info awas">${esc(L.titip.join(', '))} lama tak dijaga, jadi Kedai Haiwan jaga dia dulu. Kamu boleh ambil semula di sana.</div>` : '') + L.pet.map(p => brs(`Jaga ${esc(p.nama)}, ${p.markah}/3 markah`, p.duit ? '+' + p.duit : '0', p.duit ? 'tambah' : '')).join('') + brs('Solat hari ini', `${L.solat} / 5`) + brs('Nilai bersih', n(E.nilaiBersih(s))) + btn('ok', X.keputusan ? 'Buka keputusan SPM' : X.tamat ? 'Konvokesyen' : L.minggu ? 'Lihat laporan minggu' : 'Selamat pagi', 'k penuh'),
+    { ok: () => X.keputusan ? pKeputusan() : X.tamat ? pKonvo(X) : L.minggu ? pMinggu(L.minggu) : pagi() }, { kunci: true });
 }
-function pagi() { tutup(); misi(); solatLama = 'subuh'; panel('Dah masuk waktu Subuh', `Hari ${s.hari}`, `<p>Mula hari dengan solat Subuh, 2 rakaat.</p><div class="dua">${btn('nanti', 'Nanti', 'p')}${btn('solat', 'Solat sekarang', 'k')}</div>`, { nanti: tutup, solat: () => mulaSolat('subuh') }); }
+function pKonvo(X) {
+  const U = s.uni; D.setWatak({ ...s.watak, baju: '#33363c', gaya: s.watak.jantina === 'P' ? 'kurung' : 'melayu', kepala: s.watak.kepala === 'tudung' ? 'tudung' : 'topi', warnaKepala: s.watak.kepala === 'tudung' ? s.watak.warnaKepala : '#33363c' }); tunjukMuka(); bunyi('naik');
+  panel('Tahniah, kamu tamat belajar', F.KURSUS[U.kursus].nama, `<div class="besar">${X.pngk.toFixed(2)}</div><p>${F.KELAYAKAN[U.tahap].nama}, kelas ${F.kelasIjazah(X.pngk)}</p>${U.png.map((p, i) => `<div class="kat m"><span>Semester ${i + 1}</span>${bintang(p * 25)}<span class="n">${p.toFixed(2)}</span></div>`).join('')}${brs('Duit kamu', n(s.tunai + s.simpan))}${brs('Hutang belajar', s.hutangBelajar ? n(s.hutangBelajar) : 'Tiada', s.hutangBelajar ? 'tolak' : 'tambah')}${btn('ok', 'Masuk alam pekerjaan', 'k penuh')}`, { ok: () => { D.setWatak(s.watak); mulaFasa(); } }, { kunci: true });
+}
+function pagi() { tutup(); misi(); solatLama = 'subuh'; panel('Dah masuk waktu Subuh', F.hariSPM(s) && !s.spm ? 'Hari ini hari SPM!' : cap(tajukHari(s)), `<p>Mula hari dengan solat Subuh, 2 rakaat.</p><div class="dua">${btn('nanti', 'Nanti', 'p')}${btn('solat', 'Solat sekarang', 'k')}</div>`, { nanti: tutup, solat: () => mulaSolat('subuh') }); }
 function nasihat(m) {
   const k = m.keluar, j = Object.values(k).reduce((a, b) => a + b, 0) || 1, masuk = Object.values(m.masuk).reduce((a, b) => a + b, 0);
   if (!m.bil) return 'Jelaskan bil tertunggak dulu sebelum beli benda lain.';
@@ -469,28 +561,25 @@ function nasihat(m) {
 function kategori(o, k) { const e = Object.entries(o).sort((a, b) => b[1] - a[1]), m = e.length ? e[0][1] : 1; return e.map(([a, b]) => `<div class="kat ${k}"><span>${esc(a)}</span><u><i style="width:${b / m * 100}%"></i></u><span class="n">${n(b)}</span></div>`).join('') || '<p>Belum ada.</p>'; }
 function pMinggu(m) {
   bunyi('naik');
-  panel(`Laporan minggu ${m.no}`, '', `<div class="besar">${m.jumlah}<span style="font-size:20px"> / 100</span></div><p>Skor minggu ini</p>${brs('Nilai bersih ' + (m.beza < 0 ? 'turun ' : 'naik ') + n(Math.abs(m.beza)), m.duit + ' / 50')}${brs('Kesihatan', m.badan + ' / 30')}${brs('Bil dibayar', m.bil + ' / 20')}${brs('Solat minggu ini (tidak dikira skor)', m.solat + ' kali')}${m.pet ? brs('Markah jaga haiwan', m.pet) : ''}<div class="tajuk">Duit masuk</div>${kategori(m.masuk, 'm')}<div class="tajuk">Duit keluar</div>${kategori(m.keluar, '')}<div class="info">${nasihat(m)}</div>${btn('ok', `Selamat pagi, hari ${s.hari}`, 'k penuh')}`, { ok: pagi }, { kunci: true });
+  panel(`Laporan minggu ${m.no}`, '', `<div class="besar">${m.jumlah}<span style="font-size:20px"> / 100</span></div><p>Skor minggu ini</p>${brs('Nilai bersih ' + (m.beza < 0 ? 'turun ' : 'naik ') + n(Math.abs(m.beza)), m.duit + ' / 50')}${brs('Kesihatan', m.badan + ' / 30')}${brs('Bil dibayar', m.bil + ' / 20')}${brs('Solat minggu ini (tidak dikira skor)', m.solat + ' kali')}${m.pet ? brs('Markah jaga haiwan', m.pet) : ''}<div class="tajuk">Duit masuk</div>${kategori(m.masuk, 'm')}<div class="tajuk">Duit keluar</div>${kategori(m.keluar, '')}<div class="info">${nasihat(m)}</div>${btn('ok', 'Selamat pagi', 'k penuh')}`, { ok: pagi }, { kunci: true });
 }
 // ---- Dompet & menu ----
 function pDompet(tab = 'harta') {
   const t = `<div class="pil"><button data-a="tab:harta" class="${tab === 'harta' ? 'on' : ''}">Harta dan hutang</button><button data-a="tab:belanja" class="${tab === 'belanja' ? 'on' : ''}">Duit masuk keluar</button></div>`;
-  const h = tab === 'harta' ? `${brs('Tunai', n(s.tunai))}${brs('Simpanan bank', n(s.simpan))}${brs('Pelaburan', n(E.nilaiLabur(s)))}${s.nilaiRumah ? brs(E.RUMAH[s.rumah].nama, n(s.nilaiRumah)) : ''}${s.kereta ? brs(E.KERETA[s.kereta.jenis].nama, n(s.kereta.nilai)) : ''}${s.baki ? brs('Hutang rumah', '−' + n(s.baki), 'tolak') : ''}${s.tunggakan ? brs('Bil tertunggak', '−' + n(s.tunggakan), 'tolak') : ''}<div class="jumlah"><span>Nilai bersih</span><span>${n(E.nilaiBersih(s))}</span></div><div class="info">Nilai bersih ialah semua harta kamu tolak semua hutang.</div>`
-    : `<div class="tajuk" style="margin-top:0">Masuk minggu ini</div>${kategori(s.minggu.masuk, 'm')}<div class="tajuk">Keluar minggu ini</div>${kategori(s.minggu.keluar, '')}<div class="tajuk">Terkini</div>${s.log.slice(0, 12).map(x => brs(`${esc(x.n)}<small>Hari ${x.h}</small>`, (x.a < 0 ? '−' : '+') + n(Math.abs(x.a)), x.a < 0 ? 'tolak' : 'tambah')).join('') || '<p>Belum ada.</p>'}`;
+  const h = tab === 'harta' ? `${brs('Tunai', n(s.tunai))}${brs('Simpanan bank', n(s.simpan))}${brs('Pelaburan', n(E.nilaiLabur(s)))}${s.nilaiRumah ? brs(E.RUMAH[s.rumah].nama, n(s.nilaiRumah)) : ''}${s.kereta ? brs(E.KERETA[s.kereta.jenis].nama, n(s.kereta.nilai)) : ''}${s.hutangBelajar ? brs('Hutang belajar', '−' + n(s.hutangBelajar), 'tolak') : ''}${s.baki ? brs('Hutang rumah', '−' + n(s.baki), 'tolak') : ''}${s.tunggakan ? brs('Bil tertunggak', '−' + n(s.tunggakan), 'tolak') : ''}<div class="jumlah"><span>Nilai bersih</span><span>${n(E.nilaiBersih(s))}</span></div><div class="info">Nilai bersih ialah semua harta kamu tolak semua hutang.</div>`
+    : `<div class="tajuk" style="margin-top:0">${s.fasa === 'kerja' ? 'Masuk minggu ini' : 'Duit masuk'}</div>${kategori(s.minggu.masuk, 'm')}<div class="tajuk">${s.fasa === 'kerja' ? 'Keluar minggu ini' : 'Duit keluar'}</div>${kategori(s.minggu.keluar, '')}<div class="tajuk">Terkini</div>${s.log.slice(0, 12).map(x => brs(`${esc(x.n)}<small>Hari ${x.h}</small>`, (x.a < 0 ? '−' : '+') + n(Math.abs(x.a)), x.a < 0 ? 'tolak' : 'tambah')).join('') || '<p>Belum ada.</p>'}`;
   panel('Dompet', '', t + h, { tab: pDompet });
 }
 function pMenu() {
-  panel('Menu', `Hari ${s.hari}`, `<div style="display:grid;gap:10px">${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('henti', 'Simpan dan berhenti', 'k penuh')}</div><div class="info">Bil air dan elektrik datang setiap 7 hari. Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
+  panel('Menu', cap(tajukHari(s)), `<div style="display:grid;gap:10px">${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('henti', 'Simpan dan berhenti', 'k penuh')}</div><div class="info">Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
     { bunyi: () => { bisu = !bisu; try { localStorage.setItem('fp_bandar_bisu', bisu ? '1' : ''); } catch (e) {} pMenu(); }, henti: () => { simpan(true); tutup(); henti(); } });
 }
 
 function pMisi() {
-  panel('Misi kamu', '', E.MISI.map((m, i) => `<div class="langkah ${i < s.misi ? 'siap' : i === s.misi ? 'kini' : ''}"><i>${i < s.misi ? '✓' : i + 1}</i><span>${m.nama}${i === s.misi ? `<small>${m.teks(s)}</small>` : ''}</span></div>`).join('') + `<div class="info">Setiap hari: sarapan 7 hingga 10 pagi, makan tengah hari 12 hingga 3 petang, makan malam 7 hingga 10 malam. Balik tidur sebelum 10 malam. Jangan lupa solat 5 waktu.</div>`);
-}
-// ================= PILIH TEMPAT TINGGAL =================
-function pilihTinggal(w, p) {
-  const P = [['ibubapa', 'Tinggal dengan mak ayah', 'Tiada sewa. Sarapan dan makan malam percuma. Modal lebih kecil.'], ['bilik', 'Sewa bilik sendiri', `Sewa ${E.RUMAH.bilik.sewa} sehari. Makan dan bil bayar sendiri.`], ['hotel', 'Tinggal di hotel', `Paling selesa tapi mahal, ${E.RUMAH.hotel.sewa} sehari. Sarapan percuma.`]];
-  D.setMod('mula');
-  panel('Kamu mahu tinggal di mana?', 'Boleh pindah kemudian. Modal diberi sekali sahaja.', P.map(([k, a, b]) => `<button class="pilih" data-a="pilih:${k}"><span class="m">${n(E.MODAL[k])}</span><b>${a}</b><small>${b}</small></button>`).join(''), { pilih: k => { $('lapis').hidden = true; mulaMain(E.baru(w, k), p); simpan(true); pMisi(); } }, { tutup: () => watakBaru(p, w) });
+  const M = F.senaraiMisi(s), urut = ['sekolah', 'uni', 'kerja', 'ibubapa'], kini = urut.indexOf(s.fasa);
+  panel('Perjalanan hidup', `Umur ${Math.floor(s.umurW)} tahun`, urut.map((f, i) => { const lepas = i < kini, ini = i === kini, langkau = f === 'uni' && lepas && !s.uni; return `<div class="langkah ${lepas && !langkau ? 'siap' : ini ? 'kini' : ''}"><i>${lepas && !langkau ? '✓' : i + 1}</i><span>${F.FASA[f].nama}${f === 'ibubapa' ? '<small>Akan datang</small>' : langkau ? '<small>Kamu terus bekerja</small>' : ini ? `<small>${cap(tajukHari(s))}</small>` : ''}</span></div>`; }).join('') +
+    `<div class="tajuk">Misi sekarang</div>` + M.map((m, i) => `<div class="langkah ${i < s.misi ? 'siap' : i === s.misi ? 'kini' : ''}"><i>${i < s.misi ? '✓' : '•'}</i><span>${m.nama}${i === s.misi ? `<small>${m.teks(s)}</small>` : ''}</span></div>`).join('') +
+    `<div class="info">${s.fasa === 'sekolah' ? '4 hari sampai SPM. Setiap hari: 3 kelas, ulang kaji 2 kali, makan, solat dan tidur.' : s.fasa === 'uni' ? 'Setiap hari satu semester: 2 kuliah, ulang kaji, peperiksaan. Boleh juga kerja sambilan melalui Papan Kerja.' : 'Kerja, simpan, labur dan beli harta.'} Balik tidur sebelum 10 malam.</div>`);
 }
 // ================= CIPTA WATAK =================
 function cipta(w, siap, batal) {
@@ -513,21 +602,21 @@ function cipta(w, siap, batal) {
 function tirai(f) { $('tirai').classList.add('on'); setTimeout(() => { f(); $('tirai').classList.remove('on'); }, 190); }
 function mulaMain(simpanan, p) {
   s = simpanan; s.solat = s.solat || {}; s.pet = s.pet || []; if (p && p.umur) s.umur = p.umur; tuju = null; solatLama = E.waktuSolat(s); pemilik = p; sedang = true; document.body.classList.add('main'); $('mula').hidden = true; $('hud').hidden = false; $('lapis').hidden = true; tutupKhas = null; jeda = false;
-  D.setWatak(s.watak); D.setRumah(s.rumah); D.setKereta(s.kereta); D.keMula(); segarPet(); D.setWaktu(s.jam); D.setMod('main'); misi(true); segar(true); simpan();
+  seragam = false; D.setWatak(s.watak); D.setRumah(s.rumah); D.setKereta(s.kereta); D.keMula(); segarPet(); D.setWaktu(s.jam); D.setMod('main'); misi(true); segar(true); simpan(); if (s.pilih) pKeputusan();
 }
 function henti() { if (D.pandu) turun(); sedang = false; s = null; document.body.classList.remove('main'); $('hud').hidden = true; $('mula').hidden = false; D.keMula(); D.setMod('mula'); D.setWaktu(9); muatCalon(); }
 function watakBaru(p, lama) {
   const j = p && /^(P|perempuan)/i.test(p.jantina || '') ? 'P' : 'L';
   $('mula').hidden = true; document.body.classList.add('main'); D.keMula();
-  cipta(lama || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => pilihTinggal(w, p) }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
+  cipta(lama || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(F.mulaHidup(w, p && p.umur), p); D.masuk('parents'); simpan(true); pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
 }
 $('btnMain').onclick = () => { bunyi('klik'); const c = calon || { p: null, s: null }; c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); };
-$('btnSemula').onclick = () => { if (confirm('Mula semula dari hari 1? Permainan sekarang akan diganti.')) watakBaru(calon.p); };
+$('btnSemula').onclick = () => { if (confirm('Mula semula dari Form 5? Permainan sekarang akan diganti.')) watakBaru(calon.p); };
 $('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = pMisi; $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
 
 function misi(senyap) {
-  const siap = E.semakMisi(s); if (siap.length && !senyap) { bunyi('naik'); roti('Misi siap: ' + siap[siap.length - 1].nama, 'baik'); simpan(); }
-  const m = E.MISI[s.misi]; $('misi').hidden = !m; if (m) $('misiTeks').textContent = `${s.misi + 1}. ${m.teks(s)}`; if (tuju && (D.tempat === tuju[0] || (tuju[0] === 'stesen' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.stesen[0], D.pos.z - PETA.stesen[1] - 3.5) < 5))) tuju = null; if (tuju) { $('misi').hidden = false; $('misiTeks').textContent = 'Ke ' + namaTuju(tuju[0]); } D.setSasaran(tuju || (m ? m.ke(s) : null));
+  const M = F.senaraiMisi(s), siap = E.semakMisi(s, M); if (siap.length && !senyap) { bunyi('naik'); roti('Misi siap: ' + siap[siap.length - 1].nama, 'baik'); simpan(); }
+  const m = M[s.misi]; $('misi').hidden = !m; if (m) $('misiTeks').textContent = m.teks(s); if (tuju && (D.tempat === tuju[0] || (tuju[0] === 'stesen' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.stesen[0], D.pos.z - PETA.stesen[1] - 3.5) < 5))) tuju = null; if (tuju) { $('misi').hidden = false; $('misiTeks').textContent = 'Ke ' + namaTuju(tuju[0]); } D.setSasaran(tuju || (m ? m.ke(s) : null));
 }
 function kameraSeterusnya() { if (jeda || !sedang) return; bunyi('klik'); $('roti').innerHTML = ''; const v = D.tukarPandangan(); roti('Kamera: ' + v + (v === 'Depan' || v === 'Mata watak' ? '. Kiri dan kanan untuk pusing.' : '')); }
 const namaTuju = k => ({ stesen: 'Stesen Minyak', keretaku: 'kereta kamu' })[k] || NAMA[k];
@@ -541,7 +630,7 @@ function tunjukMuka() { gembira(); D.tayang(true); if (innerWidth < 720) D.bingk
 function segar(paksa) {
   if (!s) return; emosiSemasa(); if (tunaiLama !== s.tunai || paksa) { tunaiLama = s.tunai; $('tunai').textContent = n(s.tunai); }
   for (const [id, v] of [['bK', s.kenyang], ['bS', s.sihat]]) { const e = $(id); e.querySelector('i').style.width = v + '%'; e.classList.toggle('rendah', v < 30); e.title = Math.round(v) + '/100'; }
-  const m = Math.floor(s.jam * 6) * 10, j = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); $('jam').textContent = `${(j + 11) % 12 + 1}:${mm}`; $('hari').textContent = `${j < 12 ? 'pagi' : j < 14 ? 'tgh hari' : j < 19 ? 'petang' : 'malam'}, hari ${s.hari}`;
+  const m = Math.floor(s.jam * 6) * 10, j = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); $('jam').textContent = `${(j + 11) % 12 + 1}:${mm}`; $('hari').textContent = `${j < 12 ? 'pagi' : j < 14 ? 'tgh hari' : j < 19 ? 'petang' : 'malam'}, ${s.fasa === 'sekolah' ? `F5 ${s.hariFasa}/${F.FASA.sekolah.hari}` : s.fasa === 'uni' ? `sem ${s.hariFasa}/${s.uni.sem}` : `hari ${s.hariFasa}`}`;
   const w = E.waktuKini(s), h = Object.entries(E.WAKTU).map(([k, x]) => { const v = s.mkn[k]; return `<span class="${v === 1 ? 'siap' : v === -1 ? 'lepas' : k === w ? 'kini' : ''}"><i>${v === 1 ? '✓' : v === -1 ? '✕' : ''}</i>${x.pendek}</span>`; }).join('');
   const ws = E.waktuSolat(s), hs = h + `<button class="${ws && s.solat[ws] !== 1 ? 'belum' : ''}" aria-label="Waktu solat">${ws && s.solat[ws] !== 1 ? E.SOLAT[ws].nama : `Solat ${E.bilSolat(s)}/5`}</button>`;
   if (hs !== waktuLama) $('waktu').innerHTML = waktuLama = hs;
@@ -550,15 +639,17 @@ function segar(paksa) {
   $('btnPet').hidden = !s.pet.length; $('btnPet').classList.toggle('perlu', s.pet.some(p => !p.mkn));
   D.setWaktu(s.jam); if ($('lapis').hidden) misi();
 }
-const AKSI = { pesan: pMakan, syif: () => pKerja(D.tempat), papan: pPapan, keluarga: () => pKeluarga('parents'), sarapan: () => pKeluarga('hotel'), bakti: pBakti, minyak: pMinyak, kedaiKereta: pKedaiKereta, solat: pSolat, kedaiPet: pKedaiPet, jumpaPet: pJumpa, hadiahPet: pBakul, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
+const AKSI = { pesan: pMakan, syif: () => pKerja(D.tempat), papan: pPapan, keluarga: () => pKeluarga('parents'), sarapan: () => pKeluarga('hotel'), bakti: pBakti, minyak: pMinyak, kedaiKereta: pKedaiKereta, kelas: pKelas, tuisyen: pTuisyen, ulangkaji: pUlangkaji, kuliah: pKuliah, periksa: pPeriksa, solat: pSolat, kedaiPet: pKedaiPet, jumpaPet: pJumpa, hadiahPet: pBakul, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
   almari: () => { const lama = s.watak; cipta(lama, { teks: 'Pakai', f: w => { s.watak = w; $('lapis').hidden = true; tutupKhas = null; jeda = false; D.setMod('main'); simpan(); } }, () => { D.setWatak(lama); D.setMod('main'); }); } };
-let pindahan = false;
+let pindahan = false, seragam = false;
+// Uniform sekolah semasa di sekolah (fasa pelajar sahaja)
+function pakaian() { const u = D.tempat === 'sekolah' && s.fasa === 'sekolah'; if (u === seragam) return; seragam = u; D.setWatak(!u ? s.watak : { ...s.watak, baju: '#f4f4f0', ...(s.watak.jantina === 'P' ? { gaya: 'kurung', kain: '#2a9fb5', ...(s.watak.kepala === 'tudung' ? { warnaKepala: '#f4f4f0' } : {}) } : { gaya: 'kasual', seluar: '#2f6b4f' }) }); }
 function laku() {
   if (!sedang || jeda || pindahan || !zonKini) return; const id = zonKini.id; bunyi('klik');
   if (id === 'naik') { bunyi('enjin'); D.naikKereta(); D.setHadLaju(E.lajuKereta(s)); D.ambilJarak(); if (tuju && tuju[0] === 'keretaku') tuju = null; return segar(); }
   if (id === 'turun') return turun();
   if (id === 'masuk:rumah' && E.tempatTidur(s) !== 'rumah') return pRumah();
-  if (id.startsWith('masuk:') || id === 'keluar') { pindahan = true; tirai(() => { id === 'keluar' ? D.keluar() : D.masuk(id.slice(6)); pindahan = false; D.setWaktu(s.jam); }); return; }
+  if (id.startsWith('masuk:') || id === 'keluar') { pindahan = true; tirai(() => { id === 'keluar' ? D.keluar() : D.masuk(id.slice(6)); pakaian(); pindahan = false; D.setWaktu(s.jam); }); return; }
   AKSI[id]();
 }
 $('aksi').onclick = laku; $('lompat').onpointerdown = e => { e.preventDefault(); if (D.pandu && !jeda) return bunyi('hon'); if (!jeda && D.lompat()) bunyi('lompat'); };
