@@ -168,7 +168,7 @@ body.pandu .kekunci{display:none}
     <button class="kad" id="masa" aria-label="Menu"><b id="jam">7:00</b><span id="hari">Hari 1</span></button>
   </div>
   <button id="misi" aria-label="Lihat semua misi"><svg id="anak-panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 20 12 16 4 20Z" fill="#ffc93c"/></svg><span id="misiTeks"></span></button>
-  <div id="alat"><button id="btnPeta" aria-label="Buka peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5ZM9 3.5V18M15 6v14.5"/></svg>Peta</button><button id="btnKamera" aria-label="Tukar kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>Kamera</button><button id="btnPet" hidden aria-label="Haiwan peliharaan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5" cy="11" rx="2" ry="2.7"/><ellipse cx="9.4" cy="6.6" rx="2" ry="2.8"/><ellipse cx="14.6" cy="6.6" rx="2" ry="2.8"/><ellipse cx="19" cy="11" rx="2" ry="2.7"/></svg>Haiwan</button></div>
+  <div id="alat"><button id="btnPeta" aria-label="Buka peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5ZM9 3.5V18M15 6v14.5"/></svg>Peta</button><button id="btnKamera" aria-label="Tukar kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>Kamera</button><button id="btnPet" hidden aria-label="Haiwan peliharaan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5" cy="11" rx="2" ry="2.7"/><ellipse cx="9.4" cy="6.6" rx="2" ry="2.8"/><ellipse cx="14.6" cy="6.6" rx="2" ry="2.8"/><ellipse cx="19" cy="11" rx="2" ry="2.7"/></svg>Haiwan</button><button id="btnKeluar" aria-label="Keluar dari game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Keluar</button></div>
   <div class="kad" id="meter" hidden><div class="bar" id="mM">Minyak<u><i></i></u></div><div class="bar" id="mK">Servis<u><i></i></u></div></div>
   <div id="kayu" aria-hidden="true"><i></i></div>
   <div class="kad kekunci">WASD jalan · E pilih · Shift lari · Space lompat · V kamera · M peta · P haiwan</div>
@@ -211,8 +211,8 @@ function simpan(terus) {
   try { localStorage.setItem(kunciT(p), JSON.stringify(s)); } catch (e) {}
   clearTimeout(tunda); if (!p) return;
   const data = JSON.parse(JSON.stringify(s));
-  const hantar = () => { if (!FP.user || FP.user.uid !== p.uid) return; FP.fs.updateDoc(FP.fs.doc(FP.db, 'mynasab_users', p.uid), { [medan(p)]: data }).catch(e => { console.warn('Simpan game', e.message); roti('Belum dapat simpan ke akaun. Semak internet.', 'buruk'); }); };
-  if (terus) hantar(); else tunda = setTimeout(hantar, 5000);
+  const hantar = () => { if (!FP.user || FP.user.uid !== p.uid) return; return FP.fs.updateDoc(FP.fs.doc(FP.db, 'mynasab_users', p.uid), { [medan(p)]: data }).catch(e => { console.warn('Simpan game', e.message); roti('Belum dapat simpan ke akaun. Semak internet.', 'buruk'); }); };
+  if (terus) return hantar(); tunda = setTimeout(hantar, 5000);
 }
 let watakLama = null;   // simpanan versi lama: mula semula, tapi watak kekal
 async function muatCalon() {
@@ -752,9 +752,15 @@ function pDompet(tab = 'harta') {
     : `<div class="tajuk" style="margin-top:0">${E.bekerja(s) ? 'Duit masuk kebelakangan ini' : 'Duit masuk'}</div>${kategori(s.minggu.masuk, 'm')}<div class="tajuk">${E.bekerja(s) ? 'Duit keluar kebelakangan ini' : 'Duit keluar'}</div>${kategori(s.minggu.keluar, '')}<div class="tajuk">Terkini</div>${s.log.slice(0, 12).map(x => brs(`${esc(x.n)}<small>Hari ${x.h}</small>`, (x.a < 0 ? '−' : '+') + n(Math.abs(x.a)), x.a < 0 ? 'tolak' : 'tambah')).join('') || '<p>Belum ada.</p>'}`;
   panel('Dompet', '', t + h, { tab: pDompet });
 }
+// Keluar: tunggu simpanan sampai ke akaun (paling lama 4 saat), kemudian buka myKids
+function pKeluar() {
+  if (jeda || !sedang) return;
+  panel('Nak keluar?', 'Permainan kamu disimpan', `<div style="display:grid;gap:10px">${btn('sambung', 'Sambung main', 'k penuh')}${btn('mykids', 'Keluar ke myKids', 'p penuh')}${btn('henti', 'Ke skrin mula', 'p penuh')}</div>`,
+    { sambung: tutup, henti: () => { simpan(true); tutup(); henti(); }, mykids: async b => { b.disabled = true; b.textContent = 'Menyimpan…'; if (D.pandu) turun(); await Promise.race([simpan(true), new Promise(r => setTimeout(r, 4000))]); location.href = '../mykids.html'; } });
+}
 function pMenu() {
-  panel('Menu', cap(tajukHari(s)), `<div style="display:grid;gap:10px">${btn('muzik', muzikOn ? 'Tutup muzik' : 'Hidupkan muzik', 'p penuh')}${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('henti', 'Simpan dan berhenti', 'k penuh')}</div><div class="info">Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
-    { muzik: () => { muzikOn = !muzikOn; try { localStorage.setItem('fp_bandar_muzik', muzikOn ? '1' : '0'); } catch (e) {} muzikOn ? mulaMuzik() : muzik.henti(); pMenu(); }, bunyi: () => { bisu = !bisu; try { localStorage.setItem('fp_bandar_bisu', bisu ? '1' : ''); } catch (e) {} pMenu(); }, henti: () => { simpan(true); tutup(); henti(); } });
+  panel('Menu', cap(tajukHari(s)), `<div style="display:grid;gap:10px">${btn('muzik', muzikOn ? 'Tutup muzik' : 'Hidupkan muzik', 'p penuh')}${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('keluar', 'Keluar', 'k penuh')}</div><div class="info">Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
+    { muzik: () => { muzikOn = !muzikOn; try { localStorage.setItem('fp_bandar_muzik', muzikOn ? '1' : '0'); } catch (e) {} muzikOn ? mulaMuzik() : muzik.henti(); pMenu(); }, bunyi: () => { bisu = !bisu; try { localStorage.setItem('fp_bandar_bisu', bisu ? '1' : ''); } catch (e) {} pMenu(); }, keluar: () => { tutup(); pKeluar(); } });
 }
 
 function pMisi() {
@@ -794,7 +800,7 @@ function watakBaru(p, lama) {
 }
 $('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); };
 $('btnSemula').onclick = () => { if (confirm('Mula semula dari Form 5? Permainan sekarang akan diganti.')) watakBaru(calon.p); };
-$('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = pMisi; $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
+$('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = pMisi; $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('btnKeluar').onclick = pKeluar; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
 
 function misi(senyap) {
   const M = F.senaraiMisi(s), siap = E.semakMisi(s, M); if (siap.length && !senyap) { bunyi('naik'); roti('Misi siap: ' + siap[siap.length - 1].nama, 'baik'); simpan(); }
