@@ -419,7 +419,7 @@ export function halangBiaya(s, ansuran) {   // bank semak pekerjaan dan nisbah h
   if (!s.kerja || !bekerja(s)) return 'Bank perlukan slip gaji. Dapatkan kerja tetap dulu.'; const g = pendapatan(s), k = komitmen(s) + ansuran;
   return k > g * HAD_KOMITMEN ? `Bank tidak luluskan. Ansuran kamu jadi RM${k.toLocaleString('en-US')} sebulan, lebih ${HAD_KOMITMEN * 100}% daripada pendapatan RM${g.toLocaleString('en-US')}.` : '';
 }
-export const tempatTidur = s => s.rumah === 'ibubapa' ? 'parents' : s.rumah === 'hotel' ? 'hotel' : s.rumah === 'asrama' ? 'uni' : 'rumah';   // bangunan tempat pemain tidur
+export const tempatTidur = s => s.rumah === 'ibubapa' ? 'parents' : s.rumah === 'hotel' ? 'hotel' : s.rumah === 'asrama' ? 'asrama' : 'rumah';   // bangunan tempat pemain tidur
 export function sewa(s, k) {
   if (milik(s)) return 'Jual rumah kamu dulu.';
   if (s.rumah === k) return 'Kamu memang tinggal di sini.';

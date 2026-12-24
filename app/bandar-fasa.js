@@ -2,7 +2,7 @@
  * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=21';
+import * as E from './bandar-ekonomi.js?v=22';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
@@ -55,7 +55,7 @@ export const layakIPG = s => IPG.wajib.every(k => s.spm[k] >= 50) && bilA(s) >= 
 export const mohonIPG = { laluan: 'ipg', kursus: 'guru', uni: 'awam', biaya: 'ipg', tinggal: 'asrama' };
 export const diIPG = s => !!s.uni && s.uni.laluan === 'ipg';
 export const praktikum = s => s.fasa === 'uni' && diIPG(s) && !s.uni.konvo && s.hariFasa >= IPG.praktikum;   // semester akhir: mengajar di sekolah
-export const TINGGAL = { asrama: { nama: 'Asrama', kos: 120, rumah: 'asrama', nota: 'Dalam kampus.' }, bilik: { nama: 'Sewa bilik luar', kos: 400, rumah: 'bilik', nota: 'Ada dapur, boleh masak sendiri.' }, ibubapa: { nama: 'Rumah mak ayah', kos: 80, rumah: 'ibubapa', nota: 'Tambang bas sahaja. Makan pagi dan malam percuma.' } };
+export const TINGGAL = { asrama: { nama: 'Asrama', kos: 120, rumah: 'asrama', nota: 'Sebelah uni, dekat surau.' }, bilik: { nama: 'Sewa bilik luar', kos: 400, rumah: 'bilik', nota: 'Ada dapur, boleh masak sendiri.' }, ibubapa: { nama: 'Rumah mak ayah', kos: 80, rumah: 'ibubapa', nota: 'Tambang bas sahaja. Makan pagi dan malam percuma.' } };
 export const KULIAH = { soalan: 5, had: 2, jam: 2, mula: 8, tamat: 17, cukup: 15, periksaMula: 14, periksaTamat: 19, periksaSoalan: 5, periksaJam: 2 };
 export const LULUS_PNGK = 2;
 export const KONVO = 5000;   // pintu fasa pekerja: yuran konvokesyen, jubah dan urusan tamat belajar
