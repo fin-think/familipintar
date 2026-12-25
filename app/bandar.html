@@ -186,26 +186,26 @@ body.pandu .kekunci{display:none}
 <div id="roti" aria-live="polite"></div>
 <div id="tirai"></div>
 
-<script src="../fpapp.js?v=6"></script>
+<script src="../fpapp.js?v=7"></script>
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=25';
-import * as F from './bandar-fasa.js?v=25';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=25';
-import * as H from './bandar-hidup.js?v=25';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=25';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=25';
-import * as BD from './bandar-badminton.js?v=25';
-import * as KL from './bandar-keluarga.js?v=25';
+import * as E from './bandar-ekonomi.js?v=26';
+import * as F from './bandar-fasa.js?v=26';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=26';
+import * as H from './bandar-hidup.js?v=26';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=26';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=26';
+import * as BD from './bandar-badminton.js?v=26';
+import * as KL from './bandar-keluarga.js?v=26';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=25';
-import * as GD from './bandar-godaan.js?v=25';
-import * as KB from './bandar-kebaikan.js?v=25';
-import * as BS from './bandar-bersama.js?v=25';
-import * as KO from './bandar-kota.js?v=25';
-import { ciptaMuzik } from './bandar-muzik.js?v=25';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=25';
+import * as K_ from './bandar-sukan.js?v=26';
+import * as GD from './bandar-godaan.js?v=26';
+import * as KB from './bandar-kebaikan.js?v=26';
+import * as BS from './bandar-bersama.js?v=26';
+import * as KO from './bandar-kota.js?v=26';
+import { ciptaMuzik } from './bandar-muzik.js?v=26';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=26';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -215,7 +215,9 @@ let D, s = null, pemilik = null, sedang = false, jeda = false, zonKini = null, k
 
 // ================= SIMPANAN =================
 // Tempatan: localStorage ikut anak. Akaun: medan fp_anak_<id>_bandar_simpan dalam mynasab_users/{uid}. Yang terbaru dipakai.
-const kini = () => FP.user && FP.anakDipilih ? { uid: FP.user.uid, id: FP.anakDipilih.id, nama: FP.anakDipilih.nama, jantina: FP.anakDipilih.jantina, umur: FP.anakDipilih.umur, induk: KL.indukId(FP.anakDipilih.id) } : null;
+const kini = () => FP.user && FP.anakDipilih ? { uid: FP.user.uid, id: FP.anakDipilih.id, nama: FP.anakDipilih.nama, jantina: FP.anakDipilih.jantina, umur: FP.anakDipilih.umur, induk: KL.indukId(FP.anakDipilih.id), diri: FP.anakDipilih.id.startsWith('diri_') } : null;
+// Dewasa: owner dan pasangan (diri_), atau anak 18 ke atas yang tiada dalam myKids. Tiada bantuan kredit mak ayah
+const dewasa = p => !!p && !p.induk && (p.diri || p.umur >= 18);
 const kunciT = p => 'fp_bandar_' + (p ? p.uid + '_' + p.id : 'tetamu');
 const medan = p => 'fp_anak_' + p.id + '_' + KUNCI + '_simpan';
 let calon = null, tunda = 0, giliran = 0;
@@ -236,11 +238,11 @@ async function muatCalon() {
   calon = { p, s: c }; lukisMula();
 }
 // Nama hari ikut fasa: "Form 5, hari 2/4", "semester 3/6", "hari 12"
-const tajukHari = x => x.induk ? 'sebagai ' + KL.INDUK[x.induk].nama : x.fasa === 'sekolah' ? `Form 5, hari ${x.hariFasa}/${F.FASA.sekolah.hari}` : x.fasa === 'uni' ? (x.uni.konvo ? 'menunggu konvokesyen' : `semester ${x.hariFasa}/${x.uni.sem}`) : `umur ${Math.floor(x.umurW)} tahun`;
+const tajukHari = x => x.induk ? 'sebagai ' + KL.INDUK[x.induk].nama : x.pilih && x.mulaU ? 'pilih hala tuju' : x.fasa === 'sekolah' ? `Form 5, hari ${x.hariFasa}/${F.FASA.sekolah.hari}` : x.fasa === 'uni' ? (x.uni.konvo ? 'menunggu konvokesyen' : `semester ${x.hariFasa}/${x.uni.sem}`) : `umur ${Math.floor(x.umurW)} tahun`;
 function lukisMula() {
   if (!sedia) return; const c = calon && calon.s, p = calon && calon.p;
   $('btnMain').disabled = false; $('btnMain').textContent = c ? `Sambung ${tajukHari(c)}` : 'Cipta watak'; $('btnSemula').hidden = !c || !!(p && p.induk);
-  $('nota').textContent = p && p.induk ? 'Main sekali dengan anak-anak. Watak kamu ganti mak ayah dalam rumah.' : p ? `Permainan ${p.nama || 'anak'} disimpan dalam akaun keluarga.` : 'Boleh main terus. Untuk simpan ke akaun dan Kalendar, minta ibu atau bapa log masuk dan pilih nama kamu.';
+  $('nota').textContent = p && p.induk ? 'Main sekali dengan anak-anak. Watak kamu ganti mak ayah dalam rumah.' : p ? `Permainan ${String(p.nama || 'anak').split(' ')[0]} disimpan dalam akaun keluarga.${c ? '' : { sekolah: '', uni: ' Ikut umur, kamu mula di alam uni.', kerja: ' Ikut umur, kamu mula di alam pekerjaan.' }[F.peringkatUmur(p.umur)]}` : 'Boleh main terus. Untuk simpan ke akaun dan Kalendar, minta ibu atau bapa log masuk dan pilih nama kamu.';
 }
 
 // ================= BUNYI =================
@@ -592,7 +594,7 @@ addEventListener('pointerup', e => { const d = mainPet && mainPet.d; if (!d || d
 // ---- Main bersama adik-beradik (akaun FP sama, peranti masing-masing) ----
 let bersama = null, dataBaru = false, ajakan = null, sudahJawab = '', dahRoti = '', nKata = 0;
 const adikBeradik = () => pemilik && FP.user && FP.user.uid === pemilik.uid ? FP.anakBawah().filter(a => a.id !== pemilik.id) : [];
-const keluargaLain = () => adikBeradik().concat(Object.values(KL.INDUK).filter(x => !pemilik || x.id !== pemilik.id));   // adik-beradik, Ayah dan Ibu
+const keluargaLain = () => adikBeradik().concat(bersama ? bersama.serumah().filter(k => k.id.startsWith('diri_')) : [], Object.values(KL.INDUK).filter(x => !pemilik || (x.id !== pemilik.id && (FP.anakBawah().length || !pemilik.diri))));   // adik-beradik, Ayah dan Ibu
 const namaKawan = k => String(k.nama || 'Adik-beradik').slice(0, 14);
 const keadaanSaya = () => ({ nama: s.watak.nama || String(pemilik.nama || '').split(' ')[0], w: JSON.stringify(s.watak), fs: cap(tajukHari(s)), ...D.keadaan, k: D.pandu && s.kereta ? [s.kereta.jenis, s.kereta.warna] : null });
 const dalamRumah = k => k.t === 'rumah' || (KO.orangKota(k.id) && k.t === 'parents');   // rumah keluarga lain tak sama dengan rumah kita
@@ -617,7 +619,7 @@ function pKawan() {
   if (!bersama || !sedang || (jeda && $('tjk').dataset.t !== 'Keluarga saya')) return; const hidup = bersama.senarai();
   panel('Keluarga saya', hidup.length ? `${hidup.length} sedang main` : 'Tiada siapa sedang main', kadArahan() + keluargaLain().map(a => { const k = bersama.kawan(a.id); return `<div class="baris" style="flex-wrap:wrap"><span style="flex:1 1 ${k ? 220 : 120}px"><b>${esc(k ? namaKawan(k) : String(a.nama).split(' ')[0])}</b><small>${k ? `${esc(diMana(k))} · ${esc(k.fs)}` : 'Belum masuk main'}</small></span>${k ? (k.t === 'rumah' || (k.t === D.tempat && k.t !== 'bandar') ? '' : btn('pergi:' + a.id, 'Pergi', 'p')) + btn('bola:' + a.id, 'Lawan bola', s.induk ? 'p' : 'k', s.kenyang < 15) + btn('badm:' + a.id, 'Badminton', 'p', s.kenyang < 15) : ''}${s.induk && !KL.indukId(a.id) ? btn('arah:' + a.id, 'Beri arahan', 'k') : ''}</div>`; }).join('') + kadKota() +
     (bersama.ralat ? '<div class="info awas">Main bersama belum disambung. Beritahu mak ayah.</div>' : hidup.length ? `<div class="tajuk">Cakap sesuatu</div><div class="pil">${(s.induk ? [0, 1, 13, 14, 8, 15, 16, 4, 5, 2] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).map(i => `<button data-a="kata:${i}">${BS.AYAT[i]}</button>`).join('')}</div>` : '<div class="info">Setiap orang buka game di peranti masing-masing dan pilih nama sendiri. Nanti kamu nampak mereka di rumah dan di bandar.</div>'),
-    { pergi: i => { const k = bersama.kawan(i); if (!k) return pKawan(); if (k.t !== 'bandar') return pergi(k.t); tuju = ['kawan', i]; tutup(); roti(`Ikut anak panah ke ${namaKawan(k)}.`); }, kata: i => { bersama.khas({ kata: { i: +i, n: Date.now() + '_' + ++nKata } }); tutup(); D.kataKawan(null, BS.AYAT[i]); bunyi('klik'); }, bola: i => ajakBola(i), badm: i => ajakBola(i, 'badm'), bandar: pBandar, cuba: () => { mulaKota(kota.ubah, true); pKawan(); }, arah: i => pArahan(i), tolong: pArahanAnak });
+    { pergi: i => { const k = bersama.kawan(i); if (!k) return pKawan(); if (k.t !== 'bandar') return pergi(k.t); tuju = ['kawan', i]; tutup(); roti(`Ikut anak panah ke ${namaKawan(k)}.`); }, kata: i => { bersama.khas({ kata: { i: +i, n: Date.now() + '_' + ++nKata } }); tutup(); D.kataKawan(null, BS.AYAT[i]); bunyi('klik'); }, bola: i => ajakBola(i), badm: i => ajakBola(i, 'badm'), bandar: pBandar, sertai: pSertai, cuba: () => { mulaKota(kota.ubah, true); pKawan(); }, arah: i => pArahan(i), tolong: pArahanAnak });
 }
 // ---- Keluarga besar (ahli myNasab dari akaun lain). Saluran: bandar-kota.js ----
 let kota = { st: 'tiada', no: 0 };   // st: tiada (ibu bapa belum benarkan) | sambung | ok | sendiri (belum ada ahli lain) | ralat
@@ -633,9 +635,14 @@ async function mulaKota(ubah, paksa = false, bdr = 0) {
   } catch (e) { console.warn('Keluarga besar', e.message); try { localStorage.removeItem('mle_kump_' + pemilik.uid); } catch (x) { /* tiada stor */ } tukar({ st: 'ralat' }); }
 }
 function kadKota() {
-  const t = '<div class="tajuk">Keluarga besar</div>', st = bersama.kota && bersama.kota.ralat ? 'ralat' : kota.st, nota = { tiada: 'Main dengan sepupu, pak cik dan mak cik. Minta mak ayah benarkan dalam Anakku Hartaku, tab Dunia.', sambung: 'Sedang cari keluarga besar…', sendiri: 'Belum ada ahli keluarga lain yang bersambung dalam myNasab.', ralat: 'Keluarga besar belum dapat disambung.' }[st];
-  if (nota) return `${t}<div class="info">${nota}</div>${st === 'sambung' ? '' : btn('cuba', st === 'ralat' ? 'Cuba lagi' : 'Semak semula', 'p penuh')}`; const a = bersama.kota ? bersama.kota.senarai() : [];
-  return t + a.map(k => `<div class="baris" style="flex-wrap:wrap"><span style="flex:1 1 220px"><b>${esc(namaKawan(k))}</b><small>${k.kel ? `Keluarga ${esc(k.kel)} · ` : ''}${esc(diMana(k))} · ${esc(k.fs)}</small></span>${dalamRumah(k) || (k.t === D.tempat && k.t !== 'bandar') ? '' : btn('pergi:' + k.id, 'Pergi', 'p')}${btn('bola:' + k.id, 'Lawan bola', 'p', s.kenyang < 15)}${btn('badm:' + k.id, 'Badminton', 'p', s.kenyang < 15)}</div>`).join('') + `<div class="baris"><span><b>Bandar ${kota.bdr}</b><small>${a.length ? `${a.length + 1} daripada ${KO.HAD} orang` : 'Tiada keluarga besar sedang main di sini'}</small></span>${btn('bandar', 'Bandar lain', 'p')}</div>`;
+  const t = '<div class="tajuk">Keluarga besar</div>', st = bersama.kota && bersama.kota.ralat ? 'ralat' : kota.st, dw = dewasa(pemilik), nota = { tiada: dw ? 'Main dengan ahli keluarga dari akaun lain. Mereka nampak nama pertama, watak dan tempat kamu dalam game. Tiada chat bebas.' : 'Main dengan sepupu, pak cik dan mak cik. Minta mak ayah benarkan dalam Anakku Hartaku, tab Dunia.', sambung: 'Sedang cari keluarga besar…', sendiri: 'Belum ada ahli keluarga lain yang bersambung dalam myNasab.', ralat: 'Keluarga besar belum dapat disambung.' }[st];
+  if (nota) return `${t}<div class="info">${nota}</div>${st === 'sambung' ? '' : st === 'tiada' && dw ? btn('sertai', 'Sertai keluarga besar', 'k penuh') : btn('cuba', st === 'ralat' ? 'Cuba lagi' : 'Semak semula', 'p penuh')}`; const a = bersama.kota ? bersama.kota.senarai() : [];
+  return t + a.map(k => `<div class="baris" style="flex-wrap:wrap"><span style="flex:1 1 220px"><b>${esc(namaKawan(k))}</b><small>${k.kel ? `Keluarga ${esc(k.kel)} · ` : ''}${esc(diMana(k))} · ${esc(k.fs)}</small></span>${dalamRumah(k) || (k.t === D.tempat && k.t !== 'bandar') ? '' : btn('pergi:' + k.id, 'Pergi', 'p')}${btn('bola:' + k.id, 'Lawan bola', 'p', s.kenyang < 15)}${btn('badm:' + k.id, 'Badminton', 'p', s.kenyang < 15)}</div>`).join('') + `<div class="baris"><span><b>Bandar ${kota.bdr}</b><small>${a.length ? `${a.length + 1} daripada ${KO.HAD} orang` : 'Tiada keluarga besar sedang main di sini'}</small></span>${btn('bandar', 'Bandar lain', 'p')}</div>${dw ? btn('sertai', 'Keluar dari keluarga besar', 'p penuh') : ''}`;
+}
+// Dewasa benarkan diri sendiri. Owner dan pasangan dah sahkan kata laluan semasa masuk; anak dewasa perlu isi di sini
+function pSertai() {
+  const p = pemilik, on = kota.st === 'ok', buat = async () => { try { const d = await FP.baca('mynasab_users', p.uid), z = { ...((d && d.mle_izin) || {}) }; if (on) delete z[p.id]; else z[p.id] = true; await FP.fs.updateDoc(FP.fs.doc(FP.db, 'mynasab_users', p.uid), { mle_izin: z }); if (pemilik !== p || !bersama) return; if (on) { bersama.kota = null; FP.fs.deleteDoc(FP.fs.doc(FP.db, 'mle_kota', p.uid + '_' + p.id)).catch(() => {}); } mulaKota(kota.ubah, true); tutup(); roti(on ? 'Kamu dah keluar dari keluarga besar.' : 'Kamu dah sertai keluarga besar.', 'baik'); } catch (e) { roti('Belum dapat disimpan. Cuba lagi.', 'buruk'); } };
+  if (on || p.diri) return buat(); panel('Sertai keluarga besar', 'Perlu kata laluan akaun', `<label class="t" for="laluan">Kata laluan akaun Famili Pintar</label><input id="laluan" type="password" autocomplete="new-password" style="display:block;width:100%;box-sizing:border-box;min-height:50px;margin:6px 0 12px;padding:8px 14px;font:inherit;font-size:18px;border:2px solid var(--garis);border-radius:12px;background:#fff;color:inherit">${btn('ok', 'Sertai', 'k penuh')}`, { ok: async b => { const v = $('laluan').value; if (!v) return roti('Isi kata laluan dulu.', 'buruk'); b.disabled = true; try { await FP.sahkanLaluan(v); } catch (e) { b.disabled = false; return roti('Kata laluan salah atau tiada internet.', 'buruk'); } buat(); } });
 }
 async function pBandar() {
   const no = kota.no; panel('Bandar keluarga', `Kamu di Bandar ${kota.bdr}`, '<p>Sedang kira…</p>', {}); let b; try { b = await KO.bacaBandar(FP, kota.g, idKotaSaya()); } catch (e) { b = null; } if (kota.no !== no || $('tjk').dataset.t !== 'Bandar keluarga' || $('lapis').hidden) return;
@@ -947,12 +954,20 @@ function pKeputusan() {
   if (!s.hantarSPM) { s.hantarSPM = 1; skor('spm', 'SPM', p); simpan(true); }
   panel('Keputusan SPM', s.watak.nama || '', Object.entries(F.SUBJEK).map(([k, x]) => `<div class="baris"><span>${x}</span><span class="n">${F.gred(s.spm[k])}</span></div>`).join('') + `<div class="jumlah"><span>Purata</span><span>${p}</span></div><div class="info">${p >= 85 ? 'Cemerlang! Kamu layak mohon biasiswa.' : p >= 65 ? 'Bagus. Banyak pintu terbuka untuk kamu.' : 'Setiap orang ada jalan sendiri. TVET dan kerja juga boleh membawa kejayaan.'}</div>${btn('ok', 'Pilih hala tuju', 'k penuh')}`, { ok: pLaluan }, { kunci: true });
 }
+// ---- Mula ikut umur: 18-24 pilih laluan belajar, 25 ke atas pilih kelayakan kemudian terus kerja ----
+function pMulaUmur() { D.tayang(false); D.bingkai(0, 0); if (F.peringkatUmur(s.mulaU) === 'uni') return pLaluan(); pLayak(); }
+function pLayak() {
+  panel('Kamu belajar sampai mana?', `Umur ${s.mulaU} tahun, terus ke alam pekerjaan`, [['ijazah', 'Ijazah', 'Kerjaya ikut kursus, gaji lebih tinggi.'], ['diploma', 'Diploma', 'Kerjaya ikut kursus.'], ['tvet', 'Sijil kemahiran', 'Kerjaya ikut kemahiran.'], ['spm', 'SPM', 'Terus cari kerja di Papan Kerja.']].map(([k, a, b]) => kad(k, a, b)).join('') + `<div class="info">Pilihan ini untuk dalam game sahaja. Kamu mula dengan ${rm(F.MODAL_DEWASA)}.</div>`,
+    { pilih: k => k === 'spm' ? mulaDewasa(k) : pBidang(k) }, { kunci: true });
+}
+const pBidang = k => panel('Bidang apa?', F.KELAYAKAN[k].nama, F.senaraiKursus(k).map(x => kad(x, F.KURSUS[x].nama, '')).join('') + btn('balik', 'Balik', 'p penuh'), { balik: pLayak, pilih: x => mulaDewasa(k, x) }, { kunci: true });
+function mulaDewasa(k, x) { const h = F.mulaKerjaDewasa(s, k, x); h ? halang(h) : mulaFasa(); }
 let mohon = {};
 const kad = (k, a, b, m, mati) => `<button class="pilih" data-a="pilih:${k}"${mati ? ' disabled' : ''}>${m ? `<span class="m">${m}</span>` : ''}<b>${a}</b><small>${b}</small></button>`;
 function pLaluan() {
   D.tayang(false); D.bingkai(0, 0);
-  panel('Lepas SPM, nak ke mana?', `Kamu ada ${F.kredit(s)} kredit`, Object.entries(F.LALUAN).map(([k, L]) => { if (k === 'ipg') return kad(k, L.nama, L.nota + (s.ipgGagal ? ' Permohonan kamu tak berjaya.' : F.layakIPG(s) ? '' : ' Tengok syaratnya.'), '', !!s.ipgGagal); const ok = F.bolehLaluan(s, k); return kad(k, L.nama, L.nota + (ok ? (L.kos ? ` Kos ${rm(L.kos)}.` : '') : ` Perlu ${L.kredit} kredit.`), '', !ok); }).join('') + `<div class="info">Syarat dalam game diringkaskan. Semak syarat sebenar di UPU atau institusi.</div>`,
-    { pilih: k => { mohon = { laluan: k }; k === 'ipg' ? pIPG() : k === 'kerja' ? sahkan('Terus bekerja?', 'Kamu mula cari gaji pada umur 18 tahun. Tiada hutang belajar, tapi gaji permulaan lebih rendah.', 'Ya, kerja', () => { F.terusKerja(s); mulaFasa(); }, pLaluan) : pKursus(); } }, { kunci: true });
+  panel('Lepas SPM, nak ke mana?', s.mulaU ? `Umur ${s.mulaU} tahun, SPM dikira lulus` : `Kamu ada ${F.kredit(s)} kredit`, Object.entries(F.LALUAN).map(([k, L]) => { if (k === 'ipg') return kad(k, L.nama, L.nota + (s.ipgGagal ? ' Permohonan kamu tak berjaya.' : F.layakIPG(s) ? '' : ' Tengok syaratnya.'), '', !!s.ipgGagal); const ok = F.bolehLaluan(s, k); return kad(k, L.nama, (k === 'kerja' && s.mulaU ? 'Terus cari gaji sendiri.' : L.nota) + (ok ? (L.kos ? ` Kos ${rm(L.kos)}.` : '') : ` Perlu ${L.kredit} kredit.`), '', !ok); }).join('') + `<div class="info">Syarat dalam game diringkaskan. Semak syarat sebenar di UPU atau institusi.</div>`,
+    { pilih: k => { mohon = { laluan: k }; k === 'ipg' ? pIPG() : k === 'kerja' ? sahkan('Terus bekerja?', 'Kamu mula cari gaji pada umur ${s.mulaU || 18} tahun. Tiada hutang belajar, tapi gaji permulaan lebih rendah.', 'Ya, kerja', () => { F.terusKerja(s); mulaFasa(); }, pLaluan) : pKursus(); } }, { kunci: true });
 }
 // ---- IPG: cara jadi cikgu. Syarat, ujian kelayakan, temu duga, kemudian daftar ----
 function pIPG() {
@@ -995,7 +1010,7 @@ function mulaFasa(baris) {
   tirai(() => { D.masuk(E.tempatTidur(s)); D.setWaktu(s.jam); segar(true); }); tuju = null;
   const pasca = uni && s.uni.laluan === 'pasca', L = uni ? F.LALUAN[s.uni.laluan] || {} : null;
   const ipg = F.diIPG(s);
-  panel(uni ? (ipg ? 'Selamat datang ke IPG' : pasca ? `Selamat menyambung ${F.PASCA[s.uni.tahap].nama}` : 'Selamat datang ke uni') : ipg ? 'Kamu kini seorang cikgu' : 'Kamu kini pekerja', `Umur ${Math.floor(s.umurW)} tahun`, (uni ? (ipg ? `<p>Program persediaan setahun dah selesai. Kini kamu guru pelatih. Kampus IPG berkongsi bangunan dengan Universiti. Mulai semester ${F.IPG.praktikum}, kamu mengajar di Sekolah sebagai praktikum.</p>` : pasca ? `<p>${F.PASCA[s.uni.tahap].penuh} dalam ${F.KURSUS[s.uni.kursus].nama}, ${F.PASCA[s.uni.tahap].tempoh}.${s.uni.kerjaLama ? ' Majikan simpan tempat kamu sampai tamat.' : ''} Jaga pointer, ya.</p>` : L.pra ? `<p>${L.nama} dah selesai. Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>` : `<p>Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>`) + barisDuit(baris) + `<div class="info">Setiap hari = satu semester. Pergi 2 kuliah, ulang kaji, kemudian ambil peperiksaan selepas pukul 2 petang.</div>` : `<p>Kelayakan kamu: ${F.KELAYAKAN[s.layak].nama}.${s.gajiLayak ? ` Kerjaya baru dibuka untuk kamu.` : ''} Kamu balik tinggal dengan mak ayah dulu, dan boleh pindah bila-bila.</p>${s.hutangBelajar ? `<div class="info awas">Hutang belajar ${rm(s.hutangBelajar)}. Bayar ${rm(s.ansurBelajar)} sebulan.</div>` : ''}<div class="info">Mulai sekarang, satu hari = 6 bulan. ${ipg ? 'Kamu terus ditempatkan di Sekolah. Pergi ke Meja cikgu untuk mula mengajar.' : s.layak !== 'spm' ? `Buat persediaan kerja (${rm(F.PERSEDIAAN)}) di Papan Kerja, kemudian pergi temu duga.` : 'Cari kerja di Papan Kerja.'}</div>`) + btn('ok', 'Mula', 'k penuh'), { ok: () => { tutup(); pMisi(); } }, { kunci: true });
+  panel(uni ? (ipg ? 'Selamat datang ke IPG' : pasca ? `Selamat menyambung ${F.PASCA[s.uni.tahap].nama}` : 'Selamat datang ke uni') : ipg ? 'Kamu kini seorang cikgu' : 'Kamu kini pekerja', `Umur ${Math.floor(s.umurW)} tahun`, (uni ? (ipg ? `<p>Program persediaan setahun dah selesai. Kini kamu guru pelatih. Kampus IPG berkongsi bangunan dengan Universiti. Mulai semester ${F.IPG.praktikum}, kamu mengajar di Sekolah sebagai praktikum.</p>` : pasca ? `<p>${F.PASCA[s.uni.tahap].penuh} dalam ${F.KURSUS[s.uni.kursus].nama}, ${F.PASCA[s.uni.tahap].tempoh}.${s.uni.kerjaLama ? ' Majikan simpan tempat kamu sampai tamat.' : ''} Jaga pointer, ya.</p>` : L.pra ? `<p>${L.nama} dah selesai. Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>` : `<p>Kini kamu student ${F.KURSUS[s.uni.kursus].nama}.</p>`) + barisDuit(baris) + `<div class="info">Setiap hari = satu semester. Pergi 2 kuliah, ulang kaji, kemudian ambil peperiksaan selepas pukul 2 petang.</div>` : `<p>Kelayakan kamu: ${F.KELAYAKAN[s.layak].nama}.${s.gajiLayak ? ` Kerjaya baru dibuka untuk kamu.` : ''} Kamu balik tinggal dengan mak ayah dulu, dan boleh pindah bila-bila.</p>${s.hutangBelajar ? `<div class="info awas">Hutang belajar ${rm(s.hutangBelajar)}. Bayar ${rm(s.ansurBelajar)} sebulan.</div>` : ''}<div class="info">Mulai sekarang, satu hari = 6 bulan. ${ipg ? 'Kamu terus ditempatkan di Sekolah. Pergi ke Meja cikgu untuk mula mengajar.' : s.layak !== 'spm' && s.sedia ? 'Pilih kerjaya kamu di Papan Kerja, kemudian pergi temu duga.' : s.layak !== 'spm' ? `Buat persediaan kerja (${rm(F.PERSEDIAAN)}) di Papan Kerja, kemudian pergi temu duga.` : 'Cari kerja di Papan Kerja.'}</div>`) + btn('ok', 'Mula', 'k penuh'), { ok: () => { tutup(); pMisi(); } }, { kunci: true });
 }
 const barisDuit = a => (a || []).map(x => brs(x.nota, (x.jumlah < 0 ? '−' : '+') + n(Math.abs(x.jumlah)), x.jumlah < 0 ? 'tolak' : 'tambah')).join('');
 // ---- Lepas ijazah: kerja atau sambung belajar? ----
@@ -1030,7 +1045,7 @@ async function semakBantuan(senyap) {
 }
 const mintaIni = p => bntDok && bntDok.minta && bntDok.minta[p];
 // Butang dalam panel pintu: hanya bila duit tak cukup, sudah log masuk dan belum dibantu
-const btnBantu = (p, kurang) => { if (!pemilik || !F.bolehBantu(s) || kurang <= 0 || (s.bantu || {})[p]) return ''; const m = mintaIni(p); return `<div style="height:9px"></div>${btn('bantu:' + p + ':' + Math.ceil(kurang), !m ? 'Minta bantuan mak ayah' : m.status === 'tolak' ? 'Jawapan mak ayah' : 'Menunggu jawapan mak ayah', 'p penuh')}`; };
+const btnBantu = (p, kurang) => { if (!pemilik || dewasa(pemilik) || !F.bolehBantu(s) || kurang <= 0 || (s.bantu || {})[p]) return ''; const m = mintaIni(p); return `<div style="height:9px"></div>${btn('bantu:' + p + ':' + Math.ceil(kurang), !m ? 'Minta bantuan mak ayah' : m.status === 'tolak' ? 'Jawapan mak ayah' : 'Menunggu jawapan mak ayah', 'p penuh')}`; };
 function pBantu(p, kurang) {
   const P = MB.PINTU[p], k = MB.kreditPerlu(p, +kurang), m = mintaIni(p);
   if (!m) return panel('Minta bantuan mak ayah', P.nama, `<p>Kamu kurang ${rm(+kurang)}. Mak ayah boleh bantu sampai ${rm(k * MB.RM)} (${k} kredit Famili Pintar).</p><div class="info awas">Kredit ialah duit sebenar mak ayah. Kamu boleh minta <b>sekali sahaja</b> untuk ${P.nama.toLowerCase()}. Dah cuba simpan dan kerja dulu?</div><div class="dua">${btn('tidak', 'Usaha sendiri', 'p')}${btn('minta', 'Minta', 'k')}</div>`, { tidak: tutup, minta: async b => { b.disabled = true; b.textContent = 'Menghantar…'; try { await MB.panggil({ tindakan: 'minta', anak: pemilik.id, hidup: s.idHidup, pintu: p, kredit: k }); await semakBantuan(true); if (sedang) pBantu(p, kurang); } catch (e) { b.disabled = false; b.textContent = 'Minta'; roti(e.message, 'buruk'); } } });
@@ -1048,7 +1063,7 @@ function pPeriksa() {
   const h = F.halangPeriksa(s); if (h) return halang(h);
   sahkan('Peperiksaan akhir', `${F.KULIAH.periksaSoalan} soalan, 2 jam. ${notaTitik()}${s.uni.titik < 8 && s.jam < 16 ? ' Persediaan masih kurang, kamu boleh ulang kaji dulu.' : ''}`, 'Mula', () => soalSiasat(soalUni, F.KULIAH.periksaSoalan, 'Soalan', 'Hantar', b => { const l = F.tamatPeriksa(s, b); tamatSesi('Peperiksaan akhir', b, F.KULIAH.periksaSoalan, 'Pointer keluar selepas kamu tidur.', l); }));
 }
-function skor(tahap, label, m) { if (pemilik && FP.anakDipilih && FP.anakDipilih.id === pemilik.id) FP.catat({ tahap, label, skor: Math.round(m), jumlah: 100 }); }
+function skor(tahap, label, m) { if (pemilik && !pemilik.diri && FP.anakDipilih && FP.anakDipilih.id === pemilik.id) FP.catat({ tahap, label, skor: Math.round(m), jumlah: 100 }); }
 function temuduga(k) {
   const K = E.KERJA[k], T = K.kerjaya ? { soalan: H.TEMUDUGA.soalan, lulus: H.perluBetul(s) } : E.TEMUDUGA;
   soalSiasat(() => soalKerja(k, E.tahapSoalan(s, 0)), T.soalan, 'Temu duga', 'Lihat keputusan', b => {
@@ -1197,7 +1212,7 @@ function cipta(w, siap, batal) {
 function tirai(f) { $('tirai').classList.add('on'); setTimeout(() => { f(); $('tirai').classList.remove('on'); }, 190); }
 function mulaMain(simpanan, p) {
   s = simpanan; s.idHidup = s.idHidup || Math.random().toString(36).slice(2, 12).padEnd(6, 'a'); s.solat = s.solat || {}; s.pet = s.pet || []; if (!s.peta) { s.peta = 2; if (s.kereta && s.kereta.x > 33 && s.kereta.z > 21.5 && s.kereta.z < 36.5) s.kereta.z += 22; } if (p && p.umur) s.umur = p.umur; if (p && p.induk) Object.assign(s, { induk: p.induk, umur: 40, bola: 1, badm: 1, jumpaPet: 1, hadiahPet: 1 }); document.body.classList.toggle('induk', !!s.induk); arahLihat = new Set(); arahKini = null; tuju = null; solatLama = E.waktuSolat(s); pemilik = p; sedang = true; document.body.classList.add('main'); $('mula').hidden = true; $('hud').hidden = false; $('lapis').hidden = true; tutupKhas = null; jeda = false;
-  seragam = false; D.setWatak(s.watak); pasangRumah(s.rumah); D.setKereta(s.kereta); D.keMula(); segarPet(); D.setWaktu(s.jam); D.setMod('main'); misi(true); segar(true); simpan(); bntDok = null; semakBantuan(); segarKeluarga(); segarTua(); mulaBersama(); if (s.induk) D.masuk('parents'); segarSampah(); Object.assign(baik, { masuk: null, budi: null, makan: null, bis: -99 }); if (s.pilih) pKeputusan(); else if (s.lahirTunggu) pLahir(); else if (s.tamatTunggu) pTamat();
+  seragam = false; D.setWatak(s.watak); pasangRumah(s.rumah); D.setKereta(s.kereta); D.keMula(); segarPet(); D.setWaktu(s.jam); D.setMod('main'); misi(true); segar(true); simpan(); bntDok = null; semakBantuan(); segarKeluarga(); segarTua(); mulaBersama(); if (s.induk) D.masuk('parents'); segarSampah(); Object.assign(baik, { masuk: null, budi: null, makan: null, bis: -99 }); if (s.pilih) s.mulaU ? pMulaUmur() : pKeputusan(); else if (s.lahirTunggu) pLahir(); else if (s.tamatTunggu) pTamat();
 }
 function henti() { if (mainPet) habisPet(); D.tamatMandi(); D.setLalat(false); D.hasut(null); if (D.pandu) turun(); tamatBersama(); batalTugas(); latihan = null; setLari(false); D.setKeluarga(null); sedang = false; suasana(); s = null; document.body.classList.remove('main', 'induk'); $('hud').hidden = true; $('mula').hidden = false; D.keMula(); D.setMod('mula'); D.setWaktu(9); muatCalon(); }
 function pSelamatInduk() {
@@ -1206,21 +1221,21 @@ function pSelamatInduk() {
 function watakBaru(p, lama) {
   const j = p && /^(P|perempuan)/i.test(p.jantina || '') ? 'P' : 'L';
   $('mula').hidden = true; document.body.classList.add('main'); D.keMula();
-  cipta(lama || watakLama || p && p.induk && { ...WATAK_LALAI[j], nama: KL.INDUK[p.induk].nama, ...(j === 'P' ? { baju: '#8a4f9e', warnaKepala: '#f4f4f0' } : { gaya: 'melayu', kepala: 'kopiah', baju: '#2f6fde' }) } || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(F.mulaHidup(w, p && p.umur), p); D.masuk('parents'); simpan(true); s.induk ? pSelamatInduk() : pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
+  cipta(lama || watakLama || p && p.induk && { ...WATAK_LALAI[j], nama: KL.INDUK[p.induk].nama, ...(j === 'P' ? { baju: '#8a4f9e', warnaKepala: '#f4f4f0' } : { gaya: 'melayu', kepala: 'kopiah', baju: '#2f6fde' }) } || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(p && !p.induk ? F.mulaIkutUmur(w, p.umur) : F.mulaHidup(w, p && p.umur), p); D.masuk('parents'); simpan(true); if (!s.pilih) s.induk ? pSelamatInduk() : pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
 }
-$('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; const f = () => c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); c.p && c.p.induk ? sahkanInduk(c.p, f) : f(); };
+$('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; const f = () => c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); c.p && (c.p.induk || c.p.diri) ? sahkanInduk(c.p, f) : f(); };
 // Ayah/Ibu: minta kata laluan akaun supaya anak tak boleh masuk sebagai ibu bapa. "Ingat" disimpan pada peranti ini sahaja
 const kunciIngat = p => 'fp_bandar_induk_' + p.uid;
 function sahkanInduk(p, terus) {
   try { if (localStorage.getItem(kunciIngat(p)) === '1') return terus(); } catch (e) {}
   $('mula').hidden = true; let sibuk = false; const balik = () => { $('mula').hidden = false; };
-  panel(`Masuk sebagai ${KL.INDUK[p.induk].nama}`, 'Untuk ibu bapa sahaja', `<label class="t" for="laluan">Kata laluan akaun Famili Pintar</label><input id="laluan" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;padding:8px 14px;font:inherit;font-size:18px;border:2px solid var(--garis);border-radius:12px;background:#fff;color:inherit"><p id="silapL" role="alert" style="color:#b3341f;font-weight:700;min-height:22px;margin:6px 0 4px"></p><label style="display:flex;gap:10px;align-items:center;font-size:15.5px;margin-bottom:12px"><input type="checkbox" id="ingatL" style="width:22px;height:22px;flex:none">Ingat di peranti ini</label>${btn('masuk', 'Masuk', 'k penuh')}<div class="info">Tanda "Ingat" di telefon sendiri sahaja, bukan di peranti anak.</div>`, { masuk: async () => {
+  panel(`Masuk sebagai ${p.induk ? KL.INDUK[p.induk].nama : KO.satuNama(p.nama)}`, 'Untuk ibu bapa sahaja', `<label class="t" for="laluan">Kata laluan akaun Famili Pintar</label><input id="laluan" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;padding:8px 14px;font:inherit;font-size:18px;border:2px solid var(--garis);border-radius:12px;background:#fff;color:inherit"><p id="silapL" role="alert" style="color:#b3341f;font-weight:700;min-height:22px;margin:6px 0 4px"></p><label style="display:flex;gap:10px;align-items:center;font-size:15.5px;margin-bottom:12px"><input type="checkbox" id="ingatL" style="width:22px;height:22px;flex:none">Ingat di peranti ini</label>${btn('masuk', 'Masuk', 'k penuh')}<div class="info">Tanda "Ingat" di telefon sendiri sahaja, bukan di peranti anak.</div>`, { masuk: async () => {
     const v = $('laluan').value; if (sibuk) return; if (!v) { $('silapL').textContent = 'Isi kata laluan dulu.'; return; } sibuk = true; $('silapL').textContent = 'Menyemak…';
     try { await FP.sahkanLaluan(v); } catch (e) { sibuk = false; const k = String(e && e.code || ''), el = $('silapL'); if (el) el.textContent = /too-many/.test(k) ? 'Terlalu banyak cubaan. Cuba lagi nanti.' : /network/.test(k) ? 'Tiada internet. Cuba lagi.' : /wrong|invalid|credential/.test(k) ? 'Kata laluan salah.' : 'Belum dapat disemak. Cuba lagi.'; bunyi('salah'); return; }
     if ($('lapis').hidden || !$('laluan')) return; if ($('ingatL').checked) try { localStorage.setItem(kunciIngat(p), '1'); } catch (e) {} tutupKhas = null; tutup(); terus(); } }, { tutup: balik });
   $('laluan').onkeydown = e => { if (e.key === 'Enter') $('isi').querySelector('[data-a=masuk]').click(); }; $('laluan').focus();
 }
-$('btnSemula').onclick = () => { if (confirm('Mula semula dari Form 5? Permainan sekarang akan diganti.')) watakBaru(calon.p); };
+$('btnSemula').onclick = () => { const p = calon.p; if (confirm(`Mula semula dari ${{ sekolah: 'Form 5', uni: 'alam uni', kerja: 'alam pekerjaan' }[F.peringkatUmur(p && p.umur)]}? Permainan sekarang akan diganti.`)) p && p.diri ? sahkanInduk(p, () => watakBaru(p)) : watakBaru(p); };
 $('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = () => s.induk ? pArahan() : pMisi(); $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('btnKeluar').onclick = pKeluar; $('btnCakap').onclick = pCakap; $('btnKawan').onclick = () => { segarKawan.c = ''; pKawan(); }; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
 
 function misi(senyap) {
@@ -1241,7 +1256,7 @@ function tunjukMuka() { gembira(); D.tayang(true); if (innerWidth < 720) D.bingk
 function segar(paksa) {
   if (!s) return; emosiSemasa(); suasana(); if (tunaiLama !== s.tunai || paksa) { tunaiLama = s.tunai; $('tunai').textContent = s.tunai >= 1e6 ? 'RM' + (s.tunai / 1e6).toFixed(2) + 'j' : rm(s.tunai); }
   for (const [id, v] of [['bK', s.kenyang], ['bS', s.sihat], ['bB', E.kebersihan(s)]]) { const e = $(id); e.querySelector('i').style.width = v + '%'; e.classList.toggle('rendah', v < 30); e.title = Math.round(v) + '/100'; }
-  const m = Math.floor(s.jam * 6) * 10, j = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); $('jam').textContent = `${(j + 11) % 12 + 1}:${mm}`; $('hari').textContent = `${j < 12 ? 'pagi' : j < 14 ? 'tgh hari' : j < 19 ? 'petang' : 'malam'}, ${s.induk ? KL.INDUK[s.induk].nama : s.fasa === 'sekolah' ? `F5 ${s.hariFasa}/${F.FASA.sekolah.hari}` : s.fasa === 'uni' ? `sem ${s.hariFasa}/${s.uni.sem}` : `umur ${Math.floor(s.umurW)}`}`;
+  const m = Math.floor(s.jam * 6) * 10, j = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); $('jam').textContent = `${(j + 11) % 12 + 1}:${mm}`; $('hari').textContent = `${j < 12 ? 'pagi' : j < 14 ? 'tgh hari' : j < 19 ? 'petang' : 'malam'}, ${s.induk ? KL.INDUK[s.induk].nama : s.pilih && s.mulaU ? `umur ${s.mulaU}` : s.fasa === 'sekolah' ? `F5 ${s.hariFasa}/${F.FASA.sekolah.hari}` : s.fasa === 'uni' ? `sem ${s.hariFasa}/${s.uni.sem}` : `umur ${Math.floor(s.umurW)}`}`;
   const w = E.waktuKini(s), h = s.induk ? '' : Object.entries(E.WAKTU).map(([k, x]) => { const v = s.mkn[k]; return `<span class="${v === 1 ? 'siap' : v === -1 ? 'lepas' : k === w ? 'kini' : ''}"><i>${v === 1 ? '✓' : v === -1 ? '✕' : ''}</i>${x.pendek}</span>`; }).join('');
   const ws = E.waktuSolat(s), hs = h + `<button class="${ws && s.solat[ws] !== 1 ? 'belum' : ''}" aria-label="Waktu solat">${ws && s.solat[ws] !== 1 ? E.SOLAT[ws].nama : `Solat ${E.bilSolat(s)}/5`}</button>`;
   if (hs !== waktuLama) $('waktu').innerHTML = waktuLama = hs;
@@ -1327,7 +1342,12 @@ try {
   await Promise.race([document.fonts.load('800 40px "Baloo 2"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
   D = ciptaDunia(kv); D.setMod('mula'); sedia = true; calon = { p: null, s: bacaT(null) }; lukisMula(); requestAnimationFrame(t => { akhir = t; gelung(t); });
 } catch (e) { console.error(e); $('btnMain').textContent = 'Peranti ini tidak menyokong 3D'; $('nota').textContent = 'Cuba buka dengan Chrome atau Safari versi terbaru.'; }
-FP.sediaAnak({ tambah: Object.values(KL.INDUK).map(x => ({ id: x.id, nama: x.nama, jantina: x.jantina, umur: 40, nota: 'Main sebagai ' + x.nama + ' bersama anak-anak.' })), kunci: KUNCI, hantar: 'Urus duit', letak: '#fp-tempat', umurMaks: 19, pilihAnak: () => {
+// Pemain: anak, owner dan pasangan (hidup sendiri, id diri_), kemudian watak Ayah/Ibu jika ada anak
+function orangDewasa() {
+  const h = x => String(x.relationship || '').trim().toLowerCase(), N = (FP.nod || []).filter(x => x.status !== 'meninggal'), a = N.find(x => x.is_root) || N.find(x => h(x) === 'diri sendiri'), b = N.find(x => /^(suami|isteri)$/.test(h(x)));
+  return [['diri_induk', a, 'Saya'], ['diri_pasangan', b, 'Pasangan']].filter(x => x[1]).map(([id, x, nm]) => { const u = FP.umur(x.dob); return { id, nama: x.name || nm, jantina: x.gender || '', dob: u ? x.dob : '', umur: u || 30, nota: 'Hidup kamu sendiri dalam game, berasingan daripada watak Ayah atau Ibu.' }; });
+}
+FP.sediaAnak({ tambah: () => orangDewasa().concat(!FP.anakBawah().length ? [] : Object.values(KL.INDUK).map(x => ({ id: x.id, nama: x.nama, jantina: x.jantina, umur: 40, nota: 'Main sebagai ' + x.nama + ' bersama anak-anak.' }))), kunci: KUNCI, hantar: 'Urus duit', letak: '#fp-tempat', umurMaks: 120, pilihAnak: () => {
   if (sedang) { const p = kini(); if ((p && p.id) !== (pemilik && pemilik.id) && p) roti(`Akaun dah sambung. Untuk main sebagai ${p.nama}, tekan masa di atas kanan dan pilih Simpan dan berhenti.`); return; }
   muatCalon();
 } });

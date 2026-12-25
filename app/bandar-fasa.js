@@ -2,7 +2,7 @@
  * Tidur = lompat masa: sekolah 1 hari = 3 bulan, uni 1 hari = 1 semester. Fasa pekerja dan ibu bapa: bandar-hidup.js.
  * Syarat dan kos di sini ringkas untuk game, bukan syarat kemasukan sebenar.
  */
-import * as E from './bandar-ekonomi.js?v=25';
+import * as E from './bandar-ekonomi.js?v=26';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const MULA = { tunai: 500, umur: 17, ilmu: 30 };
@@ -67,6 +67,20 @@ export function mulaHidup(watak, umur) {
   const s = E.baru(watak, 'ibubapa'); s.v = 4; s.tunai = MULA.tunai; s.minggu.mula = MULA.tunai; s.umur = umur;
   s.fasa = 'sekolah'; s.hariFasa = 1; s.umurW = MULA.umur; s.belajar = { kelas: 0, ulang: 0, tuisyen: 0 }; s.ilmu = {}; for (const k in SUBJEK) s.ilmu[k] = MULA.ilmu; return s;
 }
+// ---------------- MULA IKUT UMUR ----------------
+// Umur sebenar daripada myNasab. Bawah 18: Form 5. 18-24: pilih uni. 25 ke atas: pilih kelayakan, terus kerja. Tanpa umur: Form 5
+export const peringkatUmur = u => !u || u < 18 ? 'sekolah' : u < 25 ? 'uni' : 'kerja';
+export function mulaIkutUmur(watak, umur) {
+  const s = mulaHidup(watak, umur), p = peringkatUmur(umur); if (p === 'sekolah') return s;
+  s.umurW = s.mulaU = umur; s.pilih = 1; s.hariFasa = FASA.sekolah.hari; s.hantarSPM = 1; s.spm = {}; for (const k in SUBJEK) s.spm[k] = 80;   // SPM dikira lulus, semua kursus terbuka
+  if (p === 'kerja') { s.tunai = MODAL_DEWASA; s.minggu.mula = MODAL_DEWASA; } return s;
+}
+export const MODAL_DEWASA = 2000, LAYAK_MULA = ['spm', 'tvet', 'diploma', 'ijazah'];
+export function mulaKerjaDewasa(s, tahap, kursus) {   // kelayakan sedia ada: tiada bayaran konvokesyen atau persediaan kerja
+  if (!s.pilih || !LAYAK_MULA.includes(tahap) || (tahap !== 'spm' && !senaraiKursus(tahap).includes(kursus))) return 'Pilihan tidak sah.'; const T = TEMPOH[tahap];
+  if (tahap !== 'spm') s.uni = { laluan: tahap === 'ijazah' ? 'asasi' : tahap, kursus, uni: 'awam', biaya: 'sendiri', tinggal: 'ibubapa', tahap, sem: T.sem, tahun: T.tahun || KURSUS[kursus].tahun, yuran: 0, kuliah: 0, titik: 0, periksa: null, png: Array(T.sem).fill(3.2), konvo: 1 };
+  s.pilih = 0; s.umurW = s.mulaU; s.sedia = 1; mulaKerjaya(s, tahap); return '';
+}
 const badan = s => s.kenyang < 15 ? 'Perut kosong, susah nak fokus. Makan dulu.' : s.sihat < 15 ? 'Badan tak sihat. Rehat dulu.' : '';
 
 // ---------------- SEKOLAH ----------------
@@ -110,12 +124,12 @@ export const yuranSem = (k, u, tahap) => Math.round(UNI[u].yuran * KURSUS[k].yur
 export const boleSendiri = u => u === 'awam';   // yuran swasta terlalu tinggi untuk duit belanja mak ayah
 export function masukUni(s, p) {   // p = { laluan, kursus, uni, biaya, tinggal }
   const L = LALUAN[p.laluan], T = TEMPOH[L.tahap], tahun = T.tahun || KURSUS[p.kursus].tahun;
-  s.pilih = 0; s.umurW = 18 + L.pra; if (L.kos) E.wajib(s, L.kos, 'Belajar', L.nama);
+  s.pilih = 0; s.umurW = (s.mulaU || 18) + L.pra; if (L.kos) E.wajib(s, L.kos, 'Belajar', L.nama);
   s.fasa = 'uni'; s.hariFasa = 1; s.misi = 0; s.rumah = TINGGAL[p.tinggal].rumah; s.belajar = { kelas: 0, ulang: 0, tuisyen: 0 };
   s.uni = { ...p, tahap: L.tahap, sem: T.sem, tahun, yuran: p.laluan === 'ipg' ? 0 : yuranSem(p.kursus, p.uni, L.tahap), kuliah: 0, titik: 0, periksa: null, png: [] };
   return mulaSem(s);
 }
-export function terusKerja(s) { s.pilih = 0; s.umurW = 18; mulaKerjaya(s, 'spm'); }
+export function terusKerja(s) { s.pilih = 0; s.umurW = s.mulaU || 18; mulaKerjaya(s, 'spm'); }
 // Awal semester: yuran, tempat tinggal dan bantuan. Pulangkan baris untuk dipaparkan
 export function mulaSem(s) {
   const U = s.uni, B = BIAYA[U.biaya] || IPG, bln = E.bulan(s), elaun = B.elaun * bln, a = [], tambah = (n, j) => a.push({ nota: n, jumlah: j });

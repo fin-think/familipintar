@@ -219,7 +219,8 @@
     return FP.anak().filter(function (a) { return !a.dob || (a.umur >= min && a.umur < maks); });
   };
   // Pilihan tambahan dalam pemilih selain anak, contoh Ayah/Ibu: FP.sediaAnak({ ..., tambah: [{ id, nama, nota }] })
-  function semuaPilih() { return FP.anakBawah().concat((FP.opt && FP.opt.tambah) || []); }
+  // tambah boleh juga fungsi (dipanggil selepas nod myNasab dimuat)
+  function semuaPilih() { var t = (FP.opt && FP.opt.tambah) || []; return FP.anakBawah().concat(typeof t === 'function' ? t(FP) : t); }
   function lingkungan() {
     var o = FP.opt || {}, min = o.umurMin || 0, maks = o.umurMaks || 21;
     return min ? ('umur ' + min + ' hingga ' + (maks - 1) + ' tahun') : ('bawah ' + maks + ' tahun');
@@ -231,7 +232,7 @@
   function paparRekod() {
     var a = FP.anakDipilih, h;
     if (!a) {
-      h = FP.anakBawah().length ? 'Pilih anak di atas supaya keputusan disimpan.' :
+      h = FP.opt.tambah ? 'Pilih nama di atas supaya permainan disimpan.' : FP.anakBawah().length ? 'Pilih anak di atas supaya keputusan disimpan.' :
         'Tiada anak ' + lingkungan() + ' dalam myNasab. App ini sesuai untuk anak ' + lingkungan() + '; tambah atau semak tarikh lahir anak di myNasab untuk menyimpan keputusan.';
       FP.maklumat(h); return;
     }
@@ -319,7 +320,7 @@
     var ada = FP.anakBawah();
     s.style.display = '';
     s.className = 'fp-peranan';
-    if (!ada.length) { s.innerHTML = ''; s.style.display = 'none'; return; }
+    if (!semuaPilih().length) { s.innerHTML = ''; s.style.display = 'none'; return; }
     s.innerHTML = '<label style="font-weight:700;margin-right:6px" for="fp-anak">' + (FP.opt.tambah ? 'Pemain:' : 'Anak:') + '</label>' +
       '<select id="fp-anak"><option value="">' + (FP.opt.tambah ? '-- Siapa main? --' : '-- Pilih anak --') + '</option>' +
       semuaPilih().map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nama || 'Anak') + (a.dob ? ' (' + a.umur + ' thn)' : '') + '</option>'; }).join('') +
@@ -355,7 +356,7 @@
       paparPemilihAnak();
       var ada = FP.anakBawah(), ingat = '';
       try { ingat = localStorage.getItem(kunciPilih()) || ''; } catch (e) {}
-      var pilih = semuaPilih().filter(function (a) { return a.id === ingat; })[0] || (ada.length === 1 ? ada[0] : null);
+      var pilih = semuaPilih().filter(function (a) { return a.id === ingat; })[0] || (ada.length === 1 ? ada[0] : !ada.length && semuaPilih().length === 1 ? semuaPilih()[0] : null);
       var sel = document.getElementById('fp-anak');
       if (pilih) { if (sel) sel.value = pilih.id; await pilihAnak(pilih.id); } else { paparRekod(); }
     });

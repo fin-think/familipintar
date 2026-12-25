@@ -1,5 +1,5 @@
 // node ujian/bandar-godaan.test.mjs : godaan, sambung belajar, jaga mak ayah
-import assert from 'node:assert/strict'; import * as G from '../app/bandar-godaan.js'; import * as E from '../app/bandar-ekonomi.js?v=25'; import * as F from '../app/bandar-fasa.js?v=25'; import * as H from '../app/bandar-hidup.js?v=25';
+import assert from 'node:assert/strict'; import * as G from '../app/bandar-godaan.js'; import * as E from '../app/bandar-ekonomi.js?v=26'; import * as F from '../app/bandar-fasa.js?v=26'; import * as H from '../app/bandar-hidup.js?v=26';
 let seed = 5; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 for (const f in G.GODAAN) { const id = new Set(); for (const x of G.GODAAN[f]) { assert(!id.has(x.id)); id.add(x.id); for (const k of ['kata', 'ikut', 'tolak', 'ajak', 'kesan', 'baik']) assert(x[k] && x[k].length > 3, x.id + k); assert.equal(new Set([x.ikut, x.tolak, x.ajak]).size, 3); assert(Object.values(x.fx).every(v => v < 0)); } assert(G.GODAAN[f].filter(x => !x.min).length >= 4); }
 const baru = (u = 12) => { const s = F.mulaHidup({}, u); s.spm = { bm: 80, bi: 80, sj: 80, mt: 80, sn: 80, pi: 80 }; return s; };
