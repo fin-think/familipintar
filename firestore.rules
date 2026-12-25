@@ -501,6 +501,19 @@ match /nowsihat_klien/{pid} {
       allow delete: if milikSaya();
     }
 
+    // ===== myWay: main dengan keluarga besar. ID = uid_anak, kumpulan = {induk teratas}_keluarga (ditulis server bahiKeluarga) =====
+    function ahliKota(g) {
+      return login() && g.matches('.*_keluarga')
+        && request.auth.uid in get(/databases/$(database)/documents/buatapa_kumpulan/$(g)).data.ahli;
+    }
+    match /mle_kota/{id} {
+      allow read: if ahliKota(resource.data.kumpulan);
+      allow create: if bakalMilikSaya() && id.matches(request.auth.uid + '_.+') && ahliKota(request.resource.data.kumpulan);
+      allow update: if bakalMilikSaya() && resource.data.owner_uid == request.auth.uid
+        && (request.resource.data.kumpulan == resource.data.kumpulan || ahliKota(request.resource.data.kumpulan));
+      allow delete: if login() && id.matches(request.auth.uid + '_.+');
+    }
+
     // ===== JomSolat (jomsolat.familipintar.com) =====
     // Anak guna log masuk tanpa nama (anonymous). Ibu bapa pautkan melalui kod 6 digit (tamat 15 minit).
     function jsIb(k) { return get(/databases/$(database)/documents/jomsolat_ibubapa/$(k)).data; }

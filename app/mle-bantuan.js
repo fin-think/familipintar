@@ -20,10 +20,10 @@ export async function panggil(data) {
   }
 }
 // Kata laluan akaun diminta setiap kali meluluskan, supaya anak pada akaun yang sama tak boleh luluskan sendiri
-async function sahkanLaluan(p) {
-  if (!p) throw new Error('Isi kata laluan akaun untuk luluskan.');
+export async function sahkanLaluan(p, salah = 'Kata laluan salah. Kredit tidak ditolak.') {
+  if (!p) throw new Error('Isi kata laluan akaun dulu.');
   try { const [A, U] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js')]), k = U.getAuth(A.getApp()).currentUser; await U.reauthenticateWithCredential(k, U.EmailAuthProvider.credential(k.email, p)); }
-  catch (e) { const k = String(e && e.code || ''); throw new Error(/too-many/.test(k) ? 'Terlalu banyak cubaan. Cuba lagi nanti.' : /network/.test(k) ? 'Tiada internet. Cuba lagi.' : /wrong|invalid|credential|missing-password/.test(k) ? 'Kata laluan salah. Kredit tidak ditolak.' : 'Kata laluan belum dapat disemak. Cuba lagi.'); }
+  catch (e) { const k = String(e && e.code || ''); throw new Error(/too-many/.test(k) ? 'Terlalu banyak cubaan. Cuba lagi nanti.' : /network/.test(k) ? 'Tiada internet. Cuba lagi.' : /wrong|invalid|credential|missing-password/.test(k) ? salah : 'Kata laluan belum dapat disemak. Cuba lagi.'); }
 }
 const GAYA = '.mb label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}.mb input,.mb select{box-sizing:border-box;width:100%;min-height:46px;padding:8px 12px;font:inherit;font-size:16px;border:1.5px solid #cbd5d8;border-radius:12px;background:#fff;color:#20343a}.mb .r{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.mb button{min-height:48px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.mb .u{background:#0f766e;color:#fff}.mb .t{background:#e9eef0;color:#20343a}.mb .l{background:none;color:#0b6f66;text-decoration:underline;min-height:40px;font-size:14px;padding:4px 0}.mb .e{color:#b3261e;font-weight:700;font-size:14px;min-height:20px;margin:8px 0 0}.mb button:disabled{opacity:.55}';
 function gaya() { if (document.getElementById('mb-gaya')) return; const s = document.createElement('style'); s.id = 'mb-gaya'; s.textContent = GAYA; document.head.appendChild(s); }

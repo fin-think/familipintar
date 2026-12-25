@@ -7,23 +7,25 @@ export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 
 const DEKAT = 900, JAUH = 4000, DENYUT = 20000, HILANG = 50000, SELA = 250;   // milisaat
 
 // ambil() -> keadaan anak ini sekarang; ubah(jenis, kawan) dipanggil bila ada yang masuk, keluar, atau hantar ayat
-export function ciptaBersama({ FP, uid, id, ambil, ubah = () => {}, jam = Date.now }) {
-  const fs = FP.fs, ref = fs.doc(FP.db, 'mle_bandar', uid + '_' + id), kawan = new Map(); let khas = {}, akhirK = '', akhirP = '', masa = 0, sibuk = false, henti = null, ralat = '', hidup = true, mula = true, kotor = true;
+// koleksi, syarat, kunci, tambah: untuk saluran keluarga besar (bandar-kota.js). awasSendiri: berhenti jika dokumen sendiri dipadam ibu bapa
+export function ciptaBersama({ FP, uid, id, ambil, ubah = () => {}, jam = Date.now, koleksi = 'mle_bandar', syarat = [['owner_uid', '==', uid]], kunci = d => d.owner_uid === uid && d.anak_id !== id ? d.anak_id : '', tambah = {}, awasSendiri = false }) {
+  const fs = FP.fs, ref = fs.doc(FP.db, koleksi, uid + '_' + id), kawan = new Map(); let khas = {}, akhirK = '', akhirP = '', masa = 0, sibuk = false, henti = null, ralat = '', hidup = true, mula = true, kotor = true, wujud = false;
   const adaHidup = k => !!k && k.on === 1 && jam() - k.dilihat < HILANG;
   const senarai = () => [...kawan.values()].filter(adaHidup);
   function terima(a) {
     if (!hidup) return;
+    if (awasSendiri) { const ada = a.some(d => d && d.owner_uid === uid && d.anak_id === id); if (wujud && !ada) { hidup = false; if (henti) henti(); kawan.clear(); return ubah('dibuang'); } wujud = ada; const kini = new Set(a.map(d => d ? kunci(d) : '')); for (const [i, l] of kawan) if (!kini.has(i)) { const dulu = adaHidup(l); kawan.delete(i); if (dulu) ubah('keluar', l); } }   // dipadam atau pindah bandar
     for (const d of a) {
-      if (!d || d.owner_uid !== uid || d.anak_id === id || !d.w) continue; const l = kawan.get(d.anak_id), dulu = adaHidup(l);
+      const ki = d && d.w ? kunci(d) : ''; if (!ki) continue; const l = kawan.get(ki), dulu = adaHidup(l);
       if (l && l.masa === d.masa) continue; const segar = !mula || Math.abs(jam() - d.masa) < HILANG;   // rekod lama dari sesi lepas tidak dikira sedang main
-      const k = { ...d, id: d.anak_id, dilihat: segar ? jam() : 0 }; kawan.set(k.id, k); const kini = adaHidup(k);
+      const k = { ...d, id: ki, dilihat: segar ? jam() : 0 }; kawan.set(k.id, k); const kini = adaHidup(k);
       if (kini && !dulu) { kotor = true; ubah('masuk', k); } if (!kini && dulu) ubah('keluar', k);
       if (kini && k.kata && (!l || !l.kata || l.kata.n !== k.kata.n) && (dulu || segar && !mula)) ubah('kata', k);
     }
     mula = false; ubah('data');
   }
-  try { henti = fs.onSnapshot(fs.query(fs.collection(FP.db, 'mle_bandar'), fs.where('owner_uid', '==', uid)), q => { const a = []; q.forEach(d => a.push(d.data())); terima(a); }, e => { ralat = e.code || 'ralat'; console.warn('Main bersama', e.message); ubah('data'); }); } catch (e) { ralat = 'ralat'; console.warn('Main bersama', e.message); }
-  function tulis(d) { sibuk = true; masa = jam(); return Promise.resolve(fs.setDoc(ref, { ...d, owner_uid: uid, anak_id: id, masa })).catch(e => { ralat = e.code || 'ralat'; console.warn('Main bersama', e.message); }).finally(() => { sibuk = false; }); }
+  try { henti = fs.onSnapshot(fs.query(fs.collection(FP.db, koleksi), ...syarat.map(q => fs.where(...q))), q => { const a = []; q.forEach(d => a.push(d.data())); terima(a); }, e => { ralat = e.code || 'ralat'; console.warn('Main bersama', e.message); ubah('data'); }); } catch (e) { ralat = 'ralat'; console.warn('Main bersama', e.message); }
+  function tulis(d) { sibuk = true; masa = jam(); return Promise.resolve(fs.setDoc(ref, { ...d, ...tambah, owner_uid: uid, anak_id: id, masa })).catch(e => { ralat = e.code || 'ralat'; console.warn('Main bersama', e.message); }).finally(() => { sibuk = false; }); }
   return {
     senarai, semua: () => [...kawan.values()], get ralat() { return ralat; }, kawan: i => { const k = kawan.get(i); return adaHidup(k) ? k : null; },
     // Data khas (ayat, penalti) dihantar serta-merta dan kekal dalam dokumen sehingga ditukar
