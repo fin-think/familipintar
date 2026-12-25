@@ -188,19 +188,20 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=22';
-import * as F from './bandar-fasa.js?v=22';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=22';
-import * as H from './bandar-hidup.js?v=22';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=22';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=22';
+import * as E from './bandar-ekonomi.js?v=23';
+import * as F from './bandar-fasa.js?v=23';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=23';
+import * as H from './bandar-hidup.js?v=23';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=23';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=23';
+import * as BD from './bandar-badminton.js?v=23';
 import * as MB from './mle-bantuan.js?v=2';
-import * as K_ from './bandar-sukan.js?v=22';
-import * as GD from './bandar-godaan.js?v=22';
-import * as KB from './bandar-kebaikan.js?v=22';
-import * as BS from './bandar-bersama.js?v=22';
-import { ciptaMuzik } from './bandar-muzik.js?v=22';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=22';
+import * as K_ from './bandar-sukan.js?v=23';
+import * as GD from './bandar-godaan.js?v=23';
+import * as KB from './bandar-kebaikan.js?v=23';
+import * as BS from './bandar-bersama.js?v=23';
+import { ciptaMuzik } from './bandar-muzik.js?v=23';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=23';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -349,7 +350,7 @@ function tamatSolat() {
 function pergi(k) { tuju = [k]; tutup(); roti(`Ikut anak panah ke ${namaTuju(k)}.`); if (D.tempat === k) tuju = null; }
 function pPeta() {
   if (jeda || !sedang) return; const X = 52, Z0 = PETA.utara, ZT = PETA.selatan - PETA.utara, W = { kereta: '#2f6fde', bank: '#0f766e', kerja: '#e4572e', makan: '#c2452d', rumah: '#7c8791', parents: '#3f7a5a', hotel: '#2b3a55', masjid: '#17a398', haiwan: '#8a4f9e', sekolah: '#4a8df0', uni: '#7a3b5e', klinik: '#3fae9a', pejabat: '#2b3a55', dewan: '#b8577f', asrama: '#2f6f9e', surau: '#3f9b6a' }, di = D.tempat, rmh = E.tempatTidur(s);
-  const kini = di === 'bandar' ? D.pos : { x: PETA.bangunan[di].x, z: PETA.bangunan[di].z + 5.5 }, a = di === 'bandar' ? 180 - D.hadap * 180 / Math.PI : 180, m = F.senaraiMisi(s)[s.misi], mk = tuju || (m && m.ke(s)), mt = mk && (mk[0] === 'papan' ? { x: 0, z: -2 } : mk[0] === 'stesen' ? { x: PETA.stesen[0], z: PETA.stesen[1] } : mk[0] === 'padang' ? { x: PETA.padang[0], z: PETA.padang[1] } : mk[0] === 'taman' ? { x: PETA.taman[0], z: PETA.taman[1] } : mk[0] === 'keretaku' ? s.kereta : PETA.bangunan[mk[0]]);
+  const kini = di === 'bandar' ? D.pos : { x: PETA.bangunan[di].x, z: PETA.bangunan[di].z + 5.5 }, a = di === 'bandar' ? 180 - D.hadap * 180 / Math.PI : 180, m = F.senaraiMisi(s)[s.misi], mk = tuju || (m && m.ke(s)), mt = mk && (mk[0] === 'papan' ? { x: 0, z: -2 } : mk[0] === 'stesen' ? { x: PETA.stesen[0], z: PETA.stesen[1] } : mk[0] === 'padang' ? { x: PETA.padang[0], z: PETA.padang[1] } : mk[0] === 'taman' || mk[0] === 'badminton' ? { x: PETA[mk[0]][0], z: PETA[mk[0]][1] } : mk[0] === 'keretaku' ? s.kereta : PETA.bangunan[mk[0]]);
   const label = (x, y, t, c = '', f = 3.3) => { const p = t.split(' '), b = t.length > 11 && p.length > 1 ? [p.slice(0, -1).join(' '), p[p.length - 1]] : [t]; return b.map((q, i) => `<text x="${x}" y="${y + i * 3.6}" font-size="${f}" ${c}>${q}</text>`).join(''); };
   const svg = `<svg id="peta" viewBox="${-X} ${Z0} ${X * 2} ${ZT}" role="group" aria-label="Peta bandar">` +
     PETA.jalanZ.map(z => `<rect x="${-X}" y="${z - 2.5}" width="${X * 2}" height="5" fill="#77808c"/>`).join('') + PETA.jalanX.map(x => `<rect x="${x - 2.5}" y="${Z0}" width="5" height="${ZT}" fill="#77808c"/>`).join('') +
@@ -357,11 +358,12 @@ function pPeta() {
     PETA.tapak.map(([t, x, z]) => `<rect x="${x - 6}" y="${z - 4}" width="12" height="7" rx="1" fill="#cdb083"/>${label(x, z + 1, t)}`).join('') +
     Object.entries(PETA.bangunan).map(([k, b]) => `<g data-a="pergi:${k}" role="button" aria-label="Pergi ke ${b.nama}"><rect x="${b.x - (b.w ? 4.1 : 8.5)}" y="${b.z - 8}" width="${b.w ? 8.2 : 17}" height="19" fill="transparent"/><rect x="${b.x - (b.w || 12) / 2}" y="${b.z - 6}" width="${b.w || 12}" height="8" rx="1.2" fill="${W[k]}" ${k === rmh ? 'stroke="#ffc93c" stroke-width="1.1"' : ''}/>${label(b.x, b.z + 5.6 + (k === 'surau' ? 3.4 : 0), b.nama.replace('Rumah Mak Ayah', 'Mak Ayah'), '', b.w ? 3 : 3.3)}</g>`).join('') +
     `<g data-a="pergi:taman" role="button" aria-label="Pergi ke Taman Permainan"><rect x="${PETA.taman[0] - 6.5}" y="${PETA.taman[1] - 6}" width="13" height="12" rx="1.5" fill="#f2d9a4"/>${label(PETA.taman[0], PETA.taman[1] + 1, 'Taman')}</g>` +
+    `<g data-a="pergi:badminton" role="button" aria-label="Pergi ke Gelanggang Badminton"><rect x="${PETA.badminton[0] - 8.5}" y="${PETA.badminton[1] - 8}" width="17" height="16" fill="transparent"/><rect x="${PETA.badminton[0] - 5}" y="${PETA.badminton[1] - 7}" width="10" height="10" rx="1" fill="#3f9b6a" stroke="#fff" stroke-width=".5"/><path d="M${PETA.badminton[0] - 5} ${PETA.badminton[1] - 2}h10" stroke="#fff" stroke-width=".7"/>${label(PETA.badminton[0], PETA.badminton[1] + 6.4, 'Badminton')}</g>` +
     `<g data-a="pergi:stesen" role="button" aria-label="Pergi ke Stesen Minyak"><rect x="${PETA.stesen[0] - 8.5}" y="${PETA.stesen[1] - 8}" width="17" height="17" fill="transparent"/><rect x="${PETA.stesen[0] - 6}" y="${PETA.stesen[1] - 5}" width="12" height="7" rx="1.2" fill="#3fae74"/>${label(PETA.stesen[0], PETA.stesen[1] + 5.6, 'Stesen Minyak')}</g>` + (s.kereta && !D.pandu ? `<g data-a="pergi:keretaku" role="button" aria-label="Cari kereta saya"><circle cx="${s.kereta.x}" cy="${s.kereta.z}" r="6" fill="transparent"/><rect x="${s.kereta.x - 2.6}" y="${s.kereta.z - 1.6}" width="5.2" height="3.2" rx="1.2" fill="${s.kereta.warna}" stroke="#20343a" stroke-width=".6"/></g>` : '') +
     (bersama ? bersama.senarai().filter(k => k.t !== 'rumah').map(k => { const q = k.t === 'bandar' ? k : { x: PETA.bangunan[k.t].x + 5, z: PETA.bangunan[k.t].z + 1 }; return `<circle cx="${+q.x}" cy="${+q.z}" r="2" fill="#0f766e" stroke="#fff" stroke-width=".7"/><text x="${+q.x}" y="${+q.z - 3}" font-size="3">${esc(namaKawan(k))}</text>`; }).join('') : '') +
     `<text x="0" y="11" font-size="2.3">Papan Kerja</text>` + (mt ? `<path d="M${mt.x} ${mt.z - 3}l-2.4 -4.4a2.8 2.8 0 1 1 4.8 0Z" fill="#ffc93c" stroke="#4a3200" stroke-width=".5"/>` : '') +
     `<g transform="translate(${kini.x} ${kini.z}) rotate(${a})"><path d="M0 -3.2 2.4 2.6 0 1.3 -2.4 2.6Z" fill="#d9452b" stroke="#fff" stroke-width=".7"/></g></svg>`;
-  panel('Peta bandar', 'Tekan tempat nak pergi. Nak main? Pilih Padang atau Taman', svg + `<div class="info">Merah: kamu. Kuning: ${tuju ? 'destinasi kamu' : 'misi seterusnya'}. Bingkai kuning: tempat tinggal kamu.</div>` + (tuju ? btn('misi', 'Balik ke anak panah misi', 'p penuh') : ''), { pergi: k => pergi(k), misi: () => { tuju = null; tutup(); } });
+  panel('Peta bandar', 'Tekan tempat nak pergi. Nak main? Pilih Padang, Badminton atau Taman', svg + `<div class="info">Merah: kamu. Kuning: ${tuju ? 'destinasi kamu' : 'misi seterusnya'}. Bingkai kuning: tempat tinggal kamu.</div>` + (tuju ? btn('misi', 'Balik ke anak panah misi', 'p penuh') : ''), { pergi: k => pergi(k), misi: () => { tuju = null; tutup(); } });
 }
 // ---- Haiwan peliharaan ----
 const PETIKON = { kucing: '🐱', arnab: '🐰', hamster: '🐹', burung: '🐦' };
@@ -699,6 +701,40 @@ function tamatBola() {
   const h = K_.keputusan(bola.p), r = E.tamatBola(s, h, K_.BOLA), a = K_.kira(bola.p.saya), b = K_.kira(bola.p.dia), kad2 = papanSkor(), nama = bola.nama, lwn = bola.lawan; bola = null; if (lwn) setTimeout(() => { if (bersama && !ajakan && !bola) bersama.khas({ main: null }); }, 6000); D.tamatAktiviti(); segarKawan(); D.bingkai(0, 0); sorokHud(false); if (h !== 'kalah') gembira(6); bunyi(h === 'kalah' ? 'klik' : 'naik'); simpan(); tunjukMuka();
   panel(h === 'menang' ? 'Kamu menang!' : h === 'seri' ? 'Seri!' : 'Kalah kali ini', `${a} lawan ${b} dengan ${nama}`, kad2 + (r.hadiah ? `<div class="besar tambah">+${r.hadiah}</div><p>Duit poket daripada mak ayah sebab kamu aktif. Sihat +${r.sihat}.</p>` : '<div class="info">Duit poket hanya untuk perlawanan pertama setiap hari.</div>') + (h === 'kalah' ? '<div class="info">Tak apa. Bersalam dan cuba lagi.</div>' : '') + `<div class="dua">${btn('ok', 'Selesai', 'p')}${btn('lagi', 'Main lagi', 'k')}</div>`, { ok: () => { tutup(); terlepas(r.lepas); }, lagi: () => { terlepas(r.lepas); s.kenyang < 15 ? (tutup(), roti('Perut lapar. Makan dulu.', 'buruk')) : !lwn ? mulaBola() : bersama && bersama.kawan(lwn) ? (D.tayang(false), D.bingkai(0, 0), ajakBola(lwn)) : (tutup(), roti(`${nama} dah berhenti main.`)); } }, { kunci: true });
 }
+// ---- Badminton lawan komputer. Peraturan: bandar-badminton.js ----
+let badm = null, leretB = null;
+function pBadminton() {
+  const lapar = s.kenyang < 15;
+  panel('Gelanggang Badminton', 'Siapa dapat 5 mata dulu, menang', `<p><b>Leret</b> ke kiri, atas atau kanan untuk pukul. Boleh juga tekan butang.</p><p>Pukul bila bulatan kuning mengecil dan bertukar <b>hijau</b>.</p><p>Leret <b>ke bawah</b> untuk smash. Kalau masa tak tepat, bulu tangkis boleh kena jaring.</p>${lapar ? '<div class="info awas">Perut lapar. Makan dulu.</div>' : `<div class="tajuk">Pilih lawan</div><div class="tiga">${Object.entries(BD.TAHAP).map(([k, t]) => btn('main:' + k, t.nama, 'k')).join('')}</div>`}<div class="info">${s.badm ? 'Duit poket badminton hari ini dah diterima, tapi boleh main lagi.' : `Menang dapat ${rm(BD.BADM.hadiah.menang)} duit poket daripada mak ayah, sekali sehari.`}</div>`, { main: k => mulaBadm(k) });
+}
+function mulaBadm(tahap) {
+  const [nama, j, baju] = KAWAN[Math.floor(Math.random() * KAWAN.length)]; tutup(); latihan = null; batalTugas(); setLari(false); badm = { p: BD.baru(umurAnak(), tahap), nama, tahap }; sorokHud(true);
+  D.mulaBadminton({ ...WATAK_LALAI[j], baju, kulit: PILIHAN.kulit[1] }, badm.p); D.hadBadm(BD.had(badm.p)); const lintang = innerHeight <= 480 && innerWidth > innerHeight; D.bingkai(lintang ? .23 : 0, lintang ? 0 : innerWidth < 720 ? .12 : innerWidth < innerHeight ? .14 : .2);
+  panel(`Lawan ${nama}`, BD.TAHAP[tahap].nama, `<div class="skor" id="skorB"></div><p id="isyarat" style="text-align:center;font-weight:700;margin:6px 0" aria-live="polite">Giliran kamu servis. Pilih arah.</p><div class="tiga">${[[-1, '← Kiri'], [0, 'Tengah'], [1, 'Kanan →']].map(([v, a]) => btn('pukul:' + v, a, 'k')).join('')}</div><div class="dua" style="margin-top:9px">${btn('henti', 'Berhenti', 'p')}${btn('smash', 'Smash ↓', 'k')}</div>`, { pukul: v => pukulBadm(+v), smash: () => pukulBadm(null, true), henti: () => tutupBadm('Kamu berhenti main.') }, { kelas: 'solat', kunci: true }); skorBadm();
+}
+const isyaratB = t => { const e = $('isyarat'); if (e) e.textContent = t; };
+const skorBadm = () => { const t = n_ => Array.from({ length: BD.BADM.mata }, (_, i) => `<i class="${i < n_ ? 'y' : ''}"></i>`).join(''), p = badm.p; $('skorB').innerHTML = `<span>Kamu ${t(p.saya)} ${p.saya}</span><span>${p.dia} ${t(p.dia)} ${badm.nama}</span>`; };
+function pukulBadm(arah, smash = false) {
+  if (!badm) return; const p = badm.p; if (arah === null) arah = p.di.dia > 0 ? -1 : p.di.dia < 0 ? 1 : Math.random() < .5 ? -1 : 1;   // butang smash: jauh dari lawan
+  if (smash && p.f === 'servis') return p.servis === 'saya' ? isyaratB('Servis dulu. Pilih kiri, tengah atau kanan.') : undefined; const h = BD.pukul(p, arah, smash); if (!h) return;
+  D.hayunBadm('saya', h === 'smash' || h === 'jaring'); if (h === 'awal') { bunyi('klik'); return isyaratB('Terlalu awal! Tunggu bulatan hijau.'); } bunyi(h === 'smash' ? 'naik' : 'lompat'); isyaratB({ servis: 'Servis!', ok: 'Bagus!', tepat: 'Tepat!', smash: 'SMASH!', jaring: 'Alamak, kena jaring!' }[h]);
+}
+function tikBadm(dt) {
+  const p = badm.p, r = BD.tik(p, dt), kini = BD.bolehPukul(p) && !p.kunci; if (kini !== badm.kini) { badm.kini = kini; if (kini) isyaratB('Pukul!'); } if (!r) return;
+  if (r === 'lawanPukul' || r === 'lawanSmash') { D.hayunBadm('dia', r === 'lawanSmash'); bunyi('klik'); if (r === 'lawanSmash') isyaratB(`${badm.nama} smash!`); else if (p.n < 4) isyaratB('Tunggu bulatan jadi hijau…'); }
+  else if (r === 'mataSaya' || r === 'mataDia') { const b = r === 'mataSaya'; bunyi(b ? 'syiling' : 'salah'); D.emosi(b ? 'gembira' : 'sedih'); D.emosiLawan(b ? 'sedih' : 'gembira'); skorBadm(); isyaratB(b ? 'Mata untuk kamu!' : p.u && p.u.jenis === 'jaring' ? `Kena jaring. Mata untuk ${badm.nama}.` : `Mata untuk ${badm.nama}.`); }
+  else if (r === 'sedia') { D.emosi('biasa'); D.emosiLawan('biasa'); isyaratB(p.servis === 'saya' ? 'Giliran kamu servis. Pilih arah.' : `${badm.nama} servis. Sedia…`); }
+  else if (r === 'tamat') tamatBadm();
+}
+function tutupBadm(teks) { badm = null; leretB = null; D.tamatAktiviti(); D.bingkai(0, 0); sorokHud(false); tutup(); if (teks) roti(teks); }
+function tamatBadm() {
+  const p = badm.p, nama = badm.nama, tahap = badm.tahap, h = BD.keputusan(p), a = p.saya, b = p.dia; tutupBadm(); const r = E.tamatBadminton(s, h, BD.BADM); if (h === 'menang') gembira(6); bunyi(h === 'menang' ? 'naik' : 'klik'); simpan(); segar(); tunjukMuka();
+  panel(h === 'menang' ? 'Kamu menang!' : 'Kalah kali ini', `${a} lawan ${b} dengan ${nama} · ${BD.TAHAP[tahap].nama}`, (r.hadiah ? `<div class="besar tambah">+${r.hadiah}</div><p>Duit poket daripada mak ayah sebab kamu aktif. Sihat +${r.sihat}.</p>` : '<div class="info">Duit poket hanya untuk perlawanan pertama setiap hari.</div>') + `<div class="info">${h === 'kalah' ? 'Tak apa. Bersalam dan cuba lagi. ' : tahap !== 'susah' ? 'Cuba tahap yang lebih susah pula. ' : ''}Badan berpeluh. Nanti jangan lupa mandi.</div><div class="dua">${btn('ok', 'Selesai', 'p')}${btn('lagi', 'Main lagi', 'k')}</div>`, { ok: () => { tutup(); terlepas(r.lepas); }, lagi: () => { terlepas(r.lepas); pBadminton(); } }, { kunci: true });
+}
+addEventListener('pointerdown', e => { if (badm && !e.target.closest('#panel')) leretB = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+addEventListener('pointermove', e => { if (!badm || !leretB || leretB.id !== e.pointerId) return; const x = e.clientX - leretB.x, y = e.clientY - leretB.y; if (Math.hypot(x, y) < 38) return; leretB = null; const a = Math.abs(x) < Math.abs(y) * .5 ? 0 : Math.sign(x); y > Math.abs(x) * .8 ? pukulBadm(a || null, true) : pukulBadm(a); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { leretB = null; });
+addEventListener('keydown', e => { if (!badm || e.repeat) return; const k = { ArrowLeft: -1, a: -1, ArrowUp: 0, w: 0, ArrowRight: 1, d: 1 }[e.key]; if (k !== undefined) { e.preventDefault(); pukulBadm(k); } else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); pukulBadm(null, true); } });
 function lompatBintang() {
   let i = 0; const S = E.SENAMAN.bintang; tutup(); D.mulaAktiviti('bintang'); sorokHud(true); D.bingkai(0, innerWidth < 720 ? .1 : .08);
   panel('Lompat bintang', 'Tekan butang setiap kali mendarat', `<div class="besar" id="kira">0 / ${S.kali}</div>${btn('lompat', 'Lompat!', 'k penuh')}`, { lompat: () => { if (i >= S.kali || !D.lompatBintang()) return; bunyi('lompat'); $('kira').textContent = `${++i} / ${S.kali}`; if (i === S.kali) setTimeout(() => { if (!sedang) return; D.tamatAktiviti(); D.bingkai(0, 0); sorokHud(false); tutup(); siapSenam('bintang'); }, 700); } }, { kelas: 'solat', kunci: true });
@@ -1089,11 +1125,11 @@ $('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclic
 
 function misi(senyap) {
   const M = F.senaraiMisi(s), siap = E.semakMisi(s, M); if (siap.length && !senyap) { bunyi('naik'); roti('Misi siap: ' + siap[siap.length - 1].nama, 'baik'); simpan(); }
-  const m = M[s.misi]; $('misi').hidden = !m; if (m) $('misiTeks').textContent = m.teks(s); if (tuju && tuju[0] === 'kawan') { const k = bersama && bersama.kawan(tuju[1]); if (!k || k.t === 'rumah' || (k.t === D.tempat && (k.t !== 'bandar' || Math.hypot(k.x - D.pos.x, k.z - D.pos.z) < 3))) tuju = null; else if (k.t !== 'bandar') tuju = [k.t]; } if (tuju && (D.tempat === tuju[0] || (tuju[0] === 'padang' && D.tempat === 'bandar' && Math.hypot(D.pos.x + 42, D.pos.z - 3.5) < 3.5) || (tuju[0] === 'taman' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.taman[0], D.pos.z - PETA.taman[1] - 2) < 5) || (tuju[0] === 'stesen' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.stesen[0], D.pos.z - PETA.stesen[1] - 3.5) < 5))) tuju = null; if (tuju) { $('misi').hidden = false; $('misiTeks').textContent = 'Ke ' + namaTuju(tuju[0]); } D.setSasaran(tuju || (m && !latihan ? m.ke(s) : null)); $('anak-panah').style.display = latihan && !tuju ? 'none' : ''; if (latihan && !tuju) { $('misi').hidden = false; $('misiTeks').textContent = teksLatihan(); }
+  const m = M[s.misi]; $('misi').hidden = !m; if (m) $('misiTeks').textContent = m.teks(s); if (tuju && tuju[0] === 'kawan') { const k = bersama && bersama.kawan(tuju[1]); if (!k || k.t === 'rumah' || (k.t === D.tempat && (k.t !== 'bandar' || Math.hypot(k.x - D.pos.x, k.z - D.pos.z) < 3))) tuju = null; else if (k.t !== 'bandar') tuju = [k.t]; } if (tuju && (D.tempat === tuju[0] || (tuju[0] === 'padang' && D.tempat === 'bandar' && Math.hypot(D.pos.x + 42, D.pos.z - 3.5) < 3.5) || (tuju[0] === 'badminton' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.badminton[0], D.pos.z - PETA.badminton[1] - 4.6) < 4) || (tuju[0] === 'taman' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.taman[0], D.pos.z - PETA.taman[1] - 2) < 5) || (tuju[0] === 'stesen' && D.tempat === 'bandar' && Math.hypot(D.pos.x - PETA.stesen[0], D.pos.z - PETA.stesen[1] - 3.5) < 5))) tuju = null; if (tuju) { $('misi').hidden = false; $('misiTeks').textContent = 'Ke ' + namaTuju(tuju[0]); } D.setSasaran(tuju || (m && !latihan ? m.ke(s) : null)); $('anak-panah').style.display = latihan && !tuju ? 'none' : ''; if (latihan && !tuju) { $('misi').hidden = false; $('misiTeks').textContent = teksLatihan(); }
   if (tugas && !tuju) { $('misi').hidden = false; $('misiTeks').textContent = tugas.teks; D.setSasaran(tugas.ke || null); $('anak-panah').style.display = ''; }
 }
 function kameraSeterusnya() { if (jeda || !sedang) return; bunyi('klik'); $('roti').innerHTML = ''; const v = D.tukarPandangan(); roti('Kamera: ' + v + (v === 'Depan' || v === 'Mata watak' ? '. Kiri dan kanan untuk pusing.' : '')); }
-const namaTuju = k => k === 'kawan' ? (bersama && tuju && bersama.kawan(tuju[1]) ? namaKawan(bersama.kawan(tuju[1])) : 'adik-beradik') : ({ stesen: 'Stesen Minyak', taman: 'Taman Permainan', padang: 'Padang', keretaku: 'kereta kamu' })[k] || NAMA[k];
+const namaTuju = k => k === 'kawan' ? (bersama && tuju && bersama.kawan(tuju[1]) ? namaKawan(bersama.kawan(tuju[1])) : 'adik-beradik') : ({ stesen: 'Stesen Minyak', taman: 'Taman Permainan', padang: 'Padang', badminton: 'Gelanggang Badminton', keretaku: 'kereta kamu' })[k] || NAMA[k];
 let tuju = null;   // destinasi pilihan dari peta; mengatasi anak panah misi sehingga sampai
 let tunaiLama = null, waktuLama = '';
 let gembiraHingga = 0;
@@ -1115,7 +1151,7 @@ function segar(paksa) {
   D.setWaktu(s.jam); if ($('lapis').hidden) misi();
 }
 const tiadaTua = () => E.tempatTua(s) !== 'parents' && s.rumah !== 'ibubapa' && (halang(s.tua.cara === 'pusat' ? 'Mak ayah di pusat jagaan, di Klinik.' : 'Mak ayah tinggal dengan kamu sekarang.'), true);
-const AKSI = { mandi: pMandi, sampah: kutipSampah, khidmat: pKhidmat, pesan: pMakan, syif: () => { if (D.tempat === 'sekolah' && F.praktikum(s)) return pPraktikum(); const k = H.kerjaDi(s, D.tempat); k ? pKerja(k) : halang(D.tempat === 'sekolah' && s.fasa === 'sekolah' ? 'Meja cikgu. Kamu masih pelajar.' : 'Tiada kerja untuk kamu di sini.'); }, rawat: pRawat, infaq: pInfaq, kahwin: pKahwin, taman: pTaman, senam: pSenam, anak: pAnak, papan: pPapan, keluarga: () => tiadaTua() || pKeluarga('parents'), sarapan: () => pKeluarga('hotel'), bakti: () => tiadaTua() || pBakti(), minyak: pMinyak, kedaiKereta: pKedaiKereta, kelas: pKelas, tuisyen: pTuisyen, ulangkaji: pUlangkaji, kuliah: pKuliah, periksa: pPeriksa, solat: pSolat, kedaiPet: pKedaiPet, jumpaPet: pJumpa, hadiahPet: pBakul, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
+const AKSI = { badminton: pBadminton, mandi: pMandi, sampah: kutipSampah, khidmat: pKhidmat, pesan: pMakan, syif: () => { if (D.tempat === 'sekolah' && F.praktikum(s)) return pPraktikum(); const k = H.kerjaDi(s, D.tempat); k ? pKerja(k) : halang(D.tempat === 'sekolah' && s.fasa === 'sekolah' ? 'Meja cikgu. Kamu masih pelajar.' : 'Tiada kerja untuk kamu di sini.'); }, rawat: pRawat, infaq: pInfaq, kahwin: pKahwin, taman: pTaman, senam: pSenam, anak: pAnak, papan: pPapan, keluarga: () => tiadaTua() || pKeluarga('parents'), sarapan: () => pKeluarga('hotel'), bakti: () => tiadaTua() || pBakti(), minyak: pMinyak, kedaiKereta: pKedaiKereta, kelas: pKelas, tuisyen: pTuisyen, ulangkaji: pUlangkaji, kuliah: pKuliah, periksa: pPeriksa, solat: pSolat, kedaiPet: pKedaiPet, jumpaPet: pJumpa, hadiahPet: pBakul, simpan: pSimpan, labur: pLabur, biaya: pBiaya, tidur: pTidur, dapur: pDapur, jenis: pRumah,
   almari: () => { const lama = s.watak; cipta(lama, { teks: 'Pakai', f: w => { s.watak = w; $('lapis').hidden = true; tutupKhas = null; jeda = false; D.setMod('main'); simpan(); } }, () => { D.setWatak(lama); D.setMod('main'); }); } };
 let pindahan = false, seragam = false;
 // Uniform sekolah semasa di sekolah (fasa pelajar sahaja)
@@ -1169,7 +1205,7 @@ function langkah(dt) {
     if (s.jam >= 21 && amaran !== s.hari) { amaran = s.hari; roti('Dah pukul 9 malam. Jom balik rumah.'); }
     if (s.jam >= E.JAM_TAMAT || s.sihat <= 0) return malam(D.tempat === E.tempatTidur(s));
   }
-  if (mainKini) tikMain(dt); if (bola) tikBola(dt); if (latihan && sedang && !jeda) tikLatihan(); if (tugas && sedang) tikTugas(dt); if (bersama && sedang) tikBersama(); if (sedang && !jeda && !pindahan) tikBaik();
+  if (mainKini) tikMain(dt); if (bola) tikBola(dt); if (badm) tikBadm(dt); if (latihan && sedang && !jeda) tikLatihan(); if (tugas && sedang) tikTugas(dt); if (bersama && sedang) tikBersama(); if (sedang && !jeda && !pindahan) tikBaik();
   if (sedang && !jeda) tikKereta();
   D.update(dt, sedang && !jeda && !pindahan);
   if (++bil % 6 === 0 && sedang) {
@@ -1179,7 +1215,7 @@ function langkah(dt) {
     const a = D.arahSasaran(); if (a !== null) $('anak-panah').style.transform = `rotate(${a}rad)`;
   }
 }
-function gelung(t) { requestAnimationFrame(gelung); const dt = (t - akhir) / 1000; akhir = t; if (document.hidden) return; langkah(Math.min(.05, dt)); if (!jeda || !sedang || mainKini || bola || bil % 2 === 0) D.render(); D.prestasi(dt); }
+function gelung(t) { requestAnimationFrame(gelung); const dt = (t - akhir) / 1000; akhir = t; if (document.hidden) return; langkah(Math.min(.05, dt)); if (!jeda || !sedang || mainKini || bola || badm || bil % 2 === 0) D.render(); D.prestasi(dt); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { lepas(); if (bersama) bersama.rehat(); if (sedang) simpan(true); if (ac) ac.suspend(); } else { if (ac && (!bisu || muzikOn)) ac.resume(); if (sedang) semakBantuan(); } });
 addEventListener('pagehide', () => { if (bersama) bersama.rehat(); if (sedang) simpan(true); });
 
@@ -1192,7 +1228,7 @@ FP.sediaAnak({ kunci: KUNCI, hantar: 'Urus duit', letak: '#fp-tempat', umurMaks:
   if (sedang) { const p = kini(); if ((p && p.id) !== (pemilik && pemilik.id) && p) roti(`Akaun dah sambung. Untuk main sebagai ${p.nama}, tekan masa di atas kanan dan pilih Simpan dan berhenti.`); return; }
   muatCalon();
 } });
-window.__uji = { get s() { return s; }, get bersama() { return bersama; }, get bola() { return bola; }, get D() { return D; }, langkah, NAMA };
+window.__uji = { get s() { return s; }, get bersama() { return bersama; }, get bola() { return bola; }, get badm() { return badm; }, get D() { return D; }, langkah, NAMA };
 </script>
 <link rel="stylesheet" href="../kembali.css"><script src="../kembali-app.js" defer></script>
 </body>
