@@ -1,5 +1,5 @@
 // node ujian/bandar-kota.test.mjs
-import assert from 'node:assert/strict'; import * as K from '../app/bandar-kota.js'; import * as BD from '../app/bandar-badminton.js?v=27'; import { ciptaBersama } from '../app/bandar-bersama.js?v=27';
+import assert from 'node:assert/strict'; import * as K from '../app/bandar-kota.js'; import * as BD from '../app/bandar-badminton.js?v=28'; import { ciptaBersama } from '../app/bandar-bersama.js?v=28';
 let jam = 1e12; const DB = {}, dengar = [], padan = (d, w) => w.every(([k, , v]) => d[k] === v), hebah = c => dengar.filter(q => q.c === c).forEach(q => q.f({ forEach: g => Object.values(DB[c] || {}).filter(d => padan(d, q.w)).forEach(d => g({ data: () => structuredClone(d) })) }));
 const fs = { doc: (d, c, i) => ({ c, i }), collection: (d, c) => c, where: (...a) => a, query: (c, ...w) => ({ c, w }), onSnapshot: (q, f) => { const o = { ...q, f }; dengar.push(o); hebah(q.c); return () => dengar.splice(dengar.indexOf(o), 1); }, setDoc: async (r, d) => { (DB[r.c] = DB[r.c] || {})[r.i] = structuredClone(d); hebah(r.c); }, getDocs: async q => ({ forEach: g => Object.values(DB[q.c] || {}).filter(d => padan(d, q.w)).forEach(d => g({ data: () => d })) }) }, FP = { fs, db: 0 };
 const main = (uid, id, x, bdr = 1) => { const q = { x, t: 'bandar', log: [] }, ambil = () => ({ nama: id + ' bin Penuh', w: '{}', t: q.t, x: q.x, z: 0, h: 0, g: 0 }), ubah = (j, k) => j !== 'data' && q.log.push(j + (k ? ':' + k.id : '')); q.b = K.gabung(ciptaBersama({ FP, uid, id, jam: () => jam, ambil, ubah })); q.b.kota = K.ciptaKota({ FP, uid, id, kumpulan: 'G_keluarga', bdr, kel: 'Hasn Ahmad', jam: () => jam, ambil, ubah }); return q; };
@@ -12,12 +12,10 @@ a.b.khas({ arah: [{ id: 1 }], balas: [], lapor: [2], buat: 3 }); a.b.khas({ kata
 a.b.khas({ main: { id: 'm1', lawan: 'k~V_c' } }, 'k~V_c'); await maju(800, S); assert(!DB.mle_bandar.U_a.main); assert.equal(c.b.kawan('k~U_a').main.id, 'm1');
 // bandar berlainan tidak nampak satu sama lain
 const e = main('W', 'e', 1, 2); await maju(800, [...S, e]); assert.equal(e.b.senarai().length, 0);
-// ibu bapa tutup kebenaran: dokumen dipadam, game berhenti dan tak tulis semula
+// dokumen dipadam (contoh: admin), game berhenti dan tak tulis semula
 delete DB.mle_kota.V_c; hebah('mle_kota'); await maju(1500, S); assert(c.log.includes('dibuang')); assert(!DB.mle_kota.V_c); assert(a.log.includes('keluar:k~V_c')); assert.deepEqual(a.b.senarai().map(k => k.id), ['a2']);
 // had dan pilih bandar
 const dok = (n, bdr, masa = jam) => Array.from({ length: n }, (_, i) => ({ on: 1, masa, bdr, owner_uid: 'X' + bdr + i, anak_id: 'z' })); assert.equal(K.pilihBandar(K.kira(dok(8, 1), 'k~q', jam)), 2); assert.equal(K.pilihBandar(K.kira(dok(7, 1), 'k~q', jam)), 1); assert.equal(K.pilihBandar(K.kira(dok(8, 1, jam - 2e5), 'k~q', jam)), 1); assert.equal(K.pilihBandar(K.kira([...dok(8, 1), ...dok(8, 2)], 'k~q', jam)), 3);
-// automatik terbuka, tutup hanya jika false
-for (const z of [undefined, null, {}, { b: false }, { a: true }]) assert(K.dibenarkan(z, 'a')); assert(!K.dibenarkan({ a: false }, 'a')); assert(K.dibenarkan({ a: false }, 'induk_ayah'));
 let n = 0; const stor = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = v; } }, pg = async () => (n++, { id: 'G_keluarga', bil: 4 }); await K.cariKumpulan('U', pg, { stor }); await K.cariKumpulan('U', pg, { stor }); assert.equal(n, 1); await K.cariKumpulan('U', pg, { stor, paksa: true }); assert.equal(n, 2);
 // Badminton dua peranti: skor mesti sama walaupun internet lambat dan umur berbeza
 let bn = 5; const r = () => (bn = (bn * 16807) % 2147483647) / 2147483647, L = { menang: 'kalah', kalah: 'menang' }; let mg = 0, rali = 0;

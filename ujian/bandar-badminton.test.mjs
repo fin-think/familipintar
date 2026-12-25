@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import * as M from '../app/bandar-badminton.js?v=27';
-import * as E from '../app/bandar-ekonomi.js?v=27';
+import * as M from '../app/bandar-badminton.js?v=28';
+import * as E from '../app/bandar-ekonomi.js?v=28';
 let bn = 7; const r = () => (bn = (bn * 16807) % 2147483647) / 2147483647, gauss = () => (r() + r() + r() + r() - 2) / .577 ;
 function main(umur, tahap, sd, smash = .15) {
   const p = M.baru(umur, tahap); let saat = 0, sasar = null;

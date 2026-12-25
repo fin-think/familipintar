@@ -2,16 +2,15 @@
  * Adik-beradik satu akaun kekal guna mle_bandar (bandar-bersama.js). Fail ini tambah saluran kedua:
  *   mle_kota/{uid}_{anak} = { kumpulan, bdr, owner_uid, anak_id, kel, nama, w, fs, t, x, z, ... }
  * Kumpulan = buatapa_kumpulan/{induk teratas}_keluarga, dikira oleh Cloud Function bahiKeluarga (sama dengan BAHI).
- * Automatik terbuka untuk semua ahli. Boleh ditutup bagi seorang pemain: mynasab_users/{uid}.mle_izin = { [pemain]: false }.
+ * Automatik untuk semua ahli: jemputan dan Salam Paut myNasab ialah tapisannya.
  * Arahan, laporan dan upah tidak pernah dihantar ke saluran ini.
  */
-import { ciptaBersama } from './bandar-bersama.js?v=27';
+import { ciptaBersama } from './bandar-bersama.js?v=28';
 export const HAD = 8, SEGAR = 90000, SIMPAN = 12 * 36e5, SENDIRI = 36e5, AWAL = 'k~';
 const PERIBADI = ['arah', 'balas', 'lapor', 'buat'];
 export const satuNama = t => String(t || '').trim().split(/\s+/)[0].slice(0, 14);
 export const idKota = (uid, anak) => AWAL + uid + '_' + anak;
 export const orangKota = i => String(i).startsWith(AWAL);
-export const dibenarkan = (izin, pemain) => !(izin && typeof izin === 'object' && izin[pemain] === false);
 
 export async function cariKumpulan(uid, panggil, { kini = Date.now(), stor = globalThis.localStorage, paksa = false } = {}) {
   const K = 'mle_kump_' + uid; if (!paksa) try { const d = JSON.parse(stor.getItem(K)); if (d && d.id && kini - d.t < (d.bil > 1 ? SIMPAN : SENDIRI)) return d; } catch (e) { /* tiada simpanan */ }
