@@ -339,6 +339,8 @@
     var app = A.initializeApp(CFG), auth = Au.getAuth(app);
     FP.db = Fs.getFirestore(app); FP.fs = Fs;
     var log = function (e, p) { return Au.signInWithEmailAndPassword(auth, e, p); };
+    // Sahkan semula kata laluan akaun yang sedang log masuk (contoh: sebelum masuk sebagai Ayah/Ibu)
+    FP.sahkanLaluan = function (p) { var k = auth.currentUser; return k && k.email ? Au.reauthenticateWithCredential(k, Au.EmailAuthProvider.credential(k.email, p)) : Promise.reject({ code: 'tiada-akaun' }); };
     paparLogMasuk(log);
     Au.onAuthStateChanged(auth, async function (u) {
       FP.user = u || null;

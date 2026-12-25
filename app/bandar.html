@@ -186,7 +186,7 @@ body.pandu .kekunci{display:none}
 <div id="roti" aria-live="polite"></div>
 <div id="tirai"></div>
 
-<script src="../fpapp.js?v=5"></script>
+<script src="../fpapp.js?v=6"></script>
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
@@ -1173,7 +1173,18 @@ function watakBaru(p, lama) {
   $('mula').hidden = true; document.body.classList.add('main'); D.keMula();
   cipta(lama || watakLama || p && p.induk && { ...WATAK_LALAI[j], nama: KL.INDUK[p.induk].nama, ...(j === 'P' ? { baju: '#8a4f9e', warnaKepala: '#f4f4f0' } : { gaya: 'melayu', kepala: 'kopiah', baju: '#2f6fde' }) } || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(F.mulaHidup(w, p && p.umur), p); D.masuk('parents'); simpan(true); s.induk ? pSelamatInduk() : pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
 }
-$('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); };
+$('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; const f = () => c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); c.p && c.p.induk ? sahkanInduk(c.p, f) : f(); };
+// Ayah/Ibu: minta kata laluan akaun supaya anak tak boleh masuk sebagai ibu bapa. "Ingat" disimpan pada peranti ini sahaja
+const kunciIngat = p => 'fp_bandar_induk_' + p.uid;
+function sahkanInduk(p, terus) {
+  try { if (localStorage.getItem(kunciIngat(p)) === '1') return terus(); } catch (e) {}
+  $('mula').hidden = true; let sibuk = false; const balik = () => { $('mula').hidden = false; };
+  panel(`Masuk sebagai ${KL.INDUK[p.induk].nama}`, 'Untuk ibu bapa sahaja', `<label class="t" for="laluan">Kata laluan akaun Famili Pintar</label><input id="laluan" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;padding:8px 14px;font:inherit;font-size:18px;border:2px solid var(--garis);border-radius:12px;background:#fff;color:inherit"><p id="silapL" role="alert" style="color:#b3341f;font-weight:700;min-height:22px;margin:6px 0 4px"></p><label style="display:flex;gap:10px;align-items:center;font-size:15.5px;margin-bottom:12px"><input type="checkbox" id="ingatL" style="width:22px;height:22px;flex:none">Ingat di peranti ini</label>${btn('masuk', 'Masuk', 'k penuh')}<div class="info">Tanda "Ingat" di telefon sendiri sahaja, bukan di peranti anak.</div>`, { masuk: async () => {
+    const v = $('laluan').value; if (sibuk) return; if (!v) { $('silapL').textContent = 'Isi kata laluan dulu.'; return; } sibuk = true; $('silapL').textContent = 'Menyemak…';
+    try { await FP.sahkanLaluan(v); } catch (e) { sibuk = false; const k = String(e && e.code || ''), el = $('silapL'); if (el) el.textContent = /too-many/.test(k) ? 'Terlalu banyak cubaan. Cuba lagi nanti.' : /network/.test(k) ? 'Tiada internet. Cuba lagi.' : /wrong|invalid|credential/.test(k) ? 'Kata laluan salah.' : 'Belum dapat disemak. Cuba lagi.'; bunyi('salah'); return; }
+    if ($('lapis').hidden || !$('laluan')) return; if ($('ingatL').checked) try { localStorage.setItem(kunciIngat(p), '1'); } catch (e) {} tutupKhas = null; tutup(); terus(); } }, { tutup: balik });
+  $('laluan').onkeydown = e => { if (e.key === 'Enter') $('isi').querySelector('[data-a=masuk]').click(); }; $('laluan').focus();
+}
 $('btnSemula').onclick = () => { if (confirm('Mula semula dari Form 5? Permainan sekarang akan diganti.')) watakBaru(calon.p); };
 $('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = () => s.induk ? pArahan() : pMisi(); $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('btnKeluar').onclick = pKeluar; $('btnCakap').onclick = pCakap; $('btnKawan').onclick = () => { segarKawan.c = ''; pKawan(); }; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
 
