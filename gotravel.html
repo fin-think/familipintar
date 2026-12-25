@@ -432,6 +432,7 @@
           <div style="text-align:center; padding:15px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#94a3b8; font-size:0.85rem;">Memuatkan senarai pelan...</div>
         </div>
         <div id="bar-pelan" style="margin-top:12px;"></div>
+        <div id="kos-sebenar"></div>
         <div id="dikongsi-bahagian"></div>
       </div>
   </div>
@@ -538,7 +539,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, arrayUnion, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, arrayUnion, writeBatch, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { tentukanKumpulan } from "./kumpulan.js?v=3";
 
     const firebaseConfig = {
@@ -1227,6 +1228,7 @@ window.mulaEdit = () => { if (!currentTripId) return; setMod(false); AS.sedia(ku
 window.selesaiEdit = async () => { try { await AS.siram(); } catch (e) {} setMod(true); showToast('✅ Pelan disimpan'); };
 const butangBar = (bg, label, fn, flex) => `<button onclick="${fn}" style="flex:${flex || 1}; background:${bg}; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:800; font-size:0.85rem; cursor:pointer;">${label}</button>`;
 window.renderBarPelan = () => {
+    renderKosSebenar();
     const el = document.getElementById('bar-pelan'); if (!el) return;
     const t = senaraiPelanTersimpan.find(x => x.id === currentTripId);
     if (!t) { el.innerHTML = `<div style="background:#fffbeb;border:1px dashed #fcd34d;border-radius:12px;padding:10px 12px;font-size:0.82rem;font-weight:700;color:#92400e;">Pelan baharu. Isi nama dan tarikh berlepas di bawah, ia akan disimpan automatik.</div>`; return; }
@@ -1235,6 +1237,106 @@ window.renderBarPelan = () => {
     const btnP = t.published ? butangBar('#10b981', 'Preview & Cetak', `bukaPreview('${t.id}')`, 1.4) : butangBar('#f59e0b', 'Jana & Kongsi (1 Kredit)', `janaDanKongsi('${t.id}')`, 1.6);
     el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><div style="font-weight:800;color:#1e293b;">${escH(t.title)}</div><span style="font-size:0.7rem;font-weight:800;padding:3px 9px;border-radius:99px;background:${modLihat ? '#e0f2fe' : '#dcfce7'};color:${modLihat ? '#0369a1' : '#166534'};">${modLihat ? 'MOD LIHAT' : 'MOD EDIT'}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;">${btnEdit}${btnJ}${btnP}</div>`;
 };
+
+// ---- PADAM PELAN YANG SUDAH TAMAT ----
+const hariIniLokal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const tamatTrip = (t) => (t.date_back && t.date_back >= t.date_go) ? t.date_back : t.date_go;
+const fasaTrip = (t, kini = hariIniLokal()) => !t.date_go ? 'akan' : kini > tamatTrip(t) ? 'lepas' : kini >= t.date_go ? 'kini' : 'akan';
+window.padamPelan = async (id) => {
+    const t = senaraiPelanTersimpan.find(x => x.id === id); if (!t || fasaTrip(t) !== 'lepas') return;
+    if (!confirm(`Padam pelan "${t.title}"?\n\nPelan, jadual dan perbandingan kos trip ini dipadam terus dan tidak boleh dikembalikan.${t.published ? ' Keluarga yang menerima pelan ini juga tidak dapat melihatnya lagi.' : ''}\n\nRekod belanja dalam ourMoney tidak dipadam.`)) return;
+    try {
+        if (id === currentTripId) { AS.sedia(kunciTrip()); setMod(true); }   // elak simpan automatik menulis semula pelan yang dipadam
+        await deleteDoc(doc(db, "jombercuti_trips", id));
+        senaraiPelanTersimpan = senaraiPelanTersimpan.filter(x => x.id !== id);
+        if (id === currentTripId) {
+            currentTripId = null;
+            const lain = pelanBelahIni();
+            if (lain.length) window.pilihPelan(lain[0].id); else window.buatPelanBaru();
+        } else renderSenaraiPelan();
+        showToast('Pelan dipadam');
+    } catch (e) { console.error('Padam pelan:', e); alert('Gagal memadam pelan. Semak sambungan internet dan cuba lagi.'); }
+};
+
+// ---- KOS SEBENAR (ourMoney) LAWAN BAJET ----
+// Belanja = rekod Duit Keluar dalam ourMoney pada tarikh trip. Bukan belanja: simpanan, pindahan, haji, amanah, infaq.
+// Bil rumah tidak dikira melainkan ditanda. Pilihan pengguna disimpan dalam pelan: kos_masuk / kos_keluar = [id transaksi].
+const KOS = { rekod: null, uid: null, muat: false, ralat: false, buka: '', simpan: false };
+const KAT_BIL = ['Rumah / Sewa', 'Bil Utiliti', 'Yuran / Kos Pendidikan', 'Belanja Sekolah Harian', 'Ansuran Pinjaman', 'Insurans / Takaful'];
+const RX_INAP = /hotel|homestay|resort|chalet|airbnb|agoda|booking|penginapan|\binap|\bbilik\b/i;
+const RX_GERAK = /tiket|flight|airasia|penerbangan|kapal|\bferi\b|ferry|\bbas\b|\bets\b|\bktm\b|kereta ?api|\btren\b|\btrain\b|\bgrab\b|teksi|taxi|petrol|minyak kereta|\btol\b|parking|sewa kereta|touch ?n ?go/i;
+const belanjaSebenar = (x) => x.type === 'outflow' && !(x.is_saving || x.goal_id || x.trip_id || x.haji || x.amanah || x.infaq || x.pindahan_tunai || x.pindahan_akaun || x.pindahan_simpanan || x.pelarasan || x.fp_arah);
+const kumpulanKos = (x) => { const n = x.note || ''; return RX_INAP.test(n) ? 'inap' : (['Kereta / Petrol', 'Tol & Parking'].includes(x.category) || RX_GERAK.test(n)) ? 'gerak' : 'lain'; };
+function kiraKos(t, rekod, kini = hariIniLokal()) {
+    const masuk = new Set(t.kos_masuk || []), keluar = new Set(t.kos_keluar || []), go = t.date_go, balik = tamatTrip(t);
+    const had = new Date(Date.parse(go + 'T00:00:00Z') - 180 * 864e5).toISOString().slice(0, 10);
+    const dalam = [], awal = [], jum = { inap: 0, gerak: 0, lain: 0 };
+    rekod.filter(belanjaSebenar).forEach(x => {
+        const g = kumpulanKos(x);
+        if (x.date >= go && x.date <= balik) {
+            const kira = masuk.has(x.id) || (!keluar.has(x.id) && (g === 'inap' || !KAT_BIL.includes(x.category)));
+            dalam.push({ ...x, g, kira });
+        } else if (masuk.has(x.id) || (x.date >= had && x.date < go && (x.category === 'Lain-lain' || RX_INAP.test(x.note || '') || (RX_GERAK.test(x.note || '') && !/petrol|minyak|\btol\b|parking/i.test(x.note || ''))))) awal.push({ ...x, g, kira: masuk.has(x.id) });
+    });
+    [...dalam, ...awal].filter(x => x.kira).forEach(x => { jum[x.g] += Number(x.amount) || 0; });
+    const ikut = (a, b) => String(b.date).localeCompare(String(a.date)) || (b.created_at || 0) - (a.created_at || 0);
+    dalam.sort(ikut); awal.sort(ikut);
+    const n = (v) => parseFloat(v) || 0;
+    const bajet = {
+        inap: (t.accommodation || []).reduce((p, a) => p + n(a.cost) * (parseInt(a.nights) || 0), 0),
+        gerak: (t.transportation || []).reduce((p, a) => p + n(a.cost), 0),
+        lain: (t.miscellaneous || []).reduce((p, a) => p + n(a.cost), 0)
+    };
+    const sebenar = jum.inap + jum.gerak + jum.lain, jumBajet = n(t.total_budget), fasa = fasaTrip(t, kini);
+    const hariLagi = fasa === 'kini' ? Math.round((Date.parse(balik) - Date.parse(kini)) / 864e5) + 1 : 0;
+    return { dalam, awal, jum, bajet, sebenar, jumBajet, beza: jumBajet - sebenar, fasa, hariLagi };
+}
+async function muatRekodKos(paksa) {
+    if (!currentUser || KOS.muat || (!paksa && KOS.uid === currentUser.uid && (KOS.rekod || KOS.ralat))) return;
+    KOS.muat = true; KOS.ralat = false; KOS.uid = currentUser.uid;
+    try { KOS.rekod = (await getDocs(query(collection(db, "ourmoney_transactions"), where("owner_uid", "==", currentUser.uid)))).docs.map(d => ({ ...d.data(), id: d.id })); }
+    catch (e) { console.error('Kos sebenar:', e); KOS.ralat = true; }
+    KOS.muat = false; renderKosSebenar();
+}
+window.muatSemulaKos = () => { KOS.rekod = null; muatRekodKos(true); renderKosSebenar(); };
+window.bukaKos = (b) => { KOS.buka = KOS.buka === b ? '' : b; renderKosSebenar(); };
+window.tandaKos = async (idTx, kira) => {
+    const t = senaraiPelanTersimpan.find(x => x.id === currentTripId); if (!t || KOS.simpan) { renderKosSebenar(); return; }
+    const lama = { kos_masuk: t.kos_masuk || [], kos_keluar: t.kos_keluar || [] };
+    const baru = { kos_masuk: lama.kos_masuk.filter(x => x !== idTx), kos_keluar: lama.kos_keluar.filter(x => x !== idTx) };
+    baru[kira ? 'kos_masuk' : 'kos_keluar'].push(idTx);
+    Object.assign(t, baru); KOS.simpan = true; renderKosSebenar();
+    try { await updateDoc(doc(db, "jombercuti_trips", t.id), baru); }
+    catch (e) { console.error('Tanda kos:', e); Object.assign(t, lama); showToast('Gagal simpan pilihan. Cuba lagi.'); }
+    KOS.simpan = false; renderKosSebenar();
+};
+function renderKosSebenar() {
+    const el = document.getElementById('kos-sebenar'); if (!el) return;
+    const t = senaraiPelanTersimpan.find(x => x.id === currentTripId);
+    if (!t || !t.date_go) { el.innerHTML = ''; return; }
+    const kotak = (isi) => `<div style="margin-top:14px;border:1px solid #cbd5e1;border-radius:14px;padding:14px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div style="font-weight:800;color:#1e293b;">Kos sebenar vs bajet</div><button onclick="muatSemulaKos()" style="background:none;border:none;color:#0369a1;font-weight:800;font-size:0.78rem;cursor:pointer;padding:6px;">Muat semula</button></div>${isi}</div>`;
+    if (KOS.ralat) { el.innerHTML = kotak('<p style="font-size:0.82rem;color:#b91c1c;margin-top:6px;">Rekod ourMoney tidak dapat dimuatkan. Tekan Muat semula.</p>'); return; }
+    if (!KOS.rekod) { el.innerHTML = kotak('<p style="font-size:0.82rem;color:#64748b;margin-top:6px;">Memuatkan rekod ourMoney...</p>'); muatRekodKos(); return; }
+    const k = kiraKos(t, KOS.rekod), lebih = k.beza < -0.005, ada = k.jumBajet > 0;
+    const warna = lebih ? '#b91c1c' : '#047857', pct = ada ? Math.min(100, k.sebenar / k.jumBajet * 100) : 0;
+    const status = !ada ? 'Isi anggaran kos dalam pelan untuk banding dengan belanja sebenar.'
+        : lebih ? `Lebih bajet ${rm(-k.beza)}`
+        : k.fasa === 'lepas' ? `Bawah bajet ${rm(k.beza)}` : `Baki bajet ${rm(k.beza)}`;
+    const nota = k.fasa === 'kini' ? (k.hariLagi + ' hari lagi termasuk hari ini' + (ada && k.beza > 0 ? `, lebih kurang ${rm(k.beza / k.hariLagi)} sehari` : ''))
+        : k.fasa === 'akan' ? 'Trip belum bermula. Belanja dikira automatik mulai tarikh pergi.' : 'Trip sudah selesai.';
+    const barisG = [['Penginapan', 'inap'], ['Pengangkutan', 'gerak'], ['Makan & lain-lain', 'lain']].map(([n, g]) => `<tr><td style="padding:6px 0;color:#475569;">${n}</td><td style="text-align:right;color:#64748b;">${rm(k.bajet[g])}</td><td style="text-align:right;font-weight:800;color:${ada && k.jum[g] > k.bajet[g] + 0.005 ? '#b91c1c' : '#1e293b'};">${rm(k.jum[g])}</td></tr>`).join('');
+    const barisTx = (x) => `<label style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f1f5f9;cursor:pointer;"><input type="checkbox" ${x.kira ? 'checked' : ''} ${KOS.simpan ? 'disabled' : ''} onchange="tandaKos('${escH(x.id)}', this.checked)" style="width:20px;height:20px;flex:none;"><span style="flex:1;min-width:0;"><span style="display:block;font-size:0.84rem;font-weight:700;color:#1e293b;overflow-wrap:anywhere;">${escH(x.note || x.category)}</span><span style="font-size:0.72rem;color:#64748b;">${escH(String(x.date).split('-').reverse().join('/'))} · ${escH(x.category)}</span></span><span style="font-size:0.84rem;font-weight:800;color:${x.kira ? '#1e293b' : '#94a3b8'};white-space:nowrap;">${rm(x.amount)}</span></label>`;
+    const lipat = (kunci, tajuk, senarai, kosong, ket) => `<button onclick="bukaKos('${kunci}')" aria-expanded="${KOS.buka === kunci}" style="width:100%;margin-top:8px;display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-weight:800;font-size:0.82rem;color:#334155;cursor:pointer;text-align:left;"><span>${tajuk}</span><span>${KOS.buka === kunci ? '▲' : '▼'}</span></button>` + (KOS.buka === kunci ? `<div style="padding:6px 4px 0;"><p style="font-size:0.75rem;color:#64748b;line-height:1.45;margin-bottom:4px;">${ket}</p>${senarai.length ? senarai.map(barisTx).join('') : `<p style="font-size:0.82rem;color:#64748b;padding:6px 0;">${kosong}</p>`}</div>` : '');
+    el.innerHTML = kotak(`
+        <div style="font-size:1.25rem;font-weight:800;color:${ada ? warna : '#475569'};margin-top:6px;${ada ? '' : 'font-size:0.88rem;'}">${status}</div>
+        <div style="font-size:0.78rem;color:#64748b;">${nota}</div>
+        ${ada ? `<div style="height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0 4px;"><div style="height:100%;width:${pct}%;background:${warna};"></div></div>` : ''}
+        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:6px;"><thead><tr style="color:#64748b;font-size:0.72rem;"><th></th><th style="text-align:right;">Bajet</th><th style="text-align:right;">Sebenar</th></tr></thead><tbody>${barisG}<tr style="border-top:2px solid #e2e8f0;font-weight:800;"><td style="padding:8px 0;">Jumlah</td><td style="text-align:right;">${rm(k.jumBajet)}</td><td style="text-align:right;color:${ada ? warna : '#1e293b'};">${rm(k.sebenar)}</td></tr></tbody></table>
+        ${k.fasa === 'akan' ? '' : lipat('dalam', `Belanja semasa trip (${k.dalam.filter(x => x.kira).length}/${k.dalam.length})`, k.dalam, 'Belum ada rekod Duit Keluar dalam ourMoney pada tarikh trip ini.', 'Buang tanda pada belanja yang bukan untuk trip. Bil rumah seperti sewa, utiliti dan ansuran tidak ditanda pada asalnya.')}
+        ${lipat('awal', `Dibayar sebelum trip (${k.awal.filter(x => x.kira).length} dipilih)`, k.awal, 'Tiada rekod tiket, hotel atau Lain-lain dalam 6 bulan sebelum trip.', 'Tanda tiket, hotel atau tempahan yang sudah dibayar supaya dikira dalam kos trip.')}
+        <a href="ourmoney.html" style="display:block;text-align:center;margin-top:10px;color:#0369a1;font-weight:800;font-size:0.82rem;">Rekod belanja di ourMoney</a>`);
+}
+window.addEventListener('pageshow', (e) => { if (e.persisted) window.muatSemulaKos(); });   // kembali dari ourMoney
 
 // Bahagian "Dikongsi dengan saya" - hanya dalam belah Keluarga Saya
 const htmlDikongsi = () => {
@@ -1266,11 +1368,13 @@ window.renderSenaraiPelan = () => {
         renderBarPelan(); isiDikongsi(); return;
     }
     bekas.innerHTML = label + senarai.map(t => {
-        const aktif = t.id === currentTripId;
+        const aktif = t.id === currentTripId, fasa = fasaTrip(t);
+        const tanda = fasa === 'lepas' ? ' <span style="font-size:0.65rem;background:#f1f5f9;color:#475569;padding:1px 6px;border-radius:6px;">Selesai</span>' : fasa === 'kini' ? ' <span style="font-size:0.65rem;background:#ffedd5;color:#9a3412;padding:1px 6px;border-radius:6px;">Sedang travel</span>' : '';
+        const btnPadam = fasa === 'lepas' ? `<button onclick="event.stopPropagation(); padamPelan('${t.id}')" aria-label="Padam pelan ${escH(t.title)}" style="flex:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;font-size:0.75rem;font-weight:800;cursor:pointer;">Padam</button>` : '';
         return `<div onclick="pilihPelan('${t.id}')" style="cursor:pointer;border:2px solid ${aktif ? '#3b82f6' : '#e2e8f0'};background:${aktif ? '#eff6ff' : '#fff'};border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div style="min-width:0;"><div style="font-weight:800;color:#1e293b;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escH(t.title)}${t.published ? ' <span style="font-size:0.65rem;background:#d1fae5;color:#047857;padding:1px 6px;border-radius:6px;">dikongsi</span>' : ''}</div>
+            <div style="min-width:0;"><div style="font-weight:800;color:#1e293b;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escH(t.title)}${t.published ? ' <span style="font-size:0.65rem;background:#d1fae5;color:#047857;padding:1px 6px;border-radius:6px;">dikongsi</span>' : ''}${tanda}</div>
             <div style="font-size:0.72rem;color:#64748b;">${escH(t.destination || '-')} &nbsp;|&nbsp; ${escH(t.date_go || '-')}</div></div>
-            <div style="font-weight:800;color:#0f766e;font-size:0.85rem;white-space:nowrap;">${rm(t.total_budget)}</div></div>`;
+            <div style="font-weight:800;color:#0f766e;font-size:0.85rem;white-space:nowrap;">${rm(t.total_budget)}</div>${btnPadam}</div>`;
     }).join('');
     renderBarPelan(); isiDikongsi();
 };
@@ -1696,6 +1800,6 @@ window.binaPaparanCetak = (trip, itinList) => {
 };
   
 </script>
-<script src="cara-guna.js?v=6" data-app="gotravel" defer></script>
+<script src="cara-guna.js?v=8" data-app="gotravel" defer></script>
 </body>
 </html>

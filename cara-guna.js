@@ -27,6 +27,8 @@
         ['Masukkan kos', 'Isi <b>Pengangkutan / Tiket</b>, <b>Penginapan</b> dan <b>Makan & Lain-lain</b>. Jumlah dan simpanan bulanan dikira sendiri.'],
         ['Jadual itinerari', 'Tekan <b>Edit Jadual</b> untuk susun aktiviti setiap hari.'],
         ['Simpan duit', 'Dalam OurMoney, rekod Duit Keluar dan pilih pelan percutian ini dalam Kategori. Kemajuan simpanan dikemas kini.'],
+        ['Kos sebenar', 'Semasa trip, rekod belanja seperti biasa di <b>ourMoney</b>. Kad <b>Kos sebenar vs bajet</b> mengira sendiri sama ada anda lebih atau bawah bajet. Tanda juga tiket dan hotel yang dibayar sebelum trip.'],
+        ['Padam trip lama', 'Trip yang sudah tamat ada butang <b>Padam</b>. Rekod belanja di ourMoney tidak dipadam.'],
         ['Peringatan', 'Anda dan ahli rombongan yang ada akaun FP menerima notifikasi 7, 3 dan 1 hari sebelum bertolak.']
       ]
     },
