@@ -3,7 +3,7 @@
  * Duit, kerja dan hari kekal masing-masing; yang dikongsi hanya tempat berdiri, ayat siap dan pilihan sepakan penalti.
  * Tiada chat bebas: ayat dihantar sebagai nombor dalam senarai AYAT.
  */
-export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!'];
+export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!', 'Bagus, teruskan!', 'Bangga dengan kamu!', 'Hati-hati ya!', 'Dah makan belum?'];
 const DEKAT = 900, JAUH = 4000, DENYUT = 20000, HILANG = 50000, SELA = 250;   // milisaat
 
 // ambil() -> keadaan anak ini sekarang; ubah(jenis, kawan) dipanggil bila ada yang masuk, keluar, atau hantar ayat
@@ -25,7 +25,7 @@ export function ciptaBersama({ FP, uid, id, ambil, ubah = () => {}, jam = Date.n
   try { henti = fs.onSnapshot(fs.query(fs.collection(FP.db, 'mle_bandar'), fs.where('owner_uid', '==', uid)), q => { const a = []; q.forEach(d => a.push(d.data())); terima(a); }, e => { ralat = e.code || 'ralat'; console.warn('Main bersama', e.message); ubah('data'); }); } catch (e) { ralat = 'ralat'; console.warn('Main bersama', e.message); }
   function tulis(d) { sibuk = true; masa = jam(); return Promise.resolve(fs.setDoc(ref, { ...d, owner_uid: uid, anak_id: id, masa })).catch(e => { ralat = e.code || 'ralat'; console.warn('Main bersama', e.message); }).finally(() => { sibuk = false; }); }
   return {
-    senarai, get ralat() { return ralat; }, kawan: i => { const k = kawan.get(i); return adaHidup(k) ? k : null; },
+    senarai, semua: () => [...kawan.values()], get ralat() { return ralat; }, kawan: i => { const k = kawan.get(i); return adaHidup(k) ? k : null; },
     // Data khas (ayat, penalti) dihantar serta-merta dan kekal dalam dokumen sehingga ditukar
     khas(o) { khas = { ...khas, ...o }; kotor = true; },
     tik() {

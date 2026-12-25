@@ -218,6 +218,8 @@
     var o = FP.opt || {}, min = o.umurMin || 0, maks = o.umurMaks || 21;
     return FP.anak().filter(function (a) { return !a.dob || (a.umur >= min && a.umur < maks); });
   };
+  // Pilihan tambahan dalam pemilih selain anak, contoh Ayah/Ibu: FP.sediaAnak({ ..., tambah: [{ id, nama, nota }] })
+  function semuaPilih() { return FP.anakBawah().concat((FP.opt && FP.opt.tambah) || []); }
   function lingkungan() {
     var o = FP.opt || {}, min = o.umurMin || 0, maks = o.umurMaks || 21;
     return min ? ('umur ' + min + ' hingga ' + (maks - 1) + ' tahun') : ('bawah ' + maks + ' tahun');
@@ -233,6 +235,7 @@
         'Tiada anak ' + lingkungan() + ' dalam myNasab. App ini sesuai untuk anak ' + lingkungan() + '; tambah atau semak tarikh lahir anak di myNasab untuk menyimpan keputusan.';
       FP.maklumat(h); return;
     }
+    if (a.nota) { FP.maklumat(a.nota); return; }
     var t = (FP.rekod && FP.rekod.tahap) || {}, ks = Object.keys(t);
     if (!ks.length) { FP.maklumat('Belum ada rekod untuk <b>' + esc(a.nama) + '</b>. Keputusan disimpan automatik selepas selesai.'); return; }
     ks.sort(function (x, y) { return String(t[x].label || x).localeCompare(String(t[y].label || y)); });
@@ -244,7 +247,7 @@
   }
 
   async function pilihAnak(id) {
-    var a = FP.anakBawah().filter(function (x) { return x.id === id; })[0] || null;
+    var a = semuaPilih().filter(function (x) { return x.id === id; })[0] || null;
     FP.anakDipilih = a;
     FP.rekod = null;
     try { localStorage.setItem(kunciPilih(), a ? a.id : ''); } catch (e) {}
@@ -317,9 +320,9 @@
     s.style.display = '';
     s.className = 'fp-peranan';
     if (!ada.length) { s.innerHTML = ''; s.style.display = 'none'; return; }
-    s.innerHTML = '<label style="font-weight:700;margin-right:6px" for="fp-anak">Anak:</label>' +
-      '<select id="fp-anak"><option value="">-- Pilih anak --</option>' +
-      ada.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nama || 'Anak') + (a.dob ? ' (' + a.umur + ' thn)' : '') + '</option>'; }).join('') +
+    s.innerHTML = '<label style="font-weight:700;margin-right:6px" for="fp-anak">' + (FP.opt.tambah ? 'Pemain:' : 'Anak:') + '</label>' +
+      '<select id="fp-anak"><option value="">' + (FP.opt.tambah ? '-- Siapa main? --' : '-- Pilih anak --') + '</option>' +
+      semuaPilih().map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nama || 'Anak') + (a.dob ? ' (' + a.umur + ' thn)' : '') + '</option>'; }).join('') +
       '</select>';
     document.getElementById('fp-anak').onchange = function (ev) { pilihAnak(ev.target.value); };
   }
@@ -350,7 +353,7 @@
       paparPemilihAnak();
       var ada = FP.anakBawah(), ingat = '';
       try { ingat = localStorage.getItem(kunciPilih()) || ''; } catch (e) {}
-      var pilih = ada.filter(function (a) { return a.id === ingat; })[0] || (ada.length === 1 ? ada[0] : null);
+      var pilih = semuaPilih().filter(function (a) { return a.id === ingat; })[0] || (ada.length === 1 ? ada[0] : null);
       var sel = document.getElementById('fp-anak');
       if (pilih) { if (sel) sel.value = pilih.id; await pilihAnak(pilih.id); } else { paparRekod(); }
     });
