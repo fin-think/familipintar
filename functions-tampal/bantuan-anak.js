@@ -1,5 +1,5 @@
 // =====================================================================
-// myLifeEdu: BANTUAN PARENTS GUNA KREDIT FP (1 kredit = RM1,000 dalam game)
+// myWay: BANTUAN PARENTS GUNA KREDIT FP (1 kredit = RM1,000 dalam game)
 // TAMPAL di HUJUNG functions/index.js (guna db, admin, functions dan hantarKeSemuaPeranti sedia ada).
 // Panggilan: httpsCallable(fns, 'bantuanAnak')({ tindakan, ... })
 //   minta { anak, hidup, pintu, kredit }        anak minta; satu permintaan bagi setiap pintu dalam satu kehidupan
@@ -41,7 +41,7 @@ exports.bantuanAnak = functions
                 if (x.minta[d.pintu]) throw baRalat('already-exists', 'Kamu dah minta bantuan untuk ini. Tunggu jawapan.');
                 t.set(ref, { owner_uid: uid, anak_id: anak, anak_nama: nama, hidup, kemaskini: kini, guna: lama.guna || [], minta: { ...x.minta, [d.pintu]: { kredit, status: 'tunggu', masa: kini } } });
             });
-            await baNotis(uid, `mle_${anak}_${hidup}_${d.pintu}`, `${nama} minta bantuan dalam myLifeEdu`, `Untuk ${P[0]}: ${kredit} kredit (RM${(kredit * BA_RM).toLocaleString('en-US')} dalam game). Buka myKids untuk jawab.`, kini);
+            await baNotis(uid, `mle_${anak}_${hidup}_${d.pintu}`, `${nama} minta bantuan dalam myWay`, `Untuk ${P[0]}: ${kredit} kredit (RM${(kredit * BA_RM).toLocaleString('en-US')} dalam game). Buka myKids untuk jawab.`, kini);
             return { ok: true };
         }
 
@@ -67,7 +67,7 @@ exports.bantuanAnak = functions
             return { ok: true, baki: baki - kredit, rm: kredit * BA_RM };
         });
         if (h.ralat) throw baRalat('failed-precondition', h.ralat);
-        if (h.rm) await baNotis(uid, `mle_lulus_${anak}_${d.pintu}_${kini}`, `${kredit} kredit digunakan untuk ${nama}`, `Bantuan ${P[0]} dalam myLifeEdu diluluskan. Baki kredit: ${h.baki}.`, kini);
+        if (h.rm) await baNotis(uid, `mle_lulus_${anak}_${d.pintu}_${kini}`, `${kredit} kredit digunakan untuk ${nama}`, `Bantuan ${P[0]} dalam myWay diluluskan. Baki kredit: ${h.baki}.`, kini);
         return h;
     });
 // PERATURAN FIRESTORE: lihat blok "myLifeEdu" dalam firestore.rules (mle_bantuan). mle_bantuan_log tiada akses klien.

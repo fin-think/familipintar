@@ -52,6 +52,7 @@ select{width:100%;padding:11px;border:2px solid var(--line);border-radius:10px;f
 .tl small{display:block;color:var(--mut);font-weight:700}
 .pil{display:inline-block;background:#f1f5f9;border-radius:8px;padding:3px 9px;margin:0 6px 6px 0;font-size:13px;font-weight:700}
 .btn{display:block;text-align:center;background:var(--dunia);color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:12px;margin-top:10px}
+#btnMyway{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:10px;padding:10px 12px;border:2px solid #f4b92f;background:#fffaf0;border-radius:14px;color:#475569;text-decoration:none;font-size:13px;font-weight:700;line-height:1.35}#btnMyway img{display:block;width:100%;height:auto}#btnMyway i{display:inline-block;font-style:normal;font-size:11px;background:#e0f2fe;color:#0369a1;border-radius:99px;padding:1px 8px}#btnMyway b{background:#f4b92f;color:#1e293b;border-radius:12px;padding:11px 15px;font-size:15px}@media(max-width:420px){#btnMyway{grid-template-columns:minmax(0,122px) minmax(0,1fr) auto;gap:10px}}
 .btn-lock{background:#f1f5f9;color:#64748b;border:2px dashed #cbd5e1;}
 .fasa{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
 .fasa b{color:var(--akh)}
@@ -186,17 +187,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-// Pautan ujian ke game anak (app/bandar.html), bawah tab Dunia. Buang baris ini dan '+ PAUTAN_GAME' untuk padam.
-const PAUTAN_GAME = '<a href="app/bandar.html" style="display:inline-block;padding:12px 4px;font-size:12px;color:var(--mut);text-decoration:underline">kidspintar in progress</a>';
+// Butang game myWay (app/bandar.html). Keluar dalam kotak kos; jika tiada kos, keluar di hujung tab Dunia.
+const BTN_MYWAY = '<a id="btnMyway" href="app/bandar.html" aria-label="Main myWay, game hidup dewasa"><img src="app/myway-logo.svg?v=1" alt="myWay" width="474" height="214"><span>Game hidup dewasa <i>Percubaan</i></span><b>Main</b></a>';
 // Permintaan bantuan anak dari game (kredit FP). Hanya nampak jika anak pernah minta. Kod borang: app/mle-bantuan.js
 async function muatMLE(a) {
   let d = null, M; try { const s = await getDoc(doc(db, 'mle_bantuan', S.uid + '_' + a.id)); d = s.exists() ? s.data() : null; if (d) M = await import('./app/mle-bantuan.js?v=2'); } catch (e) { return; }
   const el = document.getElementById('mle'); if (!d || !el || !S.anak[S.i] || S.anak[S.i].id !== a.id) return;
   const T = { tunggu: 'Menunggu jawapan', lulus: 'Diluluskan', tolak: 'Ditolak' }, m = Object.entries(d.minta || {}).filter(([k]) => M.PINTU[k]).sort((x, y) => (y[1].masa || 0) - (x[1].masa || 0));
-  el.innerHTML = `<div class="box"><h2>Bantuan dalam game</h2><p class="s">${esc(a.name)} main sebagai orang dewasa dan minta bantuan. 1 kredit = RM1,000 dalam game, paling banyak 20 kredit sebulan.</p>${m.map(([k, x]) => `<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><b>${M.PINTU[k].nama}</b><span>${x.status === 'lulus' ? x.diberi : x.kredit} kredit · ${T[x.status] || ''}</span></div>${x.status === 'lulus' ? '' : `<button class="btn" style="width:100%;border:0;cursor:pointer" data-mle="${k}">${x.status === 'tolak' ? 'Tukar jawapan' : 'Jawab'}</button><div data-borang="${k}" style="margin-top:10px"></div>`}</div>`).join('')}</div>`;
+  el.innerHTML = `<div class="box"><h2>Bantuan dalam myWay</h2><p class="s">${esc(a.name)} main sebagai orang dewasa dan minta bantuan. 1 kredit = RM1,000 dalam game, paling banyak 20 kredit sebulan.</p>${m.map(([k, x]) => `<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><b>${M.PINTU[k].nama}</b><span>${x.status === 'lulus' ? x.diberi : x.kredit} kredit · ${T[x.status] || ''}</span></div>${x.status === 'lulus' ? '' : `<button class="btn" style="width:100%;border:0;cursor:pointer" data-mle="${k}">${x.status === 'tolak' ? 'Tukar jawapan' : 'Jawab'}</button><div data-borang="${k}" style="margin-top:10px"></div>`}</div>`).join('')}</div>`;
   el.querySelectorAll('[data-mle]').forEach(b => { b.onclick = () => { b.style.display = 'none'; const k = b.dataset.mle; M.borangJawab(el.querySelector(`[data-borang="${k}"]`), { anak: a.id, nama: a.name, pintu: k, kredit: d.minta[k].kredit }, () => muatMLE(a)); }; });
 }
-const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html", URL_MYTADBIR = "mytadbir.html";
+const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html";
 const URL_JURNAL = "myjurnal.html?bahagian=utama#anakku"; // Tambahan URL direct ke Timeline Zuriat
 
 const firebaseConfig = {
@@ -395,7 +396,8 @@ function render() {
   document.getElementById('tS').className = 's' + (S.tab==='solat'?' on':'');
   if (S.tab==='solat') { muatSolat(a); muatZikir(a); return; }
   document.getElementById('isiZikir').innerHTML = '';
-  document.getElementById('isi').innerHTML = S.tab==='dunia' ? dunia(a,u,tp[0]) + PAUTAN_GAME + '<div id="mle"></div>' : akhirat(u);
+  const hDunia = S.tab==='dunia' ? dunia(a,u,tp[0]) : '';
+  document.getElementById('isi').innerHTML = S.tab==='dunia' ? hDunia + (hDunia.includes('id="btnMyway"') ? '' : BTN_MYWAY) + '<div id="mle"></div>' : akhirat(u);
   if (S.tab==='dunia') muatMLE(a);
 }
 
@@ -620,7 +622,7 @@ function kosBox(K) {
     <p class="nota">Sumber: ${esc(d.sumber)}</p>
     ${simpBox()}
     <button class="btn" id="btnKos" style="width:100%;border:0;cursor:pointer;font:800 15px inherit;font-family:inherit">✔ Disimpan automatik ke myTADBIR (${RM(tengah)})</button>
-    <a class="btn" style="background:#fff;color:var(--dunia);border:2px solid var(--dunia)" href="${URL_MYTADBIR}">Buka myTADBIR</a></div>`;
+    ${BTN_MYWAY}</div>`;
   return h;
 }
 

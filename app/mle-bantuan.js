@@ -1,4 +1,4 @@
-/* mle-bantuan.js - bantuan parents dalam myLifeEdu. Dikongsi oleh app/bandar.html (anak minta) dan mykids.html (parents jawab).
+/* mle-bantuan.js - bantuan parents dalam myWay. Dikongsi oleh app/bandar.html (anak minta) dan mykids.html (parents jawab).
  * Kredit hanya ditolak oleh Cloud Function bantuanAnak (functions-tampal/bantuan-anak.js) selepas parents luluskan dalam myKids.
  */
 const B = 'https://www.gstatic.com/firebasejs/10.8.1/';
