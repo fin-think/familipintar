@@ -2,7 +2,7 @@
  * Tolak = markah teguh + duit. Ikut = ada akibat dan penjelasan, permainan tetap diteruskan.
  * min = umur sebenar anak paling muda untuk situasi itu.
  */
-import * as E from './bandar-ekonomi.js?v=26';
+import * as E from './bandar-ekonomi.js?v=27';
 const apit = (x, a, b) => Math.max(a, Math.min(b, x));
 export const HASUT = { L: { nama: 'Roki', baju: '#2b2b33', warnaKepala: '#b3261e', kepala: 'topi' }, P: { nama: 'Mona', baju: '#2b2b33', warnaKepala: '#b3261e', kepala: 'topi', gaya: 'kasual' } };
 export const MARKAH = { tolak: 10, ajak: 15 }, HADIAH = { sekolah: 10, uni: 20, kerja: 100, ibubapa: 200 };

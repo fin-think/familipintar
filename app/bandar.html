@@ -190,22 +190,22 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=26';
-import * as F from './bandar-fasa.js?v=26';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=26';
-import * as H from './bandar-hidup.js?v=26';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=26';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=26';
-import * as BD from './bandar-badminton.js?v=26';
-import * as KL from './bandar-keluarga.js?v=26';
+import * as E from './bandar-ekonomi.js?v=27';
+import * as F from './bandar-fasa.js?v=27';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=27';
+import * as H from './bandar-hidup.js?v=27';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=27';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=27';
+import * as BD from './bandar-badminton.js?v=27';
+import * as KL from './bandar-keluarga.js?v=27';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=26';
-import * as GD from './bandar-godaan.js?v=26';
-import * as KB from './bandar-kebaikan.js?v=26';
-import * as BS from './bandar-bersama.js?v=26';
-import * as KO from './bandar-kota.js?v=26';
-import { ciptaMuzik } from './bandar-muzik.js?v=26';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=26';
+import * as K_ from './bandar-sukan.js?v=27';
+import * as GD from './bandar-godaan.js?v=27';
+import * as KB from './bandar-kebaikan.js?v=27';
+import * as BS from './bandar-bersama.js?v=27';
+import * as KO from './bandar-kota.js?v=27';
+import { ciptaMuzik } from './bandar-muzik.js?v=27';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=27';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -622,7 +622,7 @@ function pKawan() {
     { pergi: i => { const k = bersama.kawan(i); if (!k) return pKawan(); if (k.t !== 'bandar') return pergi(k.t); tuju = ['kawan', i]; tutup(); roti(`Ikut anak panah ke ${namaKawan(k)}.`); }, kata: i => { bersama.khas({ kata: { i: +i, n: Date.now() + '_' + ++nKata } }); tutup(); D.kataKawan(null, BS.AYAT[i]); bunyi('klik'); }, bola: i => ajakBola(i), badm: i => ajakBola(i, 'badm'), bandar: pBandar, sertai: pSertai, cuba: () => { mulaKota(kota.ubah, true); pKawan(); }, arah: i => pArahan(i), tolong: pArahanAnak });
 }
 // ---- Keluarga besar (ahli myNasab dari akaun lain). Saluran: bandar-kota.js ----
-let kota = { st: 'tiada', no: 0 };   // st: tiada (ibu bapa belum benarkan) | sambung | ok | sendiri (belum ada ahli lain) | ralat
+let kota = { st: 'tiada', no: 0 };   // st: tiada (ditutup) | sambung | ok | sendiri (belum ada ahli lain) | ralat
 const idKotaSaya = () => pemilik ? KO.idKota(pemilik.uid, pemilik.id) : '', panggilKumpulan = async () => { const B = 'https://www.gstatic.com/firebasejs/10.8.1/', [A, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-functions.js')]); return (await F.httpsCallable(F.getFunctions(A.getApp(), 'asia-southeast1'), 'bahiKeluarga')({})).data; };
 async function mulaKota(ubah, paksa = false, bdr = 0) {
   const no = kota.no + 1, masih = () => kota.no === no && bersama; kota = { st: 'sambung', no, ubah }; const tukar = o => { if (masih()) { Object.assign(kota, o); segarKawan(); } };
@@ -635,14 +635,17 @@ async function mulaKota(ubah, paksa = false, bdr = 0) {
   } catch (e) { console.warn('Keluarga besar', e.message); try { localStorage.removeItem('mle_kump_' + pemilik.uid); } catch (x) { /* tiada stor */ } tukar({ st: 'ralat' }); }
 }
 function kadKota() {
-  const t = '<div class="tajuk">Keluarga besar</div>', st = bersama.kota && bersama.kota.ralat ? 'ralat' : kota.st, dw = dewasa(pemilik), nota = { tiada: dw ? 'Main dengan ahli keluarga dari akaun lain. Mereka nampak nama pertama, watak dan tempat kamu dalam game. Tiada chat bebas.' : 'Main dengan sepupu, pak cik dan mak cik. Minta mak ayah benarkan dalam Anakku Hartaku, tab Dunia.', sambung: 'Sedang cari keluarga besar…', sendiri: 'Belum ada ahli keluarga lain yang bersambung dalam myNasab.', ralat: 'Keluarga besar belum dapat disambung.' }[st];
-  if (nota) return `${t}<div class="info">${nota}</div>${st === 'sambung' ? '' : st === 'tiada' && dw ? btn('sertai', 'Sertai keluarga besar', 'k penuh') : btn('cuba', st === 'ralat' ? 'Cuba lagi' : 'Semak semula', 'p penuh')}`; const a = bersama.kota ? bersama.kota.senarai() : [];
+  const t = '<div class="tajuk">Keluarga besar</div>', st = bersama.kota && bersama.kota.ralat ? 'ralat' : kota.st, dw = dewasa(pemilik), nota = { tiada: dw ? 'Kamu dah keluar dari keluarga besar.' : 'Mak ayah tutup main dengan keluarga besar.', sambung: 'Sedang cari keluarga besar…', sendiri: 'Belum ada ahli keluarga lain yang bersambung dalam myNasab.', ralat: 'Keluarga besar belum dapat disambung.' }[st];
+  if (nota) return `${t}<div class="info">${nota}</div>${st === 'sambung' ? '' : st === 'tiada' && dw ? btn('sertai', 'Sertai semula', 'k penuh') : btn('cuba', st === 'ralat' ? 'Cuba lagi' : 'Semak semula', 'p penuh')}`; const a = bersama.kota ? bersama.kota.senarai() : [];
   return t + a.map(k => `<div class="baris" style="flex-wrap:wrap"><span style="flex:1 1 220px"><b>${esc(namaKawan(k))}</b><small>${k.kel ? `Keluarga ${esc(k.kel)} · ` : ''}${esc(diMana(k))} · ${esc(k.fs)}</small></span>${dalamRumah(k) || (k.t === D.tempat && k.t !== 'bandar') ? '' : btn('pergi:' + k.id, 'Pergi', 'p')}${btn('bola:' + k.id, 'Lawan bola', 'p', s.kenyang < 15)}${btn('badm:' + k.id, 'Badminton', 'p', s.kenyang < 15)}</div>`).join('') + `<div class="baris"><span><b>Bandar ${kota.bdr}</b><small>${a.length ? `${a.length + 1} daripada ${KO.HAD} orang` : 'Tiada keluarga besar sedang main di sini'}</small></span>${btn('bandar', 'Bandar lain', 'p')}</div>${dw ? btn('sertai', 'Keluar dari keluarga besar', 'p penuh') : ''}`;
 }
-// Dewasa benarkan diri sendiri. Owner dan pasangan dah sahkan kata laluan semasa masuk; anak dewasa perlu isi di sini
-function pSertai() {
-  const p = pemilik, on = kota.st === 'ok', buat = async () => { try { const d = await FP.baca('mynasab_users', p.uid), z = { ...((d && d.mle_izin) || {}) }; if (on) delete z[p.id]; else z[p.id] = true; await FP.fs.updateDoc(FP.fs.doc(FP.db, 'mynasab_users', p.uid), { mle_izin: z }); if (pemilik !== p || !bersama) return; if (on) { bersama.kota = null; FP.fs.deleteDoc(FP.fs.doc(FP.db, 'mle_kota', p.uid + '_' + p.id)).catch(() => {}); } mulaKota(kota.ubah, true); tutup(); roti(on ? 'Kamu dah keluar dari keluarga besar.' : 'Kamu dah sertai keluarga besar.', 'baik'); } catch (e) { roti('Belum dapat disimpan. Cuba lagi.', 'buruk'); } };
-  if (on || p.diri) return buat(); panel('Sertai keluarga besar', 'Perlu kata laluan akaun', `<label class="t" for="laluan">Kata laluan akaun Famili Pintar</label><input id="laluan" type="password" autocomplete="new-password" style="display:block;width:100%;box-sizing:border-box;min-height:50px;margin:6px 0 12px;padding:8px 14px;font:inherit;font-size:18px;border:2px solid var(--garis);border-radius:12px;background:#fff;color:inherit">${btn('ok', 'Sertai', 'k penuh')}`, { ok: async b => { const v = $('laluan').value; if (!v) return roti('Isi kata laluan dulu.', 'buruk'); b.disabled = true; try { await FP.sahkanLaluan(v); } catch (e) { b.disabled = false; return roti('Kata laluan salah atau tiada internet.', 'buruk'); } buat(); } });
+// Dewasa boleh keluar atau sertai semula sendiri. Untuk anak, ibu bapa tutup dalam Anakku Hartaku
+async function pSertai() {
+  const p = pemilik, on = kota.st === 'ok';
+  try {
+    const d = await FP.baca('mynasab_users', p.uid); await FP.fs.updateDoc(FP.fs.doc(FP.db, 'mynasab_users', p.uid), { mle_izin: { ...((d && d.mle_izin) || {}), [p.id]: !on } }); if (pemilik !== p || !bersama) return;
+    if (on) { bersama.kota = null; FP.fs.deleteDoc(FP.fs.doc(FP.db, 'mle_kota', p.uid + '_' + p.id)).catch(() => {}); } mulaKota(kota.ubah, true); tutup(); roti(on ? 'Kamu dah keluar dari keluarga besar.' : 'Kamu dah sertai keluarga besar.', 'baik');
+  } catch (e) { roti('Belum dapat disimpan. Cuba lagi.', 'buruk'); }
 }
 async function pBandar() {
   const no = kota.no; panel('Bandar keluarga', `Kamu di Bandar ${kota.bdr}`, '<p>Sedang kira…</p>', {}); let b; try { b = await KO.bacaBandar(FP, kota.g, idKotaSaya()); } catch (e) { b = null; } if (kota.no !== no || $('tjk').dataset.t !== 'Bandar keluarga' || $('lapis').hidden) return;

@@ -197,22 +197,18 @@ async function muatMLE(a) {
   el.innerHTML = `<div class="box"><h2>Bantuan dalam myWay</h2><p class="s">${esc(a.name)} minta bantuan dalam game myWay. 1 kredit = RM1,000 dalam game, paling banyak 20 kredit sebulan.</p>${m.map(([k, x]) => `<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><b>${M.PINTU[k].nama}</b><span>${x.status === 'lulus' ? x.diberi : x.kredit} kredit · ${T[x.status] || ''}</span></div>${x.status === 'lulus' ? '' : `<button class="btn" style="width:100%;border:0;cursor:pointer" data-mle="${k}">${x.status === 'tolak' ? 'Tukar jawapan' : 'Jawab'}</button><div data-borang="${k}" style="margin-top:10px"></div>`}</div>`).join('')}</div>`;
   el.querySelectorAll('[data-mle]').forEach(b => { b.onclick = () => { b.style.display = 'none'; const k = b.dataset.mle; M.borangJawab(el.querySelector(`[data-borang="${k}"]`), { anak: a.id, nama: a.name, pintu: k, kredit: d.minta[k].kredit }, () => muatMLE(a)); }; });
 }
-// Kebenaran main myWay dengan keluarga besar (ahli myNasab dari akaun lain). Asalnya tutup. Disimpan: mynasab_users/{uid}.mle_izin = { [anak]: true }
+// Main myWay dengan keluarga besar (ahli myNasab dari akaun lain): automatik terbuka, boleh ditutup di sini. mynasab_users/{uid}.mle_izin = { [anak]: false }
 let izinKota = null;
 async function muatKota(a) {
   const el = document.getElementById('mleKota'), rujuk = doc(db, 'mynasab_users', S.uid), masih = () => document.getElementById('mleKota') === el && S.anak[S.i] && S.anak[S.i].id === a.id; if (!el) return;
   try { if (!izinKota) { const s = await getDoc(rujuk); izinKota = (s.exists() && s.data().mle_izin) || {}; } } catch (e) { return; } if (!masih()) return;
-  const on = izinKota[a.id] === true, nama = esc(String(a.name).trim().split(/\s+/)[0]);
-  el.innerHTML = `<div class="box" style="margin-top:14px"><h2>Main dengan keluarga besar</h2><p class="s">${on ? `<b>Dibenarkan.</b> ${nama} boleh main myWay dengan sepupu, pak cik dan mak cik.` : `Benarkan ${nama} main myWay dengan sepupu, pak cik dan mak cik yang ada akaun dalam myNasab.`}</p><p class="s">Mereka nampak nama pertama, watak dan tempat ${nama} dalam game semasa dia main. Tiada chat bebas, hanya ayat siap.</p>${on ? '' : '<label for="kotaP" style="display:block;font-weight:700;font-size:14px;margin-bottom:4px">Kata laluan akaun</label><input id="kotaP" type="password" autocomplete="current-password" style="box-sizing:border-box;width:100%;min-height:46px;padding:8px 12px;font:inherit;font-size:16px;border:1.5px solid #cbd5d8;border-radius:12px">'}<p id="kotaE" role="alert" style="color:#b91c1c;font-weight:700;font-size:14px;margin:8px 0 0"></p><button class="btn" id="kotaB" style="width:100%;border:0;cursor:pointer;font-family:inherit${on ? ';background:#e9eef0;color:#20343a' : ''}">${on ? 'Tutup kebenaran' : 'Benarkan'}</button></div>`;
+  const on = izinKota[a.id] !== false, nama = esc(String(a.name).trim().split(/\s+/)[0]);
+  el.innerHTML = `<p style="font-size:13px;line-height:1.5;color:var(--muted);margin:12px 4px 0">${on ? `${nama} boleh main myWay dengan keluarga besar dari myNasab. Mereka nampak nama pertama, watak dan tempat dia dalam game. Tiada chat bebas.` : `${nama} tidak main dengan keluarga besar.`} <button id="kotaB" style="border:0;background:none;padding:6px 2px;font:inherit;font-weight:700;color:var(--dunia);text-decoration:underline;cursor:pointer">${on ? 'Tutup' : 'Buka semula'}</button></p>`;
   const b = document.getElementById('kotaB'); b.onclick = async () => {
-    const e = document.getElementById('kotaE'); e.textContent = ''; b.disabled = true;
-    try {
-      if (!on) { const M = await import('./app/mle-bantuan.js?v=4'), p = document.getElementById('kotaP'); await M.sahkanLaluan(p.value, 'Kata laluan salah. Cuba lagi.'); p.value = ''; }
-      const baru = { ...izinKota }; if (on) delete baru[a.id]; else baru[a.id] = true;
-      try { await updateDoc(rujuk, { mle_izin: baru }); } catch (x) { throw new Error('Belum dapat disimpan. Semak internet dan cuba lagi.'); } izinKota = baru;
-      if (on) await deleteDoc(doc(db, 'mle_kota', S.uid + '_' + a.id)).catch(() => {});   // game yang sedang terbuka terus keluar dari bandar keluarga
-      if (masih()) muatKota(a);
-    } catch (x) { e.textContent = x.message; b.disabled = false; }
+    b.disabled = true; const baru = { ...izinKota, [a.id]: !on };
+    try { await updateDoc(rujuk, { mle_izin: baru }); } catch (x) { b.disabled = false; b.textContent = 'Gagal, cuba lagi'; return; } izinKota = baru;
+    if (on) await deleteDoc(doc(db, 'mle_kota', S.uid + '_' + a.id)).catch(() => {});   // game yang sedang terbuka terus keluar dari bandar keluarga
+    if (masih()) muatKota(a);
   };
 }
 const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html";

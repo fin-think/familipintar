@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as K from '../app/bandar-keluarga.js?v=26';
+import * as K from '../app/bandar-keluarga.js?v=27';
 const a = {}, s = { hari: 1 }, T = Date.now(), dok = () => [{ id: 'induk_ayah', nama: 'Abah', ...K.siaran(a) }];
 assert.equal(K.hantar(a, 'a1', 'teh', 10), ''); assert(K.hantar(a, 'a1', 'teh', 10)); assert.equal(K.hantar(a, 'a1', 'urut', 999), ''); assert.equal(K.hantar(a, 'a1', 'solat', 20), ''); assert(K.hantar(a, 'a1', 'sapu', 0)); assert.equal(K.hantar(a, 'a2', 'sapu', 5), ''); assert(K.hantar(a, 'a1', 'constructor', 5));
 let L = K.arahanSaya(s, dok(), 'a1'); assert.deepEqual(L.map(x => x.j + x.upah), ['teh10', 'urut0', 'solat20']); assert.equal(L[0].nama, 'Abah'); assert.equal(K.arahanSaya({}, dok(), 'a2').length, 1);

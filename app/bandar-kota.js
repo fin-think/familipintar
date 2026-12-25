@@ -2,20 +2,19 @@
  * Adik-beradik satu akaun kekal guna mle_bandar (bandar-bersama.js). Fail ini tambah saluran kedua:
  *   mle_kota/{uid}_{anak} = { kumpulan, bdr, owner_uid, anak_id, kel, nama, w, fs, t, x, z, ... }
  * Kumpulan = buatapa_kumpulan/{induk teratas}_keluarga, dikira oleh Cloud Function bahiKeluarga (sama dengan BAHI).
- * Asalnya tutup. Ibu bapa benarkan setiap anak dalam myKids: mynasab_users/{uid}.mle_izin = { [anak]: true }.
+ * Automatik terbuka untuk semua ahli. Boleh ditutup bagi seorang pemain: mynasab_users/{uid}.mle_izin = { [pemain]: false }.
  * Arahan, laporan dan upah tidak pernah dihantar ke saluran ini.
  */
-import { ciptaBersama } from './bandar-bersama.js?v=26';
-export const HAD = 8, SEGAR = 90000, SIMPAN = 12 * 36e5, AWAL = 'k~';
+import { ciptaBersama } from './bandar-bersama.js?v=27';
+export const HAD = 8, SEGAR = 90000, SIMPAN = 12 * 36e5, SENDIRI = 36e5, AWAL = 'k~';
 const PERIBADI = ['arah', 'balas', 'lapor', 'buat'];
 export const satuNama = t => String(t || '').trim().split(/\s+/)[0].slice(0, 14);
 export const idKota = (uid, anak) => AWAL + uid + '_' + anak;
 export const orangKota = i => String(i).startsWith(AWAL);
-// Ayah/Ibu dah masuk dengan kata laluan, jadi cukup ada seorang anak yang dibenarkan
-export const dibenarkan = (izin, anak) => { const z = izin && typeof izin === 'object' ? izin : {}; return anak.startsWith('induk_') ? Object.entries(z).some(([k, v]) => v === true && !k.startsWith('diri_')) : z[anak] === true; };
+export const dibenarkan = (izin, pemain) => !(izin && typeof izin === 'object' && izin[pemain] === false);
 
 export async function cariKumpulan(uid, panggil, { kini = Date.now(), stor = globalThis.localStorage, paksa = false } = {}) {
-  const K = 'mle_kump_' + uid; if (!paksa) try { const d = JSON.parse(stor.getItem(K)); if (d && d.id && d.bil > 1 && kini - d.t < SIMPAN) return d; } catch (e) { /* tiada simpanan */ }
+  const K = 'mle_kump_' + uid; if (!paksa) try { const d = JSON.parse(stor.getItem(K)); if (d && d.id && kini - d.t < (d.bil > 1 ? SIMPAN : SENDIRI)) return d; } catch (e) { /* tiada simpanan */ }
   const r = await panggil(), d = { id: r.id, bil: r.bil, t: kini }; try { stor.setItem(K, JSON.stringify(d)); } catch (e) { /* penuh */ } return d;
 }
 // Senarai bandar yang ada orang: { 1: [dok, ...], 2: [...] }
