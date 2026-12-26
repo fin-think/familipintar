@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #fp-tempat:empty{display:none}
 #fp-kad input,#fp-kad select{font-size:16px!important}
 #nota{font-size:14px;color:var(--lembut);margin-top:10px;line-height:1.35}
-body.main .fp-kembali{display:none!important}
+body.main .fp-kembali,body:has(#lapis:not([hidden])) .fp-kembali{display:none!important}
 
 /* paparan main */
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -163,6 +163,7 @@ body.pandu .kekunci{display:none}
   <p>Jaga duit, makan dan kesihatan kamu di bandar ini. Dari Form 5 ke universiti, kerja, sampai ada keluarga sendiri.</p>
   <div id="fp-tempat"></div>
   <button class="b k penuh" id="btnMain" disabled>Sedang buka bandar…</button>
+  <button class="b p penuh" id="btnCara">Cara main</button>
   <button class="b p penuh" id="btnSemula" hidden>Mula semula</button>
   <div id="nota"></div>
 </div></main>
@@ -190,22 +191,23 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=28';
-import * as F from './bandar-fasa.js?v=28';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=28';
-import * as H from './bandar-hidup.js?v=28';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=28';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=28';
-import * as BD from './bandar-badminton.js?v=28';
-import * as KL from './bandar-keluarga.js?v=28';
+import * as E from './bandar-ekonomi.js?v=29';
+import * as F from './bandar-fasa.js?v=29';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=29';
+import * as H from './bandar-hidup.js?v=29';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=29';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=29';
+import * as BD from './bandar-badminton.js?v=29';
+import * as KL from './bandar-keluarga.js?v=29';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=28';
-import * as GD from './bandar-godaan.js?v=28';
-import * as KB from './bandar-kebaikan.js?v=28';
-import * as BS from './bandar-bersama.js?v=28';
-import * as KO from './bandar-kota.js?v=28';
-import { ciptaMuzik } from './bandar-muzik.js?v=28';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=28';
+import * as K_ from './bandar-sukan.js?v=29';
+import * as GD from './bandar-godaan.js?v=29';
+import * as KB from './bandar-kebaikan.js?v=29';
+import * as BS from './bandar-bersama.js?v=29';
+import * as KO from './bandar-kota.js?v=29';
+import * as PD from './bandar-panduan.js?v=29';
+import { ciptaMuzik } from './bandar-muzik.js?v=29';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=29';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1168,15 +1170,19 @@ function pDompet(tab = 'harta') {
     : `<div class="tajuk" style="margin-top:0">${E.bekerja(s) ? 'Duit masuk kebelakangan ini' : 'Duit masuk'}</div>${kategori(s.minggu.masuk, 'm')}<div class="tajuk">${E.bekerja(s) ? 'Duit keluar kebelakangan ini' : 'Duit keluar'}</div>${kategori(s.minggu.keluar, '')}<div class="tajuk">Terkini</div>${s.log.slice(0, 12).map(x => brs(`${esc(x.n)}<small>Hari ${x.h}</small>`, (x.a < 0 ? '−' : '+') + n(Math.abs(x.a)), x.a < 0 ? 'tolak' : 'tambah')).join('') || '<p>Belum ada.</p>'}`;
   panel('Dompet', '', t + h, { tab: pDompet });
 }
-// Keluar: tunggu simpanan sampai ke akaun (paling lama 4 saat), kemudian buka myKids
+// Keluar: tunggu simpanan sampai ke akaun (paling lama 4 saat), kemudian buka halaman utama
 function pKeluar() {
   if (jeda || !sedang) return;
-  panel('Nak keluar?', 'Permainan kamu disimpan', `<div style="display:grid;gap:10px">${btn('sambung', 'Sambung main', 'k penuh')}${btn('mykids', 'Keluar ke myKids', 'p penuh')}${btn('henti', 'Ke skrin mula', 'p penuh')}</div>`,
-    { sambung: tutup, henti: () => { simpan(true); tutup(); henti(); }, mykids: async b => { b.disabled = true; b.textContent = 'Menyimpan…'; if (D.pandu) turun(); await Promise.race([simpan(true), new Promise(r => setTimeout(r, 4000))]); location.href = '../mykids.html'; } });
+  panel('Nak keluar?', 'Permainan kamu disimpan', `<div style="display:grid;gap:10px">${btn('sambung', 'Sambung main', 'k penuh')}${btn('laman', 'Keluar ke Famili Pintar', 'p penuh')}${btn('henti', 'Ke skrin mula', 'p penuh')}</div>`,
+    { sambung: tutup, henti: () => { simpan(true); tutup(); henti(); }, laman: async b => { b.disabled = true; b.textContent = 'Menyimpan…'; if (D.pandu) turun(); await Promise.race([simpan(true), new Promise(r => setTimeout(r, 4000))]); location.href = '../index.html'; } });
 }
+// ---- Cara main (teks: bandar-panduan.js). ajar = 1: tunjuk langkah sekali untuk watak baru ----
+function pCara() { panel('Cara main', 'Pilih apa yang kamu nak tahu', PD.menu(), { buka: k => panel(PD.TAJUK[k].nama, 'Cara main', PD.isiTajuk(k) + `<div style="height:8px"></div>${btn('balik', 'Balik', 'p penuh')}`, { balik: pCara }) }); }
+$('btnCara').onclick = () => { bunyi('klik'); pCara(); };
+function semakAjar() { if (!s.ajar || s.induk || s.pilih || jeda || pindahan || D.pandu) return; delete s.ajar; jeda = true; lepas(); PD.tunjuk(() => { jeda = false; simpan(); }); }
 function pMenu() {
-  panel('Menu', cap(tajukHari(s)), `<div style="display:grid;gap:10px">${btn('muzik', muzikOn ? 'Tutup muzik' : 'Hidupkan muzik', 'p penuh')}${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('keluar', 'Keluar', 'k penuh')}</div><div class="info">Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
-    { muzik: () => { muzikOn = !muzikOn; try { localStorage.setItem('fp_bandar_muzik', muzikOn ? '1' : '0'); } catch (e) {} muzikOn ? mulaMuzik() : muzik.henti(); pMenu(); }, bunyi: () => { bisu = !bisu; try { localStorage.setItem('fp_bandar_bisu', bisu ? '1' : ''); } catch (e) {} pMenu(); }, keluar: () => { tutup(); pKeluar(); } });
+  panel('Menu', cap(tajukHari(s)), `<div style="display:grid;gap:10px">${btn('cara', 'Cara main', 'p penuh')}${btn('muzik', muzikOn ? 'Tutup muzik' : 'Hidupkan muzik', 'p penuh')}${btn('bunyi', bisu ? 'Hidupkan bunyi' : 'Tutup bunyi', 'p penuh')}${btn('keluar', 'Keluar', 'k penuh')}</div><div class="info">Balik rumah sebelum pukul 10 malam supaya cukup rehat.</div>`,
+    { cara: pCara, muzik: () => { muzikOn = !muzikOn; try { localStorage.setItem('fp_bandar_muzik', muzikOn ? '1' : '0'); } catch (e) {} muzikOn ? mulaMuzik() : muzik.henti(); pMenu(); }, bunyi: () => { bisu = !bisu; try { localStorage.setItem('fp_bandar_bisu', bisu ? '1' : ''); } catch (e) {} pMenu(); }, keluar: () => { tutup(); pKeluar(); } });
 }
 
 function pMisi() {
@@ -1215,7 +1221,7 @@ function pSelamatInduk() {
 function watakBaru(p, lama) {
   const j = p && /^(P|perempuan)/i.test(p.jantina || '') ? 'P' : 'L';
   $('mula').hidden = true; document.body.classList.add('main'); D.keMula();
-  cipta(lama || watakLama || p && p.induk && { ...WATAK_LALAI[j], nama: KL.INDUK[p.induk].nama, ...(j === 'P' ? { baju: '#8a4f9e', warnaKepala: '#f4f4f0' } : { gaya: 'melayu', kepala: 'kopiah', baju: '#2f6fde' }) } || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(p && !p.induk ? F.mulaIkutUmur(w, p.umur) : F.mulaHidup(w, p && p.umur), p); D.masuk('parents'); simpan(true); if (!s.pilih) s.induk ? pSelamatInduk() : pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
+  cipta(lama || watakLama || p && p.induk && { ...WATAK_LALAI[j], nama: KL.INDUK[p.induk].nama, ...(j === 'P' ? { baju: '#8a4f9e', warnaKepala: '#f4f4f0' } : { gaya: 'melayu', kepala: 'kopiah', baju: '#2f6fde' }) } || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(Object.assign(p && !p.induk ? F.mulaIkutUmur(w, p.umur) : F.mulaHidup(w, p && p.umur), p && p.induk ? {} : { ajar: 1 }), p); D.masuk('parents'); simpan(true); if (!s.pilih) s.induk ? pSelamatInduk() : pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
 }
 $('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; const f = () => c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); c.p && (c.p.induk || c.p.diri) ? sahkanInduk(c.p, f) : f(); };
 // Ayah/Ibu: minta kata laluan akaun supaya anak tak boleh masuk sebagai ibu bapa. "Ingat" disimpan pada peranti ini sahaja
@@ -1321,7 +1327,7 @@ function langkah(dt) {
   if (sedang && !jeda) tikKereta();
   D.update(dt, sedang && !jeda && !pindahan);
   if (++bil % 6 === 0 && sedang) {
-    semakLalat(); if (rumahPet !== E.tempatTidur(s)) { segarPet(); segarTua(); }
+    semakAjar(); semakLalat(); if (rumahPet !== E.tempatTidur(s)) { segarPet(); segarTua(); }
     if (!jeda) segar(); if ((latihan || tugas || (tuju && tuju[0] === 'kawan')) && !jeda) misi(true);
     let zd = jeda || pindahan ? null : D.zonDekat(); if (s.induk) zd = zonInduk(zd); const z = D.pandu && !jeda ? (zd && zd.id === 'minyak' ? zd : TURUN) : zd; if (z !== zonKini) { zonKini = z; $('aksi').hidden = !z; if (z) $('aksi').textContent = z.label; }
     const a = D.arahSasaran(); if (a !== null) $('anak-panah').style.transform = `rotate(${a}rad)`;
