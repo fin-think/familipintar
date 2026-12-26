@@ -162,6 +162,7 @@ body.pandu .kekunci{display:none}
   <h1><img src="myway-logo.svg?v=1" alt="myWay" width="474" height="214"></h1>
   <p>Jaga duit, makan dan kesihatan kamu di bandar ini. Dari Form 5 ke universiti, kerja, sampai ada keluarga sendiri.</p>
   <div id="fp-tempat"></div>
+  <div id="tiadaAnak" class="info" hidden style="margin:12px 0 0"><b>Ada anak?</b> Tambah nama dan tarikh lahir dia dalam myNasab dulu, supaya dia boleh main dan simpan guna nama sendiri.<a class="b p penuh" href="../mynasab/index.html" style="text-decoration:none">Tambah anak di myNasab</a></div>
   <button class="b k penuh" id="btnMain" disabled>Sedang buka bandar…</button>
   <button class="b p penuh" id="btnCara">Cara main</button>
   <button class="b p penuh" id="btnSemula" hidden>Mula semula</button>
@@ -187,27 +188,27 @@ body.pandu .kekunci{display:none}
 <div id="roti" aria-live="polite"></div>
 <div id="tirai"></div>
 
-<script src="../fpapp.js?v=7"></script>
+<script src="../fpapp.js?v=8"></script>
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=29';
-import * as F from './bandar-fasa.js?v=29';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=29';
-import * as H from './bandar-hidup.js?v=29';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=29';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=29';
-import * as BD from './bandar-badminton.js?v=29';
-import * as KL from './bandar-keluarga.js?v=29';
+import * as E from './bandar-ekonomi.js?v=30';
+import * as F from './bandar-fasa.js?v=30';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=30';
+import * as H from './bandar-hidup.js?v=30';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=30';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=30';
+import * as BD from './bandar-badminton.js?v=30';
+import * as KL from './bandar-keluarga.js?v=30';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=29';
-import * as GD from './bandar-godaan.js?v=29';
-import * as KB from './bandar-kebaikan.js?v=29';
-import * as BS from './bandar-bersama.js?v=29';
-import * as KO from './bandar-kota.js?v=29';
-import * as PD from './bandar-panduan.js?v=29';
-import { ciptaMuzik } from './bandar-muzik.js?v=29';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=29';
+import * as K_ from './bandar-sukan.js?v=30';
+import * as GD from './bandar-godaan.js?v=30';
+import * as KB from './bandar-kebaikan.js?v=30';
+import * as BS from './bandar-bersama.js?v=30';
+import * as KO from './bandar-kota.js?v=30';
+import * as PD from './bandar-panduan.js?v=30';
+import { ciptaMuzik } from './bandar-muzik.js?v=30';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=30';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -630,7 +631,7 @@ async function mulaKota(ubah, paksa = false, bdr = 0) {
   const no = kota.no + 1, masih = () => kota.no === no && bersama; kota = { st: 'sambung', no, ubah }; const tukar = o => { if (masih()) { Object.assign(kota, o); segarKawan(); } };
   try {
     const g = await KO.cariKumpulan(pemilik.uid, panggilKumpulan, { paksa }); if (!masih()) return; if (!(g.bil > 1)) return tukar({ st: 'sendiri' });
-    const b = await KO.bacaBandar(FP, g.id, idKotaSaya()); if (!masih()) return; const n_ = bdr && (b[bdr] || []).length < KO.HAD ? bdr : KO.pilihBandar(b), diri = (FP.nod || []).find(x => x.is_root) || {};
+    const b = await KO.bacaBandar(FP, g.id, idKotaSaya()); if (!masih()) return; const n_ = bdr && (b[bdr] || []).length < KO.HAD ? bdr : KO.pilihBandar(b), diri = (FP.nod || []).find(x => x.is_root) || FP.profil || {};
     bersama.kota = KO.ciptaKota({ FP, uid: pemilik.uid, id: pemilik.id, kumpulan: g.id, bdr: n_, kel: diri.name, ambil: keadaanSaya, ubah: (j, k) => { if (j !== 'dibuang') return ubah(j, k); if (!masih()) return; bersama.kota = null; if (Date.now() - kota.mula < 6000) return tukar({ st: 'ralat' }); mulaKota(ubah); } });
     tukar({ st: 'ok', g: g.id, bdr: n_, mula: Date.now() });
   } catch (e) { console.warn('Keluarga besar', e.message); try { localStorage.removeItem('mle_kump_' + pemilik.uid); } catch (x) { /* tiada stor */ } tukar({ st: 'ralat' }); }
@@ -1344,10 +1345,10 @@ try {
 } catch (e) { console.error(e); $('btnMain').textContent = 'Peranti ini tidak menyokong 3D'; $('nota').textContent = 'Cuba buka dengan Chrome atau Safari versi terbaru.'; }
 // Pemain: anak, owner dan pasangan (hidup sendiri, id diri_), kemudian watak Ayah/Ibu jika ada anak
 function orangDewasa() {
-  const h = x => String(x.relationship || '').trim().toLowerCase(), N = (FP.nod || []).filter(x => x.status !== 'meninggal'), a = N.find(x => x.is_root) || N.find(x => h(x) === 'diri sendiri'), b = N.find(x => /^(suami|isteri)$/.test(h(x)));
-  return [['diri_induk', a, 'Saya'], ['diri_pasangan', b, 'Pasangan']].filter(x => x[1]).map(([id, x, nm]) => { const u = FP.umur(x.dob); return { id, nama: x.name || nm, jantina: x.gender || '', dob: u ? x.dob : '', umur: u || 30, nota: 'Hidup kamu sendiri dalam game, berasingan daripada watak Ayah atau Ibu.' }; });
+  const h = x => String(x.relationship || '').trim().toLowerCase(), N = (FP.nod || []).filter(x => x.status !== 'meninggal'), a = N.find(x => x.is_root) || N.find(x => h(x) === 'diri sendiri'), b = N.find(x => /^(suami|isteri)$/.test(h(x)));   // tiada nod: akaun baru, guna profil pendaftaran
+  return [['diri_induk', a || (FP.user && !N.length ? FP.profil || {} : null), 'Saya'], ['diri_pasangan', b, 'Pasangan']].filter(x => x[1]).map(([id, x, nm]) => { const u = FP.umur(x.dob); return { id, nama: x.name || nm, jantina: x.gender || '', dob: u ? x.dob : '', umur: u || 30, nota: 'Hidup kamu sendiri dalam game, berasingan daripada watak Ayah atau Ibu.' }; });
 }
-FP.sediaAnak({ tambah: () => orangDewasa().concat(!FP.anakBawah().length ? [] : Object.values(KL.INDUK).map(x => ({ id: x.id, nama: x.nama, jantina: x.jantina, umur: 40, nota: 'Main sebagai ' + x.nama + ' bersama anak-anak.' }))), kunci: KUNCI, hantar: 'Urus duit', letak: '#fp-tempat', umurMaks: 120, pilihAnak: () => {
+FP.sediaAnak({ tambah: () => orangDewasa().concat(!FP.anakBawah().length ? [] : Object.values(KL.INDUK).map(x => ({ id: x.id, nama: x.nama, jantina: x.jantina, umur: 40, nota: 'Main sebagai ' + x.nama + ' bersama anak-anak.' }))), kunci: KUNCI, hantar: 'Urus duit', letak: '#fp-tempat', umurMaks: 120, siap: () => { $('tiadaAnak').hidden = !!FP.anakBawah().length; }, pilihAnak: () => {
   if (sedang) { const p = kini(); if ((p && p.id) !== (pemilik && pemilik.id) && p) roti(`Akaun dah sambung. Untuk main sebagai ${p.nama}, tekan masa di atas kanan dan pilih Simpan dan berhenti.`); return; }
   muatCalon();
 } });

@@ -717,11 +717,14 @@ fbq('track', 'PageView');
 <!-- Modal Penghalang Akses -->
 <div id="modalPenghalang" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[9999] p-5">
     <div style="background: white; padding: 32px 24px; border-radius: 22px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+        <div id="sekatMyway" style="display:none"><img src="app/myway-logo.svg?v=1" alt="myWay" width="474" height="214" style="display:block;width:190px;height:auto;margin:0 auto 10px"><h2 style="font-size:22px;font-weight:800;color:#2c3e50;margin-bottom:16px">3 langkah untuk main</h2><ol style="list-style:none;margin:0 0 18px;padding:0"><li style="display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:#f4b92f;color:#1e293b;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center">1</span><span style="font-size:15px;line-height:1.35;color:#64748b"><b style="display:block;color:#1e293b;font-size:16px">Daftar akaun percuma</b>Dapat <span class="tk-daftar">20</span> kredit percuma.</span></li><li style="display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:#f4b92f;color:#1e293b;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center">2</span><span style="font-size:15px;line-height:1.35;color:#64748b"><b style="display:block;color:#1e293b;font-size:16px">Tambah anak dalam myNasab</b>Isi nama dan tarikh lahir. Pasangan pun boleh ditambah.</span></li><li style="display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:#f4b92f;color:#1e293b;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center">3</span><span style="font-size:15px;line-height:1.35;color:#64748b"><b style="display:block;color:#1e293b;font-size:16px">Pilih nama dan main</b>Ayah dan Ibu pun boleh main.</span></li></ol></div>
+        <div id="sekatBiasa">
         <div style="width:72px;height:72px;margin:0 auto 15px;border-radius:999px;background:#e0f2fe;color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:30px;"><i class="fa-solid fa-door-open"></i></div>
         <h2 style="font-size: 22px; font-weight: 800; color: #2c3e50; margin-bottom: 10px;">Daftar Percuma Untuk Meneroka!</h2>
         <p style="color: #7f8c8d; font-size: 15px; margin-bottom: 25px; line-height: 1.5;">
             Akses ke <strong id="namaPintuSekat" style="color:#2980b9;">Sistem Ini</strong> memerlukan akaun Famili Pintar. Jangan risau, pendaftaran adalah 100% PERCUMA dan anda akan dikreditkan <strong><span class="tk-daftar">20</span> Kredit percuma</strong> serta-merta!
         </p>
+        </div>
         <button onclick="tutupModalPenghalang(); bukaModalAuth('daftar');" style="width: 100%; background: #27ae60; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 10px;">
             Daftar Sekarang (Percuma)
         </button>
@@ -1125,6 +1128,8 @@ fbq('track', 'PageView');
             window.location.href = urlSasaran;
         } else {
             document.getElementById('namaPintuSekat').innerText = namaAplikasi;
+            const mw = window.__daftarMyway = namaAplikasi === 'myWay';   // popup myWay: 3 langkah, lepas daftar terus ke myNasab
+            document.getElementById('sekatMyway').style.display = mw ? '' : 'none'; document.getElementById('sekatBiasa').style.display = mw ? 'none' : '';
             const modal = document.getElementById('modalPenghalang');
             modal.classList.remove('hidden');
             modal.classList.add('flex'); 
@@ -1276,6 +1281,7 @@ fbq('track', 'PageView');
                 const ke = (window.FPSumber && window.FPSumber.ke && window.FPSumber.ke()) || sumber.utm_campaign;
                 if (window.FPSumber && window.FPSumber.bersihKe) window.FPSumber.bersihKe();
                 window.bukaModalDob(() => {
+                    if (window.__daftarMyway) { window.location.href = 'mynasab/index.html'; return; }
                     if (ke === 'wecare') { window.location.href = 'mynasab/index.html?panduan=wecare'; return; }
                     if (ke === 'nowsihat') { window.location.href = 'nowsihat.html'; return; }
                     if (ke === 'ourmoney') { window.location.href = 'ourmoney.html'; return; }

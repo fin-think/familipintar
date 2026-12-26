@@ -353,12 +353,16 @@
         var s = await Fs.getDocs(Fs.query(Fs.collection(FP.db, 'mynasab_nodes'), Fs.where('owner_uid', '==', u.uid)));
         FP.nod = s.docs.map(function (d) { return Object.assign({}, d.data(), { id: d.id }); });
       } catch (e) { console.warn('FP: gagal muat nod', e); FP.nod = []; }
+      // Akaun baru belum ada nod myNasab: guna nama dan tarikh lahir semasa daftar (untuk app yang ada pilihan tambah)
+      FP.profil = null;
+      if (FP.opt.tambah && !FP.nod.length) try { var pf = await Fs.getDoc(Fs.doc(FP.db, 'mynasab_users', u.uid)); FP.profil = pf.exists() ? pf.data() : null; } catch (e) { console.warn('FP: profil', e); }
       paparPemilihAnak();
       var ada = FP.anakBawah(), ingat = '';
       try { ingat = localStorage.getItem(kunciPilih()) || ''; } catch (e) {}
       var pilih = semuaPilih().filter(function (a) { return a.id === ingat; })[0] || (ada.length === 1 ? ada[0] : !ada.length && semuaPilih().length === 1 ? semuaPilih()[0] : null);
       var sel = document.getElementById('fp-anak');
       if (pilih) { if (sel) sel.value = pilih.id; await pilihAnak(pilih.id); } else { paparRekod(); }
+      if (FP.opt.siap) { try { FP.opt.siap(FP); } catch (e) { console.error('FP siap', e); } }
     });
   };
 

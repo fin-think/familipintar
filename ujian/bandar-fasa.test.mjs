@@ -1,6 +1,6 @@
 // node ujian/bandar-fasa.test.mjs
 import assert from 'node:assert/strict';
-import * as E from '../app/bandar-ekonomi.js?v=29';
+import * as E from '../app/bandar-ekonomi.js?v=30';
 import * as F from '../app/bandar-fasa.js';
 import { BANK, ambil } from '../app/bandar-soalan.js';
 let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -43,7 +43,7 @@ const nb = E.nilaiBersih(s); s.hutangBelajar = 1500; s.ansurBelajar = 150; s.tun
 s = F.mulaHidup({}, 12); s.hari = 11; s.spm = { bm: 60, bi: 60, mt: 60, sn: 60, sj: 60, pi: 60 }; F.terusKerja(s); let hari = 0, L; do { s.sihat = 100; L = E.tidur(s, true, r); F.lompat(s); hari++; } while (!L.minggu); assert.equal(hari, 2); assert.equal(L.minggu.no, 1);
 console.log(bil, 'soalan. LULUS fasa');
 // Mula ikut umur sebenar
-{ const G = await import('../app/bandar-fasa.js?v=29'), H = await import('../app/bandar-hidup.js?v=29'); for (const [u, p] of [[undefined, 'sekolah'], [0, 'sekolah'], [9, 'sekolah'], [17, 'sekolah'], [18, 'uni'], [24, 'uni'], [25, 'kerja'], [60, 'kerja']]) if (G.peringkatUmur(u) !== p) throw new Error('umur ' + u);
+{ const G = await import('../app/bandar-fasa.js?v=30'), H = await import('../app/bandar-hidup.js?v=30'); for (const [u, p] of [[undefined, 'sekolah'], [0, 'sekolah'], [9, 'sekolah'], [17, 'sekolah'], [18, 'uni'], [24, 'uni'], [25, 'kerja'], [60, 'kerja']]) if (G.peringkatUmur(u) !== p) throw new Error('umur ' + u);
   const semak = (x, m) => { if (!x) throw new Error(m); }; const a = G.mulaIkutUmur({}, 10); semak(a.fasa === 'sekolah' && !a.pilih && !a.mulaU && a.tunai === 500, 'anak kekal Form 5');
   const b = G.mulaIkutUmur({}, 20); semak(b.pilih && G.senaraiKursus('ijazah').every(k => !G.kurangKursus(b, k, 'ijazah').length) && G.layakIPG(b), 'uni terbuka'); G.masukUni(b, { laluan: 'diploma', kursus: 'it', uni: 'awam', biaya: 'pembiayaan', tinggal: 'asrama' }); semak(b.fasa === 'uni' && b.umurW === 20 && !b.pilih, 'umur uni');
   for (const t of G.LAYAK_MULA) for (const k of t === 'spm' ? [''] : G.senaraiKursus(t)) { const c = G.mulaIkutUmur({}, 45); semak(!G.mulaKerjaDewasa(c, t, k), t + k); semak(c.fasa === 'kerja' && c.umurW === 45 && c.sedia && c.layak === t && !c.hutangBelajar && c.tunai === 2000, 'kerja ' + t + k); semak(t === 'spm' ? !H.kerjayaKu(c) : H.kerjayaKu(c) === 'kj_' + k, 'kerjaya ' + k); G.lompat(c); semak(c.hariFasa === 2, 'hari'); }
