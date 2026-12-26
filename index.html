@@ -323,7 +323,6 @@ fbq('track', 'PageView');
   .fpm-dompet p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; opacity: .85; }
   .fpm-pintas { margin: -56px 16px 0; background: #fff; border-radius: 22px; padding: 16px 6px 10px; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 14px; box-shadow: 0 8px 24px rgba(15,23,42,.1); position: relative; }
   .fpm-pintas button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; line-height: 1.15; font-weight: 700; color: #334155; position: relative; }
-  .fpm-pintas.lima { grid-template-columns: repeat(5, minmax(0, 1fr)); } .fpm-pintas.lima button { font-size: 10.5px; padding: 0; }
   .fpm-ik { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; position: relative; }
   .fpm-lencana { position: absolute; top: -6px; right: -8px; min-width: 20px; height: 20px; background: #ef4444; color: #fff; border: 2px solid #fff; border-radius: 10px; font-size: 10.5px; font-style: normal; font-weight: 800; line-height: 16px; padding: 0 5px; text-align: center; box-shadow: 0 2px 6px rgba(239,68,68,.45); }
   .fpm-hero { margin: 18px 16px 0; border-radius: 24px; overflow: hidden; position: relative; height: 210px; box-shadow: 0 8px 22px rgba(15,23,42,.15); }
@@ -379,7 +378,6 @@ fbq('track', 'PageView');
     ['#kadMyjurnal', 'myJurnal', 'fa-book-open-reader', '#e0f2fe', '#0369a1', 'linear-gradient(135deg,#0ea5e9,#2563eb)'],
     ['#kadSmartsolo', 'SmartSolo', 'fa-person-walking-luggage', '#ede9fe', '#6d28d9', 'linear-gradient(135deg,#8b5cf6,#6d28d9)'],
     ['#kadMykids', 'myKids', 'fa-child-reaching', '#fef3c7', '#b45309', 'linear-gradient(135deg,#f59e0b,#ea580c)'],
-    ['#kadMyway', 'myWay', 'fa-paper-plane', '#fae8ff', '#a21caf', 'linear-gradient(135deg,#d946ef,#7e22ce)'],
     ['a[onclick*="mytadbir"]', 'myTADBIR', 'fa-building-columns', '#e2e8f0', '#1e293b', 'linear-gradient(135deg,#475569,#0f172a)'],
     ['a[onclick*="nowsihat.html"]', 'nowSihat', 'fa-heart-pulse', '#dcfce7', '#16a34a', 'linear-gradient(135deg,#16a34a,#65a30d)'],
     ['a[onclick*="\'ourmoney\'"]', 'OurMoney', 'fa-wallet', '#e0e7ff', '#4338ca', 'linear-gradient(135deg,#6366f1,#4338ca)', 'lencanaLuarOurMoney']];
@@ -417,7 +415,7 @@ fbq('track', 'PageView');
     });
     TAMBAH.forEach(function (d) { var el = document.querySelector(d[0]); if (!el || !nampak(el)) return; var th = tajukHuraian(el); kad.push({ el: el, w: d[2], t: th[0], d: th[1], i: d[1], tb: 1 }); sig += th[0] + '|'; });
     if (sig === tanda) return; tanda = sig;
-    var P = $('fpmPintas'); P.innerHTML = ''; P.classList.toggle('lima', pin.length > 8);   // lebih 8 app: 5 sebaris, kekal dua baris
+    var P = $('fpmPintas'); P.innerHTML = '';
     pin.forEach(function (c) {
       var b = document.createElement('button'); b.type = 'button';
       var ik = document.createElement('span'); ik.className = 'fpm-ik'; ik.style.background = c.bg; ik.style.color = c.fg; var i = document.createElement('i'); i.className = 'fa-solid ' + c.i; ik.appendChild(i);
@@ -511,7 +509,7 @@ fbq('track', 'PageView');
 <!-- PINTU MASUK (KAD) -->
 <section id="pintu-masuk" class="scroll-mt-6 mb-10">
     <div class="text-center mb-8">
-        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 mb-2">Satu ekosistem, sembilan pintu masuk</h2>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 mb-2">Satu ekosistem, lapan pintu masuk</h2>
         <p class="text-slate-500">Mulakan dari mana-mana yang paling anda perlukan sekarang. Semuanya berhubung dan berkongsi maklumat keluarga yang sama.</p>
     </div>
 
@@ -611,19 +609,6 @@ fbq('track', 'PageView');
             </span>
         </a>
 
-        <!-- 5B. myWay (game kehidupan, semua akaun) -->
-        <a id="kadMyway" onclick="semakAksesPintu('myWay', 'app/bandar.html')" class="cursor-pointer group bg-white rounded-3xl p-7 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-5" style="background:#fae8ff;color:#a21caf">
-                <i class="fa-solid fa-paper-plane"></i>
-            </div>
-            <h3 class="text-xl font-extrabold text-slate-800">Pilih Jalan Hidupmu</h3>
-            <p class="text-sm font-semibold mb-3" style="color:#a21caf">Game kehidupan sekeluarga (Percubaan)</p>
-            <p class="text-slate-500 text-sm leading-relaxed mb-5 flex-grow">Belajar, kerja, urus duit, beli rumah dan bina keluarga dalam bandar 3D. Main bersama anak, sepupu dan keluarga besar.</p>
-            <span class="inline-flex items-center gap-2 font-bold group-hover:gap-3 transition-all" style="color:#a21caf">
-                Main myWay <i class="fa-solid fa-arrow-right"></i>
-            </span>
-        </a>
-
         <!-- 6. myTADBIR (Premium Dark) -->
         <a onclick="semakAksesPintu('mytadbir', 'mytadbir.html')" class="cursor-pointer group bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-7 border border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col">
             <div class="w-14 h-14 rounded-2xl bg-white/10 text-cyan-400 flex items-center justify-center text-2xl mb-5">
@@ -667,8 +652,7 @@ fbq('track', 'PageView');
         </a>
 
         <!-- 9. Lagi untuk Keluarga (eBook + Mandarin dalam satu kad) -->
-        <style>@media (min-width:1024px){#kadLagi{grid-column:span var(--lagi,3) / span var(--lagi,3)}}</style>
-        <div id="kadLagi" class="bg-white rounded-3xl p-7 border border-slate-100 shadow-sm flex flex-col md:col-span-2">
+        <div class="bg-white rounded-3xl p-7 border border-slate-100 shadow-sm flex flex-col md:col-span-2 lg:col-span-1">
             <h3 class="text-xl font-extrabold text-slate-800">Lagi untuk Keluarga</h3>
             <p class="text-slate-500 text-sm font-semibold mb-5">Bahan bacaan dan pembelajaran tambahan</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow">
@@ -1123,8 +1107,6 @@ fbq('track', 'PageView');
         kS.style.display = (semua || solo) ? '' : 'none';
         // Anakku Hartaku: sembunyi jika tiada pasangan dan tiada anak
         if (kK) kK.style.display = (semua || window.__berpasangan || window.__adaAnak) ? '' : 'none';
-        // Kad terakhir penuhkan baki baris (desktop 3 lajur) supaya tiada ruang kosong
-        const kL = document.getElementById('kadLagi'); if (kL) kL.style.setProperty('--lagi', 3 - [...kL.parentElement.children].filter(x => x.tagName === 'A' && x.style.display !== 'none').length % 3);
     };
 
     window.semakAksesPintu = (namaAplikasi, urlSasaran) => {
