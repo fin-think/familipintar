@@ -192,23 +192,24 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=30';
-import * as F from './bandar-fasa.js?v=30';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=30';
-import * as H from './bandar-hidup.js?v=30';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=30';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=30';
-import * as BD from './bandar-badminton.js?v=30';
-import * as KL from './bandar-keluarga.js?v=30';
+import * as E from './bandar-ekonomi.js?v=31';
+import * as F from './bandar-fasa.js?v=31';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=31';
+import * as H from './bandar-hidup.js?v=31';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=31';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=31';
+import * as BD from './bandar-badminton.js?v=31';
+import * as KL from './bandar-keluarga.js?v=31';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=30';
-import * as GD from './bandar-godaan.js?v=30';
-import * as KB from './bandar-kebaikan.js?v=30';
-import * as BS from './bandar-bersama.js?v=30';
-import * as KO from './bandar-kota.js?v=30';
-import * as PD from './bandar-panduan.js?v=30';
-import { ciptaMuzik } from './bandar-muzik.js?v=30';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=30';
+import * as K_ from './bandar-sukan.js?v=31';
+import * as GD from './bandar-godaan.js?v=31';
+import * as KB from './bandar-kebaikan.js?v=31';
+import * as BS from './bandar-bersama.js?v=31';
+import * as KO from './bandar-kota.js?v=31';
+import * as PD from './bandar-panduan.js?v=31';
+import * as BG from './bandar-bahagi.js?v=31';
+import { ciptaMuzik } from './bandar-muzik.js?v=31';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=31';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1072,8 +1073,24 @@ function temuduga(k) {
 function syif(tahap) {
   soalSiasat(() => soalKerja(s.kerja, tahap), E.SYIF.soalan, { kerja: 'Pelanggan', makan: 'Pesanan', bank: 'Pelanggan' }[s.kerja] || 'Tugasan', 'Tamat syif', b => {
     const r = E.tamatSyif(s, b); adaBudi(); bunyi(r.naik ? 'naik' : 'syiling'); simpan(); segar(); tunjukMuka();
-    panel('Syif tamat', '', `<div class="besar tambah">+${rm(r.gaji)}</div><p>${b} daripada ${E.SYIF.soalan} jawapan betul.</p>${r.potong ? brs('Gaji kasar', rm(r.kasar)) + brs('KWSP 11%, simpanan hari tua', '−' + rm(r.potong), 'tolak') : ''}` + (r.naik ? `<div class="info"><b>Tahniah, kamu naik pangkat jadi ${r.naik}.</b> Gaji lebih tinggi, soalan lebih mencabar.</div>` : '') + (r.makan ? `<div class="info">Kedai belanja kamu makan.${r.percuma ? ` ${E.WAKTU[r.percuma].nama} dah siap.` : ''}</div>` : '') + brs('Tunai sekarang', n(s.tunai)) + btn('ok', 'Terima gaji', 'k penuh'), { ok: () => { tutup(); terlepas(r.lepas); } }, { kunci: true });
+    panel('Syif tamat', '', `<div class="besar tambah">+${rm(r.gaji)}</div><p>${b} daripada ${E.SYIF.soalan} jawapan betul.</p>${r.potong ? brs('Gaji kasar', rm(r.kasar)) + brs('KWSP 11%, simpanan hari tua', '−' + rm(r.potong), 'tolak') : ''}` + (r.naik ? `<div class="info"><b>Tahniah, kamu naik pangkat jadi ${r.naik}.</b> Gaji lebih tinggi, soalan lebih mencabar.</div>` : '') + (r.makan ? `<div class="info">Kedai belanja kamu makan.${r.percuma ? ` ${E.WAKTU[r.percuma].nama} dah siap.` : ''}</div>` : '') + brs('Tunai sekarang', n(s.tunai)) + btn('ok', 'Terima gaji', 'k penuh'), { ok: () => pBahagi(r.gaji, () => { tutup(); terlepas(r.lepas); }) }, { kunci: true });
   });
+}
+// ---- Bahagi duit (ourMoney dalam game). Peraturan: bandar-bahagi.js ----
+const LOGO_OM = '<div style="font-size:13px;font-weight:700;color:var(--lembut);margin:-4px 0 6px">💰 ourMoney</div>';
+function pBahagi(jum, lepas, p = null, aset = 'emas') {
+  jum = Math.min(Math.floor(jum), Math.floor(s.tunai)); if (jum < 10) return lepas(); const gajiKah = E.bekerja(s), bil = BG.bilMalam(s), sendiri = !!p, q = p || BG.cadang(s, jum, bil), o = BG.kira(jum, q), L = BG.langkah(s), R = Object.keys(BG.RUANG).filter(k => k !== 'labur' || BG.bolehLabur(s)), habis = 100 - q.simpan - q.labur - q.sedekah < L, kurang = BG.kurangBil(s, jum, q, bil);
+  const bulat = (k, d, tanda, mati) => `<button class="b p" data-a="ubah:${k}:${d}" aria-label="${d > 0 ? 'Tambah' : 'Kurangkan'} ${BG.RUANG[k].nama.toLowerCase()}" style="min-width:46px;padding:4px 0 7px;font-size:22px"${mati ? ' disabled' : ''}>${tanda}</button>`;
+  panel('Nak bahagi macam mana?', `Kamu dapat ${rm(jum)}`, LOGO_OM + R.map(k => { const x = BG.RUANG[k]; return `<div class="baris"><span class="ikon">${x.ikon}</span><span style="flex:1"><b>${x.nama}</b>${sendiri ? '' : `<small>${k === 'belanja' && !gajiKah ? 'Makan dan beli barang' : x.nota}</small>`}</span><b class="n" style="margin-right:4px">${rm(o[k])}</b>${sendiri && k !== 'belanja' ? bulat(k, -L, '−', q[k] < L) + bulat(k, L, '+', habis) : ''}</div>`; }).join('') +
+    (q.labur ? `<div class="tajuk">Labur dalam</div><div class="pil">${Object.entries(E.LABUR).map(([k, a]) => `<button data-a="aset:${k}" class="${k === aset ? 'on' : ''}">${a.nama}</button>`).join('')}</div><p>Risiko ${E.LABUR[aset].risiko.toLowerCase()}. ${E.LABUR[aset].nota}</p>` : '') +
+    (kurang ? `<div class="info awas">Bil malam ini lebih kurang ${rm(bil)}. ${q.labur || q.sedekah ? 'Kurangkan labur atau sedekah supaya cukup bayar.' : s.syif < E.hadSyif(s) ? 'Buat satu syif lagi supaya cukup bayar.' : 'Jimat dulu hari ini.'}</div>` : gajiKah && bil ? `<div class="info">Bil malam ini lebih kurang ${rm(bil)}.${!q.labur && !sendiri ? ' Cukupkan simpanan dulu, kemudian baru mula labur.' : ''}</div>` : '') +
+    (sendiri ? btn('ok', 'Siap', 'k penuh') : `<div style="display:grid;gap:10px;margin-top:10px">${btn('ok', 'Bahagi macam ini', 'k penuh')}${btn('sendiri', 'Aku pilih sendiri', 'p penuh')}</div>`),
+    { ok: () => { const x = BG.buat(s, jum, q, aset); if (x) { bunyi('syiling'); simpan(true); segar(); } lepas(); }, sendiri: () => pBahagi(jum, lepas, { ...q }, aset), ubah: (k, d) => pBahagi(jum, lepas, { ...q, [k]: Math.max(0, q[k] + +d) }, aset), aset: k => pBahagi(jum, lepas, p, k) }, { kunci: true });
+}
+// Satu baris hasil masa tidur: bintang dan jarak ke sasaran
+function hasilBahagi() {
+  const h = BG.rumusan(s); s.hariBagi = null; if (!h) return ''; const g = h.sasaran, pc = Math.min(100, g.ada / g.perlu * 100);
+  return `<div class="info" style="margin-top:0"><b>${'⭐'.repeat(h.bintang) || '🏦'} ${h.simpan || h.labur ? `Kamu simpan ${rm(h.simpan)}${h.labur ? ` dan labur ${rm(h.labur)}` : ''}.` : 'Esok cuba simpan sikit.'}</b><br>${h.lagi ? `Lagi ${rm(h.lagi)} cukup untuk ${g.nama}.` : `Simpanan kamu dah cukup untuk ${g.nama}!`}<div class="kat m" style="display:block;margin-top:6px"><u style="display:block"><i style="width:${pc}%"></i></u></div></div>`;
 }
 // ---- Bank ----
 const amaun = f => (E.bekerja(s) ? [500, 1000, 5000] : [50, 100, 500]).map(x => btn(`${f}:${x}`, n(x), 'p')).join('');
@@ -1133,13 +1150,13 @@ function sebulan(L, X) {
 }
 function malam(diRumah) {
   if (D.pandu) turun(); latihan = null; batalTugas(); setLari(false);
-  const L = E.tidur(s, diRumah), bk = E.bekerja(s), X = F.lompat(s); if (bk) { H.lompatHidup(s, X, L); if (X.lahir) s.lahirTunggu = 1; if (X.tamatAnak) s.tamatTunggu = 1; } if (X.tamat) pasangRumah(s.rumah); bunyi('naik'); $('roti').innerHTML = ''; tirai(() => { if (!diRumah || L.pengsan || X.tamat) D.masuk(E.tempatTidur(s)); pakaian(); segarKeluarga(); if (L.titip.length) segarPet(); D.setWaktu(s.jam); segar(true); });
+  const hb = hasilBahagi(), L = E.tidur(s, diRumah), bk = E.bekerja(s), X = F.lompat(s); s.bahagi = s.induk ? 0 : BG.duitMasuk(s, X); if (bk) { H.lompatHidup(s, X, L); if (X.lahir) s.lahirTunggu = 1; if (X.tamatAnak) s.tamatTunggu = 1; } if (X.tamat) pasangRumah(s.rumah); bunyi('naik'); $('roti').innerHTML = ''; tirai(() => { if (!diRumah || L.pengsan || X.tamat) D.masuk(E.tempatTidur(s)); pakaian(); segarKeluarga(); if (L.titip.length) segarPet(); D.setWaktu(s.jam); segar(true); });
   if (L.minggu && pemilik && FP.anakDipilih && FP.anakDipilih.id === pemilik.id) FP.catat({ tahap: 'kerja', label: 'Kewangan ' + L.minggu.no, skor: L.minggu.jumlah, jumlah: 100 });
   if (X.png !== undefined) skor('uni', 'Semester ' + X.sem, X.png * 25);
   simpan(true);
   const awal = L.pengsan ? `<div class="info awas">Kesihatan kamu jatuh ke 0 dan kamu dirawat di klinik. Makan elok setiap hari supaya tidak jatuh sakit.</div>` : L.lewat ? `<div class="info awas">Dah pukul 10 malam dan kamu belum balik. Tidur di luar kurang rehat.</div>` : ''; const ktr = L.kotor ? `<div class="info awas">Kamu tidur tanpa mandi. Badan gatal dan tak selesa. Sihat −${E.BERSIH.kotor}.</div>` : ''; const lps = L.lepas.length ? `<div class="info awas">Terlepas makan: ${L.lepas.map(k => E.WAKTU[k].nama.toLowerCase()).join(', ')}. Sihat −${E.TERLEPAS} setiap satu.</div>` : '';
   const pinjam = L.bayar.reduce((j, b) => j + b.simpan, 0), kurang = L.bayar.reduce((j, b) => j + b.kurang, 0);
-  panel(X.bulan ? `${X.bulan} bulan berlalu` : X.spmBelum ? 'Kamu belum ambil SPM' : 'Hari tamat', X.bulan && !X.tamat ? `Umur ${Math.floor(s.umurW)} tahun` : '', (X.spmBelum ? '<div class="info awas">Dewan SPM dibuka pukul 7:30 hingga 11 pagi. Esok pergi awal ke sekolah.</div>' : '') + (X.png !== undefined ? `<div class="besar">${X.png.toFixed(2)}</div><p>Pointer semester ${X.sem}${X.png === 0 ? '. Kamu tidak ambil peperiksaan.' : ''}</p>` : '') + (X.hilangBiasiswa ? '<div class="info awas">Pointer bawah 3.00, jadi biasiswa ditamatkan. Yuran seterusnya guna pembiayaan pendidikan, iaitu hutang.</div>' : '') + (X.ulang ? '<div class="info awas">Purata pointer bawah 2.00. Kamu perlu ulang satu semester.</div>' : '') + (X.peristiwa ? `<div class="info ${X.peristiwa.jumlah < 0 ? 'awas' : ''}"><b>${X.peristiwa.nama}.</b> ${X.peristiwa.teks}${X.peristiwa.lindung ? ` Kos ${rm(X.peristiwa.lindung)} ditanggung takaful.` : ''}</div>` : '') + (X.anak && s.anak.umur < 18 && !X.anak.main && !X.anak.ajar ? `<div class="info awas">${esc(s.anak.nama)} rindu kamu. Luangkan masa dengan dia esok.</div>` : '') + (X.tua && !X.tua.jumpa ? '<div class="info awas">Mak ayah tertunggu-tunggu kamu. Jenguk mereka esok.</div>' : X.tua && X.tua.hati >= 70 ? '<div class="info">Mak ayah gembira dan mendoakan kamu. Anak kamu pun belajar daripada contoh ini.</div>' : '') + (L.minggu && s.zakat ? `<div class="info">Simpanan kamu cukup nisab setahun. Zakat ${rm(s.zakat)} perlu dibayar di Masjid.</div>` : '') + awal + ktr + lps + barisDuit(X.baris) + L.bayar.map(b => brs(b.nota, '−' + n(b.jumlah), 'tolak')).join('') + (L.jelas ? brs('Bil lama dibayar', '−' + n(L.jelas), 'tolak') : '') + (L.susut ? brs('Nilai kereta turun', '−' + n(L.susut), 'tolak') : '') + (L.hibah ? brs('Hibah bank', '+' + n(L.hibah), 'tambah') : '') + (!L.bayar.length && !L.hibah && !X.baris.length && !X.bulan ? '<p>Tiada bayaran malam ini.</p>' : '') +
+  panel(X.bulan ? `${X.bulan} bulan berlalu` : X.spmBelum ? 'Kamu belum ambil SPM' : 'Hari tamat', X.bulan && !X.tamat ? `Umur ${Math.floor(s.umurW)} tahun` : '', hb + (X.spmBelum ? '<div class="info awas">Dewan SPM dibuka pukul 7:30 hingga 11 pagi. Esok pergi awal ke sekolah.</div>' : '') + (X.png !== undefined ? `<div class="besar">${X.png.toFixed(2)}</div><p>Pointer semester ${X.sem}${X.png === 0 ? '. Kamu tidak ambil peperiksaan.' : ''}</p>` : '') + (X.hilangBiasiswa ? '<div class="info awas">Pointer bawah 3.00, jadi biasiswa ditamatkan. Yuran seterusnya guna pembiayaan pendidikan, iaitu hutang.</div>' : '') + (X.ulang ? '<div class="info awas">Purata pointer bawah 2.00. Kamu perlu ulang satu semester.</div>' : '') + (X.peristiwa ? `<div class="info ${X.peristiwa.jumlah < 0 ? 'awas' : ''}"><b>${X.peristiwa.nama}.</b> ${X.peristiwa.teks}${X.peristiwa.lindung ? ` Kos ${rm(X.peristiwa.lindung)} ditanggung takaful.` : ''}</div>` : '') + (X.anak && s.anak.umur < 18 && !X.anak.main && !X.anak.ajar ? `<div class="info awas">${esc(s.anak.nama)} rindu kamu. Luangkan masa dengan dia esok.</div>` : '') + (X.tua && !X.tua.jumpa ? '<div class="info awas">Mak ayah tertunggu-tunggu kamu. Jenguk mereka esok.</div>' : X.tua && X.tua.hati >= 70 ? '<div class="info">Mak ayah gembira dan mendoakan kamu. Anak kamu pun belajar daripada contoh ini.</div>' : '') + (L.minggu && s.zakat ? `<div class="info">Simpanan kamu cukup nisab setahun. Zakat ${rm(s.zakat)} perlu dibayar di Masjid.</div>` : '') + awal + ktr + lps + barisDuit(X.baris) + L.bayar.map(b => brs(b.nota, '−' + n(b.jumlah), 'tolak')).join('') + (L.jelas ? brs('Bil lama dibayar', '−' + n(L.jelas), 'tolak') : '') + (L.susut ? brs('Nilai kereta turun', '−' + n(L.susut), 'tolak') : '') + (L.hibah ? brs('Hibah bank', '+' + n(L.hibah), 'tambah') : '') + (!L.bayar.length && !L.hibah && !X.baris.length && !X.bulan ? '<p>Tiada bayaran malam ini.</p>' : '') +
     (pinjam ? `<div class="info">Tunai tak cukup, jadi ${rm(pinjam)} diambil dari simpanan.</div>` : '') + (kurang ? `<div class="info awas">Duit tak cukup. ${rm(kurang)} jadi bil tertunggak.</div>` : '') + (L.langsai ? `<div class="info">Rumah kamu habis dibayar. Tiada ansuran lagi.</div>` : '') + (L.titip.length ? `<div class="info awas">${esc(L.titip.join(', '))} lama tak dijaga, jadi Kedai Haiwan jaga dia dulu. Kamu boleh ambil semula di sana.</div>` : '') + L.pet.map(p => brs(`Jaga ${esc(p.nama)}, ${p.markah}/3 markah`, p.duit ? '+' + p.duit : '0', p.duit ? 'tambah' : '')).join('') + brs('Solat hari ini', `${L.solat} / 5`) + (bk ? sebulan(L, X) : '') + brs('Nilai bersih', rm(E.nilaiBersih(s))) + btn('ok', X.keputusan ? 'Buka keputusan SPM' : X.tamat ? 'Tamat belajar!' : L.minggu ? 'Lihat laporan kewangan' : 'Selamat pagi', 'k penuh'),
     { ok: () => X.keputusan ? pKeputusan() : X.tamat ? pBayarKonvo() : L.minggu ? pMinggu(L.minggu) : lepasLaporan() }, { kunci: true });
 }
@@ -1163,7 +1180,7 @@ function pMinggu(m) {
   bunyi('naik');
   panel(`Laporan kewangan ${m.no}`, '', `<div class="besar">${m.jumlah}<span style="font-size:20px"> / 100</span></div><p>Skor kewangan</p>${brs('Nilai bersih ' + (m.beza < 0 ? 'turun ' : 'naik ') + n(Math.abs(m.beza)), m.duit + ' / 50')}${brs('Kesihatan', m.badan + ' / 30')}${brs('Bil dibayar', m.bil + ' / 20')}${brs('Solat (tidak dikira skor)', m.solat + ' kali')}${m.pet ? brs('Markah jaga haiwan', m.pet) : ''}<div class="tajuk">Duit masuk</div>${kategori(m.masuk, 'm')}<div class="tajuk">Duit keluar</div>${kategori(m.keluar, '')}<div class="info">${nasihat(m)}</div>${btn('ok', 'Selamat pagi', 'k penuh')}`, { ok: lepasLaporan }, { kunci: true });
 }
-function lepasLaporan() { s.lahirTunggu ? pLahir() : s.tamatTunggu ? pTamat() : s.tanya ? pTanya() : pagi(); }
+function lepasLaporan() { s.lahirTunggu ? pLahir() : s.tamatTunggu ? pTamat() : s.tanya ? pTanya() : s.bahagi >= 10 ? pBahagi(s.bahagi, pagi) : pagi(); }
 // ---- Dompet & menu ----
 function pDompet(tab = 'harta') {
   const t = `<div class="pil"><button data-a="tab:harta" class="${tab === 'harta' ? 'on' : ''}">Harta dan hutang</button><button data-a="tab:belanja" class="${tab === 'belanja' ? 'on' : ''}">Duit masuk keluar</button></div>`;
