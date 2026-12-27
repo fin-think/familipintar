@@ -571,13 +571,14 @@ export function ciptaDunia(canvas) {
     if (kerja) kerja.titik.forEach(q => { S.remove(q.m); q.m.geometry.dispose(); }); kerja = null; if (!k) return; const ox = BILIK[k.tempat] || 0;
     kerja = { ...k, titik: k.titik.map(([x, z]) => { const b = new Bina();
       if (k.jenis === 'habuk') { for (const [a, c, r] of [[0, 0, .34], [.3, .12, .22], [-.28, .1, .24], [.06, -.26, .2]]) b.g(BOLA_K, r, r * .5, r, a, r * .3, c, '#8d8478'); b.g(BOLA_K, .1, .1, .1, .2, .2, -.1, '#b9b0a2'); }
+      else if (k.jenis === 'sampah') { b.g(PAIP, .2, .5, .2, .14, .22, 0, '#d9472b', 0, 1.35); b.g(BOLA_K, .28, .21, .25, -.33, .19, .16, '#f4f1e6'); b.g(KOTAK, .42, .07, .34, 0, .09, -.38, '#4a8df0', .5); }
       else { b.g(new T.CylinderGeometry(1, .72, 1, 12).toNonIndexed(), .36, .5, .36, 0, .25, 0, '#c2643c'); b.g(BOLA_K, .3, .1, .3, 0, .5, 0, '#5b4636'); b.g(PAIP, .04, .5, .04, 0, .75, 0, '#6f9a4a'); b.g(BOLA_K, .2, .07, .1, .16, .7, 0, '#8fae5a'); b.g(BOLA_K, .16, .1, .16, .05, 1, 0, '#c9a15a'); }
       const m = b.jadi(matWatak); m.position.set(ox + x, 0, z); S.add(m); return { m, x: ox + x, z, siap: 0 }; }) };
   }
   function gerakKerja(dt) {
-    if (!kerja) return; for (const q of kerja.titik) { q.m.visible = tempat === kerja.tempat && mod === 'main'; if (q.siap) { q.siap += dt; if (kerja.jenis === 'habuk') q.m.scale.setScalar(Math.max(.001, 1 - q.siap * 3)); continue; }
+    if (!kerja) return; for (const q of kerja.titik) { q.m.visible = tempat === kerja.tempat && mod === 'main'; if (q.siap) { q.siap += dt; if (kerja.jenis !== 'bunga') q.m.scale.setScalar(Math.max(.001, 1 - q.siap * 3)); continue; }
       if (tempat === kerja.tempat && mod === 'main' && !pandu && Math.hypot(q.x - pos.x, q.z - pos.z) < 1.15) { q.siap = .001;
-        if (kerja.jenis !== 'habuk') { const b = new Bina(); b.g(new T.CylinderGeometry(1, .72, 1, 12).toNonIndexed(), .36, .5, .36, 0, .25, 0, '#c2643c'); b.g(PAIP, .05, .7, .05, 0, .8, 0, '#4a9d47'); for (const a of [-1, 1]) b.g(BOLA_K, .24, .08, .12, a * .2, .75, 0, '#58ad50'); for (let i = 0; i < 5; i++) b.g(BOLA_K, .16, .16, .12, Math.sin(i * 1.257) * .2, 1.25 + Math.cos(i * 1.257) * .2, 0, '#ee6f9a'); b.g(BOLA_K, .13, .13, .14, 0, 1.25, .03, '#ffc93c'); const m = b.jadi(matWatak); m.position.copy(q.m.position); S.remove(q.m); q.m.geometry.dispose(); S.add(m); q.m = m; }
+        if (kerja.jenis === 'bunga') { const b = new Bina(); b.g(new T.CylinderGeometry(1, .72, 1, 12).toNonIndexed(), .36, .5, .36, 0, .25, 0, '#c2643c'); b.g(PAIP, .05, .7, .05, 0, .8, 0, '#4a9d47'); for (const a of [-1, 1]) b.g(BOLA_K, .24, .08, .12, a * .2, .75, 0, '#58ad50'); for (let i = 0; i < 5; i++) b.g(BOLA_K, .16, .16, .12, Math.sin(i * 1.257) * .2, 1.25 + Math.cos(i * 1.257) * .2, 0, '#ee6f9a'); b.g(BOLA_K, .13, .13, .14, 0, 1.25, .03, '#ffc93c'); const m = b.jadi(matWatak); m.position.copy(q.m.position); S.remove(q.m); q.m.geometry.dispose(); S.add(m); q.m = m; }
         const f = kerja.ambil; f(kerja.titik.filter(z => !z.siap).length); if (!kerja) return; } }
   }
   // --- adik-beradik dari peranti lain ---
@@ -607,10 +608,11 @@ export function ciptaDunia(canvas) {
   function gerakKawan(dt) {
     katas = katas.filter(k => { if (t > k.had || k.tp !== tempat || (mod !== 'main' && k.y > 2)) { buangTag(k.p); return false; } k.p.position.set(k.o.position.x, k.y, k.o.position.z); k.p.quaternion.copy(cam.quaternion); return true; });
     if (diri.kt) { if (t > diri.had || mod !== 'main') { buangTag(diri.kt); diri.kt = null; } else { diri.kt.position.set(pos.x, 2.95 + pos.y, pos.z); diri.kt.quaternion.copy(cam.quaternion); } }
+    let saf = 0, safD = 0;
     for (const k of kawan.values()) {
       const d = k.d, ada = d.t === tempat && tempat !== 'rumah' && (mod === 'main' || mod === 'solat' || mod === 'aktiviti') && !d.sorok && !(tayang && Math.hypot(d.x - pos.x, d.z - pos.z) < 5); k.g.visible = ada; if (k.kt && t > k.had) { buangTag(k.kt); k.kt = null; }
       const dx = d.x - k.x, dz = d.z - k.z, j = Math.hypot(dx, dz), s = Math.min(j, k.v * dt); if (j > .02) { k.x += dx / j * s; k.z += dz / j * s; } const arahK = j > .25 ? Math.atan2(dx, dz) : d.h; k.h += Math.atan2(Math.sin(arahK - k.h), Math.cos(arahK - k.h)) * Math.min(1, dt * 9);
-      if (!ada) continue; let x = k.x, z = k.z; const ex = x - pos.x, ez = z - pos.z, e = Math.hypot(ex, ez), sl = d.po && d.po !== 'urut', r = d.po === 'urut' ? 0 : sl ? 1.35 : d.k ? 0 : .85; if (e < r) { if (sl && wKini && d.w.jantina !== wKini.jantina) { x = pos.x; z = pos.z + (d.w.jantina === 'P' ? 1.9 : -1.9); } else if (sl || e < .05) x = pos.x + (d.id > (d.saya || '') ? r : -r); else { x = pos.x + ex / e * r; z = pos.z + ez / e * r; } }   // jangan bertindih dengan pemain
+      if (!ada) continue; let x = k.x, z = k.z; const ex = x - pos.x, ez = z - pos.z, e = Math.hypot(ex, ez), sl = d.po && d.po !== 'urut', r = d.po === 'urut' ? 0 : sl ? 1.35 : d.k ? 0 : .85; if (e < r) { if (sl && wKini && d.w.jantina !== wKini.jantina) { x = pos.x + [0, 1.35, -1.35][safD++ % 3]; z = pos.z + (d.w.jantina === 'P' ? 1.9 : -1.9); } else if (sl) { const n = saf++; x = pos.x + (d.id > (d.saya || '') === n % 2 < 1 ? r : -r) * (1 + (n >> 1)); } else if (e < .05) x = pos.x + (d.id > (d.saya || '') ? r : -r); else { x = pos.x + ex / e * r; z = pos.z + ez / e * r; } }   // jangan bertindih dengan pemain
       k.g.position.set(x, 0, z); k.o.rotation.y = k.h; k.l += ((j > .25 ? Math.min(1.35, k.v / 7) : 0) - k.l) * Math.min(1, dt * 10); if (k.kr) { k.kr.rotation.y = k.h; k.o.position.set(-Math.sin(k.h) * .35, .62, -Math.cos(k.h) * .35); k.o.scale.setScalar(.66); } else { k.o.position.set(0, 0, 0); k.o.scale.setScalar(.82); }
       k.o.userData.gerak(dt, k.kr ? 0 : k.l, false); if (k.kt) { k.o.userData.lambai(t); k.kt.quaternion.copy(cam.quaternion); } else k.o.userData.diam(); k.nm.visible = !sl || d.po === 'pandu'; k.nm.quaternion.copy(cam.quaternion);
     }
