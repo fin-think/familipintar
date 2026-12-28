@@ -1,5 +1,5 @@
 // node ujian/bandar-kota.test.mjs
-import assert from 'node:assert/strict'; import * as K from '../app/bandar-kota.js'; import * as BD from '../app/bandar-badminton.js?v=33'; import { ciptaBersama } from '../app/bandar-bersama.js?v=33';
+import assert from 'node:assert/strict'; import * as K from '../app/bandar-kota.js'; import * as BD from '../app/bandar-badminton.js?v=34'; import { ciptaBersama } from '../app/bandar-bersama.js?v=34';
 let jam = 1e12; const DB = {}, dengar = [], padan = (d, w) => w.every(([k, , v]) => d[k] === v), hebah = c => dengar.filter(q => q.c === c).forEach(q => q.f({ forEach: g => Object.values(DB[c] || {}).filter(d => padan(d, q.w)).forEach(d => g({ data: () => structuredClone(d) })) }));
 const fs = { doc: (d, c, i) => ({ c, i }), collection: (d, c) => c, where: (...a) => a, query: (c, ...w) => ({ c, w }), onSnapshot: (q, f) => { const o = { ...q, f }; dengar.push(o); hebah(q.c); return () => dengar.splice(dengar.indexOf(o), 1); }, setDoc: async (r, d) => { (DB[r.c] = DB[r.c] || {})[r.i] = structuredClone(d); hebah(r.c); }, getDocs: async q => ({ forEach: g => Object.values(DB[q.c] || {}).filter(d => padan(d, q.w)).forEach(d => g({ data: () => d })) }) }, FP = { fs, db: 0 };
 const main = (uid, id, x, bdr = 1) => { const q = { x, t: 'bandar', log: [] }, ambil = () => ({ nama: id + ' bin Penuh', w: '{}', t: q.t, x: q.x, z: 0, h: 0, g: 0 }), ubah = (j, k) => j !== 'data' && q.log.push(j + (k ? ':' + k.id : '')); q.b = K.gabung(ciptaBersama({ FP, uid, id, jam: () => jam, ambil, ubah })); q.b.kota = K.ciptaKota({ FP, uid, id, kumpulan: 'G_keluarga', bdr, kel: 'Hasn Ahmad', jam: () => jam, ambil, ubah }); return q; };
@@ -28,3 +28,10 @@ for (let m = 0; m < 200; m++) {
   assert.equal(P[0].saya, P[1].dia); assert.equal(P[0].dia, P[1].saya); assert.equal(BD.keputusan(P[0]), L[BD.keputusan(P[1])]); mg += BD.keputusan(P[0]) === 'menang'; rali += bil;
 }
 assert(mg > 20 && mg < 180); console.log('LULUS kota', mg, (rali / 200).toFixed(0) + ' pukulan');
+{ // teks yang ditaip tak pernah keluar dari rumah
+  const { gabung } = await import('../app/bandar-kota.js?v=34'), B = await import('../app/bandar-bersama.js?v=34'), assert = (await import('node:assert/strict')).default;
+  const sal = () => { const h = []; return { h, senarai: () => [], semua: () => [], kawan: () => null, khas: x => h.push(x), tik() {}, tamat() {} }; }, r = sal(), k = sal(), q = sal(), g = gabung(r); g.kota = k; g.rakan = q;
+  g.khas({ taip: { s: 'rahsia', n: 1 } }); g.khas({ kata: { i: 0, n: 2 }, taip: { s: 'x', n: 3 } }); assert.equal(r.h.length, 2); assert.deepEqual([k.h, q.h], [[{ kata: { i: 0, n: 2 } }], [{ kata: { i: 0, n: 2 } }]]);
+  assert.equal(new Set(B.AYAT).size, B.AYAT.length); for (const [n, a] of B.KUMPULAN) assert.ok(a.length >= 7 && a.every(i => i >= 0), n); assert.equal(B.AYAT[1], 'Waalaikumussalam!'); assert.equal(B.AYAT[16], 'Dah makan belum?');
+  assert.equal(B.bersihTaip('  a\n\u202e b  '), 'a b'); assert.equal(B.bersihTaip('z'.repeat(99)).length, 60); console.log('LULUS cakap', B.KUMPULAN.reduce((j, x) => j + x[1].length, 0));
+}

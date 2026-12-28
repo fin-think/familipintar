@@ -1,9 +1,25 @@
 /* bandar-bersama.js - adik-beradik dalam akaun FP yang sama main serentak di peranti masing-masing.
  * Setiap anak tulis SATU dokumen sahaja: mle_bandar/{uid}_{anak}. Yang lain dengar melalui onSnapshot.
  * Duit, kerja dan hari kekal masing-masing; yang dikongsi hanya tempat berdiri, ayat siap dan pilihan sepakan penalti.
- * Tiada chat bebas: ayat dihantar sebagai nombor dalam senarai AYAT.
+ * Kawan dan keluarga besar: tiada chat bebas, ayat dihantar sebagai nombor dalam senarai AYAT (tambah di hujung sahaja, nombor lama jangan berubah).
+ * Serumah sahaja boleh menaip: medan `taip`, tidak pernah dihantar ke saluran lain (PERIBADI dalam bandar-kota.js), dan dipadam selepas beberapa saat.
  */
-export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!', 'Bagus, teruskan!', 'Bangga dengan kamu!', 'Hati-hati ya!', 'Dah makan belum?'];
+export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!', 'Bagus, teruskan!', 'Bangga dengan kamu!', 'Hati-hati ya!', 'Dah makan belum?',
+  'Jom lawan kuiz!', 'Jom belajar sama-sama!', 'Jom main badminton!', 'Jom gotong-royong!', 'Jom solat sama-sama!', 'Jom ikut saya!', 'Jom makan!',
+  'Okey!', 'Ya, jom!', 'Kejap ya', 'Tak boleh sekarang', 'Nanti kita main', 'Saya tak tahu', 'Betul tu!', 'Saya kena keluar dulu', 'Jumpa lagi!',
+  'Pandainya kamu!', 'Terbaik!', 'Tahniah!', 'Cantiknya baju kamu!', 'Jangan putus asa!',
+  'Kamu kat mana?', 'Apa khabar?', 'Dah siap kerja sekolah?', 'Dah solat?', 'Nak main apa?', 'Nak saya tolong?',
+  '😂', '👍', '❤️', '🎉', '😢', '😮', '🤲', '👋'];
+export const HAD_TAIP = 60, bersihTaip = t => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, HAD_TAIP);
+const no = a => a.map(t => AYAT.indexOf(t));
+export const KUMPULAN = [
+  ['Adab', no(['Assalamualaikum!', 'Waalaikumussalam!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!', 'Hati-hati ya!'])],
+  ['Ajak', no(['Jom lawan kuiz!', 'Jom belajar sama-sama!', 'Jom main bola!', 'Jom main badminton!', 'Jom solat sama-sama!', 'Jom gotong-royong!', 'Jom ke taman!', 'Jom makan!', 'Jom ikut saya!', 'Jom balik rumah!'])],
+  ['Balas', no(['Okey!', 'Ya, jom!', 'Kejap ya', 'Tunggu saya!', 'Tak boleh sekarang', 'Nanti kita main', 'Betul tu!', 'Saya tak tahu', 'Saya kena keluar dulu', 'Jumpa lagi!'])],
+  ['Puji', no(['Hebatnya!', 'Pandainya kamu!', 'Terbaik!', 'Tahniah!', 'Bagus, teruskan!', 'Jangan putus asa!', 'Bangga dengan kamu!', 'Cantiknya baju kamu!'])],
+  ['Tanya', no(['Apa khabar?', 'Kamu kat mana?', 'Nak main apa?', 'Dah makan belum?', 'Dah solat?', 'Dah siap kerja sekolah?', 'Nak saya tolong?'])],
+  ['Emoji', no(['😂', '👍', '❤️', '🎉', '😢', '😮', '🤲', '👋'])]
+];
 const DEKAT = 900, JAUH = 4000, DENYUT = 20000, HILANG = 50000, SELA = 250;   // milisaat
 
 // ambil() -> keadaan anak ini sekarang; ubah(jenis, kawan) dipanggil bila ada yang masuk, keluar, atau hantar ayat
@@ -21,6 +37,7 @@ export function ciptaBersama({ FP, uid, id, ambil, ubah = () => {}, jam = Date.n
       const k = { ...d, id: ki, dilihat: segar ? jam() : 0 }; kawan.set(k.id, k); const kini = adaHidup(k);
       if (kini && !dulu) { kotor = true; ubah('masuk', k); } if (!kini && dulu) ubah('keluar', k);
       if (kini && k.kata && (!l || !l.kata || l.kata.n !== k.kata.n) && (dulu || segar && !mula)) ubah('kata', k);
+      if (kini && k.taip && (!l || !l.taip || l.taip.n !== k.taip.n) && (dulu || segar && !mula)) ubah('taip', k);
     }
     mula = false; ubah('data');
   }

@@ -82,8 +82,9 @@ function papan(teks, w, h, latar, warna = '#ffffff', saiz = 0) {
   const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
   const x = c.getContext('2d'); x.fillStyle = latar; x.beginPath(); x.roundRect(0, 0, c.width, c.height, c.height * .3); x.fill();
   let s = saiz || c.height * .62; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = warna;
-  do { x.font = `800 ${s}px "Baloo 2", Poppins, sans-serif`; s -= 2; } while (x.measureText(teks).width > c.width * .9 && s > 10);
-  x.fillText(teks, c.width / 2, c.height * .54);
+  const L = teks.split('\n'); if (L.length > 1) s = c.height * .82 / L.length;
+  do { x.font = `800 ${s}px "Baloo 2", Poppins, sans-serif`; s -= 2; } while (L.some(q => x.measureText(q).width > c.width * .9) && s > 10);
+  L.forEach((q, i) => x.fillText(q, c.width / 2, L.length > 1 ? c.height * (.5 + (i - (L.length - 1) / 2) * .84 / L.length + .03) : c.height * .54));
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
   return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true }));
 }
@@ -582,7 +583,7 @@ export function ciptaDunia(canvas) {
         const f = kerja.ambil; f(kerja.titik.filter(z => !z.siap).length); if (!kerja) return; } }
   }
   // --- adik-beradik dari peranti lain ---
-  const kawan = new Map(), LEBAR = t => Math.min(3.9, .7 + t.length * .19);
+  const kawan = new Map(), LEBAR = t => Math.min(4.4, .7 + Math.max(...t.split('\n').map(q => q.length)) * .19);
   function tag(t, latar, warna, y, h = .46) { const p = papan(t, h === .46 ? Math.min(2.6, .5 + t.length * .2) : LEBAR(t), h, latar, warna); p.material.depthTest = false; p.renderOrder = 5; p.position.y = y; return p; }
   const buangTag = p => { if (!p) return; p.removeFromParent(); p.material.map.dispose(); p.material.dispose(); p.geometry.dispose(); };
   function buangKawan(k) { S.remove(k.g); k.o.userData.buang(); if (k.kr) k.kr.geometry.dispose(); buangTag(k.nm); buangTag(k.kt); }
@@ -596,7 +597,9 @@ export function ciptaDunia(canvas) {
       const po = d.po || (d.k ? 'pandu' : null); if (po !== k.po) { k.po = po; k.o.userData.pose(po); } k.d = d;
     }
   }
-  function kataKawan(i, teks) { const k = i ? kawan.get(i) : diri; if (!k) return; buangTag(k.kt); k.kt = tag(teks, '#fffaf0', '#20343a', 3.4, .6); k.had = t + 5; (i ? k.g : S).add(k.kt); }
+  // Ayat panjang (ditaip) dipecah kepada beberapa baris, paling banyak 22 huruf sebaris
+  function pecah(t) { if (t.length <= 24) return t; const L = ['']; for (let w of t.split(' ')) { while (w.length > 22) { L.push(w.slice(0, 22)); w = w.slice(22); } const a = L[L.length - 1]; if (!a) L[L.length - 1] = w; else if ((a + ' ' + w).length <= 22) L[L.length - 1] = a + ' ' + w; else L.push(w); } return L.filter(Boolean).join('\n'); }
+  function kataKawan(i, teks) { const k = i ? kawan.get(i) : diri; if (!k) return; buangTag(k.kt); const q = pecah(teks), n = q.split('\n').length, h = n > 1 ? .16 + .44 * n : .6; k.naik = (h - .6) / 2; k.kt = tag(q, '#fffaf0', '#20343a', 3.4 + k.naik, h); k.had = t + (teks.length > 24 ? 9 : 5); (i ? k.g : S).add(k.kt); }
   const diri = { kt: null, had: 0 };
   // Orang paling dekat (pekerja, mak ayah, orang lalu, adik-beradik) dan balasan mereka
   function orangDekat() {
@@ -607,7 +610,7 @@ export function ciptaDunia(canvas) {
   const sampah = []; function setSampah(a) { for (const q of sampah) { bandar.remove(q.m); q.m.geometry.dispose(); zon.bandar.splice(zon.bandar.indexOf(q.z), 1); } sampah.length = 0; for (const { x, z, id } of a) { const b = new Bina(); b.g(PAIP, .13, .36, .13, .1, .15, 0, '#d9472b', 0, 1.35); b.g(BOLA_K, .2, .15, .18, -.25, .13, .12, '#f4f1e6'); b.g(KOTAK, .3, .05, .24, 0, .06, -.28, '#4a8df0', .5); const m = b.jadi(matWatak); m.position.set(x, .08, z); bandar.add(m); const zn = { id: 'sampah', kunci: id, x, z, r: 1.7, label: 'Kutip sampah' }; zon.bandar.push(zn); sampah.push({ m, z: zn }); } }
   function gerakKawan(dt) {
     katas = katas.filter(k => { if (t > k.had || k.tp !== tempat || (mod !== 'main' && k.y > 2)) { buangTag(k.p); return false; } k.p.position.set(k.o.position.x, k.y, k.o.position.z); k.p.quaternion.copy(cam.quaternion); return true; });
-    if (diri.kt) { if (t > diri.had || mod !== 'main') { buangTag(diri.kt); diri.kt = null; } else { diri.kt.position.set(pos.x, 2.95 + pos.y, pos.z); diri.kt.quaternion.copy(cam.quaternion); } }
+    if (diri.kt) { if (t > diri.had || mod !== 'main') { buangTag(diri.kt); diri.kt = null; } else { diri.kt.position.set(pos.x, 2.95 + (diri.naik || 0) + pos.y, pos.z); diri.kt.quaternion.copy(cam.quaternion); } }
     let saf = 0, safD = 0;
     for (const k of kawan.values()) {
       const d = k.d, ada = d.t === tempat && tempat !== 'rumah' && (mod === 'main' || mod === 'solat' || mod === 'aktiviti') && !d.sorok && !(tayang && Math.hypot(d.x - pos.x, d.z - pos.z) < 5); k.g.visible = ada; if (k.kt && t > k.had) { buangTag(k.kt); k.kt = null; }

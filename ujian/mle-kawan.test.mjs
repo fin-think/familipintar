@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as R from '../app/mle-kawan.js?v=1';
-import { gabung, idKota } from '../app/bandar-kota.js?v=33';
+import { gabung, idKota } from '../app/bandar-kota.js?v=34';
 for (let i = 0; i < 200; i++) assert.ok(R.sahKod(R.buatKod())); assert.ok(!R.sahKod('ABCDE1') && !R.sahKod('ABC')); assert.equal(R.bersihKod(' ab-c 2z9x'), 'ABC2Z9');
 const A = { uid: 'U1', anak: 'a1', nama: 'Aiman Ali', kel: 'Hasn X' }, B = { uid: 'U9', anak: 'c1', nama: 'Danial Z', kel: 'Farid' };
 assert.equal(R.pasangan(A, B).id, R.pasangan(B, A).id); assert.deepEqual(R.pasangan(B, A).uids, ['U1', 'U9']);

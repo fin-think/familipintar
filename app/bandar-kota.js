@@ -5,9 +5,9 @@
  * Automatik untuk semua ahli: jemputan dan Salam Paut myNasab ialah tapisannya.
  * Arahan, laporan dan upah tidak pernah dihantar ke saluran ini.
  */
-import { ciptaBersama } from './bandar-bersama.js?v=33';
+import { ciptaBersama } from './bandar-bersama.js?v=34';
 export const HAD = 8, SEGAR = 90000, SIMPAN = 12 * 36e5, SENDIRI = 36e5, AWAL = 'k~';
-const PERIBADI = ['arah', 'balas', 'lapor', 'buat'];
+const PERIBADI = ['arah', 'balas', 'lapor', 'buat', 'taip'];
 export const satuNama = t => String(t || '').trim().split(/\s+/)[0].slice(0, 14);
 export const idKota = (uid, anak) => AWAL + uid + '_' + anak;
 export const orangKota = i => String(i).startsWith(AWAL);

@@ -1,5 +1,5 @@
 // node ujian/bandar-bahagi.test.mjs
-import assert from 'node:assert/strict'; import * as B from '../app/bandar-bahagi.js?v=33'; import * as E from '../app/bandar-ekonomi.js?v=33'; import * as F from '../app/bandar-fasa.js?v=33'; import * as H from '../app/bandar-hidup.js?v=33';
+import assert from 'node:assert/strict'; import * as B from '../app/bandar-bahagi.js?v=34'; import * as E from '../app/bandar-ekonomi.js?v=34'; import * as F from '../app/bandar-fasa.js?v=34'; import * as H from '../app/bandar-hidup.js?v=34';
 const jum = s => s.tunai + s.simpan + Object.values(s.labur).reduce((a, l) => a + l.kos, 0) + (s.jumSedekah || 0);
 const a = F.mulaHidup({}, 10); E.tidur(a); const X = F.lompat(a); assert.equal(B.duitMasuk(a, X), 150); let j0 = jum(a); const o = B.buat(a, 150, B.cadang(a, 150)); assert.deepEqual(o, { simpan: 45, labur: 0, sedekah: 15, belanja: 90 }); assert.equal(jum(a), j0); assert.equal(B.rumusan(a).bintang, 3); assert.equal(B.rumusan(a).lagi, 155);
 B.buat(a, 100, { simpan: 0, labur: 50, sedekah: 0 }); assert.equal(E.nilaiLabur(a), 0, 'pelajar belum boleh labur');
