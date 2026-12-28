@@ -1311,7 +1311,10 @@ function watakBaru(p, lama) {
   $('mula').hidden = true; document.body.classList.add('main'); D.keMula();
   cipta(lama || watakLama || p && p.induk && { ...WATAK_LALAI[j], nama: KL.INDUK[p.induk].nama, ...(j === 'P' ? { baju: '#8a4f9e', warnaKepala: '#f4f4f0' } : { gaya: 'melayu', kepala: 'kopiah', baju: '#2f6fde' }) } || { ...WATAK_LALAI[j], nama: p ? String(p.nama || '').split(' ')[0].slice(0, 14) : '' }, { teks: 'Seterusnya', f: w => { $('lapis').hidden = true; mulaMain(Object.assign(p && !p.induk ? F.mulaIkutUmur(w, p.umur) : F.mulaHidup(w, p && p.umur), p && p.induk ? {} : { ajar: 1 }), p); D.masuk('parents'); simpan(true); if (!s.pilih) s.induk ? pSelamatInduk() : pMisi(); } }, () => { document.body.classList.remove('main'); D.setMod('mula'); $('mula').hidden = false; });
 }
-$('btnMain').onclick = () => { bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; const f = () => c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); c.p && (c.p.induk || c.p.diri) ? sahkanInduk(c.p, f) : f(); };
+// App FP yang dipasang dikunci menegak oleh manifest.json. Dalam myWay sahaja, skrin ikut arah telefon; keluar dari halaman, kunci asal kembali
+const bukaPusing = () => { try { const o = screen.orientation, l = o && o.lock && matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches && o.lock('any'); if (l) l.catch(() => {}); } catch (e) { /* tak disokong */ } };
+bukaPusing(); addEventListener('pagehide', () => { try { screen.orientation.unlock(); } catch (e) { /* tak disokong */ } }); addEventListener('pageshow', e => { if (e.persisted) bukaPusing(); });
+$('btnMain').onclick = () => { bukaPusing(); bunyi('klik'); mulaMuzik(); const c = calon || { p: null, s: null }; const f = () => c.s ? mulaMain(c.s, c.p) : watakBaru(c.p); c.p && (c.p.induk || c.p.diri) ? sahkanInduk(c.p, f) : f(); };
 // Ayah/Ibu: minta kata laluan akaun supaya anak tak boleh masuk sebagai ibu bapa. "Ingat" disimpan pada peranti ini sahaja
 const kunciIngat = p => 'fp_bandar_induk_' + p.uid;
 function sahkanInduk(p, terus) {
