@@ -1,9 +1,9 @@
 /* bandar-bahagi.js - Bahagi duit (ala ourMoney): sekali tekan setiap kali dapat duit saku, elaun atau gaji.
  * Simpan masuk simpanan bank, Labur masuk pelaburan (bila dah bekerja), Sedekah direkod, bakinya Belanja (tunai).
  * Medan save baru (semua pilihan, save lama selamat): s.bahagi = jumlah menunggu, s.hariBagi = { jum, simpan, labur, sedekah }. */
-import * as E from './bandar-ekonomi.js?v=32';
-import * as F from './bandar-fasa.js?v=32';
-import * as H from './bandar-hidup.js?v=32';
+import * as E from './bandar-ekonomi.js?v=33';
+import * as F from './bandar-fasa.js?v=33';
+import * as H from './bandar-hidup.js?v=33';
 export const RUANG = { simpan: { ikon: '🏦', nama: 'Simpan', nota: 'Untuk sasaran dan kecemasan' }, labur: { ikon: '📈', nama: 'Labur', nota: 'Boleh untung, boleh rugi' }, sedekah: { ikon: '🤲', nama: 'Sedekah', nota: 'Bantu orang lain' }, belanja: { ikon: '🛍️', nama: 'Belanja', nota: 'Makan, bil dan ansuran' } };
 export const bolehLabur = s => E.bekerja(s);
 export const langkah = s => E.bekerja(s) ? 5 : 10;   // peratus setiap tekan

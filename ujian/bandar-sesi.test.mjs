@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { keputusan, ganjaran, upahBantu, betul, jumTabung, semakTabung, AKTIVITI, HADIAH, TABUNG } from '../app/bandar-sesi.js?v=32';
+import { keputusan, ganjaran, upahBantu, betul, jumTabung, semakTabung, AKTIVITI, HADIAH, TABUNG } from '../app/bandar-sesi.js?v=33';
 assert.equal(betul('10110'), 3); assert.equal(betul(undefined), 0);
 const R = { a: { p: '11110', d: 1 }, b: { p: '11000', d: 1 }, c: { p: '1', d: 0 } };
 let k = keputusan('lawan', ['a', 'b', 'c'], R, 'a'); assert.ok(k.menang && !k.seri && k.ramai); assert.equal(k.senarai[2].u, 'c');

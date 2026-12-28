@@ -5,7 +5,7 @@
  *   p = hasil setiap langkah ('101'), d = 1 bila siap, t = minta pembayang, b = jawapan bantuan, k = bantuan yang betul.
  * uni = id seluruh keluarga (KO.idKota), sebab adik-beradik dan sepupu dilihat dengan id berlainan. Tiada teks bebas dihantar.
  */
-import * as KO from './bandar-kota.js?v=32';
+import * as KO from './bandar-kota.js?v=33';
 export const AKTIVITI = {
   lawan:   { ikon: '🧠', nama: 'Lawan kuiz', nota: '5 soalan ikut umur sendiri. Siapa paling banyak betul?', kuiz: 5, ajak: 'lawan kuiz' },
   pasukan: { ikon: '🤝', nama: 'Kuiz pasukan', nota: 'Kumpul jawapan betul sama-sama untuk capai sasaran.', kuiz: 5, tolong: 1, ajak: 'jawab kuiz satu pasukan' },
@@ -33,7 +33,7 @@ export function ciptaSesi(C) {   // C = alat daripada bandar.html
   const { panel, btn, esc, rm, roti, bunyi, simpan, segar } = C; let S = null, jawabId = '', rotiId = '', q = null, akhirL = '', ajakanKini = null;
   const aku = () => C.uni(), dok = u => { const b = C.bersama(), p = C.pemilik(); if (!b) return null; const awal = KO.idKota(p.uid, ''); return b.kawan(u.startsWith(awal) ? u.slice(awal.length) : u); }, uniK = k => KO.orangKota(k.id) ? k.id : KO.idKota(C.pemilik().uid, k.id);
   const sesK = u => { const k = dok(u); return k && k.ses && S && k.ses.id === S.id ? k.ses : null; }, nama = u => u === aku() ? 'Kamu' : (S && S.nama[u]) || (dok(u) ? C.nama(dok(u)) : 'Pemain');
-  const siar = () => { const b = C.bersama(); if (!b) return; const { id, p, d, t, b: bt, k } = S, asas = { id, p, d, t: t || null, b: bt || null, k: k || null }; b.khas({ ses: S.tuan ? { ...asas, tuan: 1, jn: S.jn, cfg: S.cfg, ahli: S.ahli, m: S.m, main: S.main } : { ...asas, hos: S.hos } }); };
+  const siar = () => { const b = C.bersama(); if (!b) return; const { id, p, d, t, b: bt, k } = S, asas = { id, p, d, t: t || null, b: bt || null, k: k || null }; b.khas({ ses: S.tuan ? { ...asas, tuan: 1, jn: S.jn, cfg: S.cfg, ahli: S.ahli, m: S.m, main: S.main, nm: S.m ? Object.fromEntries(S.main.map(u => [u, u === aku() ? C.namaSaya() : S.nama[u] || ''])) : {}, rk: Object.fromEntries(lain().map(u => [u, { p: (S.rekod[u] || {}).p || '', d: (S.rekod[u] || {}).d || 0, h: S.hilang[u] === 1 ? 1 : 0 }])) } : { ...asas, hos: S.hos } }); };
   const baru = o => { S = { p: '', d: 0, t: null, b: null, k: null, main: [], nama: {}, rekod: {}, hilang: {}, bantuDah: {}, kDah: {}, minta: 2, st: 'lobi', ...o }; };
   function tamat(teks) { if (!S) return; const b = C.bersama(), g = S.jn === 'gotong'; S = null; q = null; if (b) b.khas({ ses: null }); if (g) C.gotongHenti(); if (teks) { C.tutup(); roti(teks); } }
 
@@ -99,12 +99,13 @@ export function ciptaSesi(C) {   // C = alat daripada bandar.html
     if (S.st === 'hasil') return tikAjakan(b);
     if (S.st === 'lobi') {
       if (S.tuan) { if (kini - S.mula > 120000) return tamat('Tiada yang sempat masuk. Cuba lagi nanti.'); const L = JSON.stringify([masukLobi(), S.ahli.map(u => (dok(u) || {}).tolak === S.id)]); if (L !== akhirL) { akhirL = L; if (C.tajuk() === AKTIVITI[S.jn].nama) lobi(); } return; }
-      const h = sesK(S.hos); if (h) { S.hLihat = kini; if (h.m) { if (!(h.main || []).includes(aku())) return tamat('Mereka dah mula dulu.'); S.main = h.main; return mula(); } } else if (kini - (S.hLihat || S.mula) > (dok(S.hos) && S.hLihat ? 1200 : 5000)) return tamat(`${nama(S.hos)} dah batalkan.`); return;
+      const h = sesK(S.hos); if (h) { S.hLihat = kini; if (h.m) { if (!(h.main || []).includes(aku())) return tamat('Mereka dah mula dulu.'); S.main = h.main; for (const u in h.nm || {}) if (!S.nama[u]) S.nama[u] = String(h.nm[u]).slice(0, 14); return mula(); } } else if (kini - (S.hLihat || S.mula) > (dok(S.hos) && S.hLihat ? 1200 : 5000)) return tamat(`${nama(S.hos)} dah batalkan.`); return;
     }
-    let ubah = false; for (const u of lain()) {
-      const x = sesK(u), r = S.rekod[u] || {}; if (x) { if (r.p !== x.p || r.d !== x.d) { S.rekod[u] = { p: x.p, d: x.d }; ubah = true; } if (S.hilang[u]) { S.hilang[u] = 0; ubah = true; } if (x.k && x.k.u === aku() && !S.kDah[u + x.k.n]) { S.kDah[u + x.k.n] = 1; S.bantuBetul = (S.bantuBetul || 0) + 1; const up = upahBantu(C.s()); if (up) { C.terima(up, 'Tolong kawan'); segar(); } roti(`Pembayang kamu betul! ${nama(u)} kata terima kasih.`, 'baik'); bunyi('naik'); } }
+    let ubah = false; const hs = S.tuan ? null : sesK(S.hos); for (const u of lain()) {
+      let x = sesK(u); if (!x && hs && hs.rk && hs.rk[u] && !hs.rk[u].h) x = hs.rk[u]; const r = S.rekod[u] || {}; if (x) { if (r.p !== x.p || r.d !== x.d) { S.rekod[u] = { p: x.p, d: x.d }; ubah = true; } if (S.hilang[u]) { S.hilang[u] = 0; ubah = true; } if (x.k && x.k.u === aku() && !S.kDah[u + x.k.n]) { S.kDah[u + x.k.n] = 1; S.bantuBetul = (S.bantuBetul || 0) + 1; const up = upahBantu(C.s()); if (up) { C.terima(up, 'Tolong kawan'); segar(); } roti(`Pembayang kamu betul! ${nama(u)} kata terima kasih.`, 'baik'); bunyi('naik'); } }
       else if (!r.d && S.hilang[u] !== 1) { S.hilang[u] = S.hilang[u] || kini; if (kini - S.hilang[u] > SENYAP) { S.hilang[u] = 1; ubah = true; } }
     }
+    if (ubah && S.tuan) siar();
     if (S.jn === 'gotong' && S.st === 'main' && !C.gotongAda()) return tamat('Gotong-royong dihentikan.');
     if (S.st === 'tunggu') { const t = C.tajuk(); if (t.startsWith('Tolong ')) return; if (ubah || (kini - S.tSiap > 30000 && !S.lama)) { if (kini - S.tSiap > 30000) S.lama = 1; tunggu(); } else tolong(); } else if (AKTIVITI[S.jn].kuiz && C.tajuk().startsWith('Soalan ')) tolong();
   }

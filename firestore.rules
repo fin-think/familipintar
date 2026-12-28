@@ -514,6 +514,36 @@ match /nowsihat_klien/{pid} {
       allow delete: if login() && id.matches(request.auth.uid + '_.+');
     }
 
+    // ===== myWay: pautan kawan (bukan keluarga). Kod 6 huruf, parents kedua-dua akaun luluskan =====
+    match /mle_kod/{kod} {
+      allow get: if login();
+      allow list: if milikSaya();
+      allow create: if bakalMilikSaya() && kod.matches('^[A-HJ-NP-Z2-9]{6}$') && request.resource.data.anak_id is string;
+      allow delete: if milikSaya();
+    }
+    function kawanSah(id, d) {
+      let dia = d.a.uid == request.auth.uid ? d.b : d.a;
+      let k = get(/databases/$(database)/documents/mle_kod/$(d.kod)).data;
+      return d.uids == [d.a.uid, d.b.uid] && d.a.uid != d.b.uid && request.auth.uid in d.uids
+        && id == d.a.uid + '_' + d.a.anak + '__' + d.b.uid + '_' + d.b.anak
+        && d.minta == request.auth.uid && d.lulus.size() == 0
+        && k.owner_uid == dia.uid && k.anak_id == dia.anak;
+    }
+    match /mle_kawan/{id} {
+      allow read: if login() && request.auth.uid in resource.data.uids;
+      allow create: if login() && kawanSah(id, request.resource.data);
+      allow update: if login() && request.auth.uid in resource.data.uids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lulus'])
+        && request.resource.data.lulus.diff(resource.data.lulus).affectedKeys().hasOnly([request.auth.uid]);
+      allow delete: if login() && request.auth.uid in resource.data.uids;
+    }
+    match /mle_rakan/{id} {
+      allow read: if login() && (resource.data.owner_uid == request.auth.uid || request.auth.uid in resource.data.boleh);
+      allow create, update: if bakalMilikSaya() && id.matches(request.auth.uid + '_.+')
+        && request.resource.data.boleh is list && request.resource.data.boleh.size() <= 10;
+      allow delete: if milikSaya();
+    }
+
     // ===== JomSolat (jomsolat.familipintar.com) =====
     // Anak guna log masuk tanpa nama (anonymous). Ibu bapa pautkan melalui kod 6 digit (tamat 15 minit).
     function jsIb(k) { return get(/databases/$(database)/documents/jomsolat_ibubapa/$(k)).data; }

@@ -194,6 +194,11 @@ async function muatMLE(a) {
   el.innerHTML = `<div class="box"><h2>Bantuan dalam myWay</h2><p class="s">${esc(a.name)} minta bantuan dalam game myWay. 1 kredit = RM1,000 dalam game, paling banyak 20 kredit sebulan.</p>${m.map(([k, x]) => `<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><b>${M.PINTU[k].nama}</b><span>${x.status === 'lulus' ? x.diberi : x.kredit} kredit · ${T[x.status] || ''}</span></div>${x.status === 'lulus' ? '' : `<button class="btn" style="width:100%;border:0;cursor:pointer" data-mle="${k}">${x.status === 'tolak' ? 'Tukar jawapan' : 'Jawab'}</button><div data-borang="${k}" style="margin-top:10px"></div>`}</div>`).join('')}</div>`;
   el.querySelectorAll('[data-mle]').forEach(b => { b.onclick = () => { b.style.display = 'none'; const k = b.dataset.mle; M.borangJawab(el.querySelector(`[data-borang="${k}"]`), { anak: a.id, nama: a.name, pintu: k, kredit: d.minta[k].kredit }, () => muatMLE(a)); }; });
 }
+// Pautan kawan dalam myWay: parents luluskan atau buang. Hanya nampak jika ada permintaan. Kod: app/mle-kawan.js
+async function muatMLK(a) {
+  const masih = () => document.getElementById('mlk') && S.anak[S.i] && S.anak[S.i].id === a.id; let M; try { M = await import('./app/mle-kawan.js?v=1'); } catch (e) { return; } if (!masih()) return;
+  M.kotakParents(document.getElementById('mlk'), { db, fs: { doc, updateDoc, deleteDoc, collection, query, where, getDocs } }, { uid: S.uid, anak: a.id, nama: a.name }, masih);
+}
 const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html";
 const URL_JURNAL = "myjurnal.html?bahagian=utama#anakku"; // Tambahan URL direct ke Timeline Zuriat
 
@@ -394,8 +399,8 @@ function render() {
   if (S.tab==='solat') { muatSolat(a); muatZikir(a); return; }
   document.getElementById('isiZikir').innerHTML = '';
   const hDunia = S.tab==='dunia' ? dunia(a,u,tp[0]) : '';
-  document.getElementById('isi').innerHTML = S.tab==='dunia' ? hDunia + '<div id="mle"></div>' : akhirat(u);
-  if (S.tab==='dunia') muatMLE(a);
+  document.getElementById('isi').innerHTML = S.tab==='dunia' ? hDunia + '<div id="mle"></div><div id="mlk"></div>' : akhirat(u);
+  if (S.tab==='dunia') { muatMLE(a); muatMLK(a); }
 }
 
 const URL_PERS = "app/mypersonalitikids.html";

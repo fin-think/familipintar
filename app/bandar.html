@@ -136,6 +136,7 @@ body.main .fp-kembali,body:has(#lapis:not([hidden])) .fp-kembali{display:none!im
 .kat{display:grid;grid-template-columns:96px 1fr 64px;gap:9px;align-items:center;padding:4px 0;font-size:15px}
 .kat u{height:14px;background:#eee4cf;border-radius:4px;overflow:hidden}.kat u i{display:block;height:100%;background:var(--merah)}.kat.m u i{background:var(--hijau)}.kat .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .akts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0 14px}.akt{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;text-align:left;background:#fff;border-radius:14px;padding:10px 11px 13px;min-height:68px;box-shadow:inset 0 0 0 2px var(--garis),inset 0 -5px 0 var(--garis)}.akt span{grid-row:1/3;font-size:27px;line-height:1}.akt b{font-size:16px;line-height:1.15}.akt small{font-size:13.5px;line-height:1.2;color:var(--lembut)}.akt:active{transform:translateY(2px)}.akt:disabled{opacity:.55;transform:none}
+.kod{display:block;width:100%;box-sizing:border-box;margin:6px 0 8px;padding:8px 6px;min-height:58px;border-radius:14px;background:#f0e6d1;color:inherit;border:0;font:inherit;font-size:32px;font-weight:800;letter-spacing:.22em;text-indent:.22em;text-align:center;line-height:42px}input.kod{background:#fff;border:2px solid var(--garis);text-transform:uppercase}
 .tbg{height:14px;border-radius:7px;background:#ece2cc;overflow:hidden;margin:6px 0 12px}.tbg i{display:block;height:100%;background:var(--hijau)}
 .pil{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 13px}
 .pil button{min-height:44px;padding:4px 15px;border-radius:12px;background:#f0e6d1;font-weight:700;font-size:15.5px}
@@ -194,25 +195,26 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=32';
-import * as F from './bandar-fasa.js?v=32';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=32';
-import * as H from './bandar-hidup.js?v=32';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=32';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=32';
-import * as BD from './bandar-badminton.js?v=32';
-import * as KL from './bandar-keluarga.js?v=32';
+import * as E from './bandar-ekonomi.js?v=33';
+import * as F from './bandar-fasa.js?v=33';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=33';
+import * as H from './bandar-hidup.js?v=33';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=33';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=33';
+import * as BD from './bandar-badminton.js?v=33';
+import * as KL from './bandar-keluarga.js?v=33';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=32';
-import * as GD from './bandar-godaan.js?v=32';
-import * as KB from './bandar-kebaikan.js?v=32';
-import * as BS from './bandar-bersama.js?v=32';
-import * as KO from './bandar-kota.js?v=32';
-import { AKTIVITI, SAMPAH as BIL_SAMPAH, TABUNG, ciptaSesi, jumTabung, semakTabung } from './bandar-sesi.js?v=32';
-import * as PD from './bandar-panduan.js?v=32';
-import * as BG from './bandar-bahagi.js?v=32';
-import { ciptaMuzik } from './bandar-muzik.js?v=32';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=32';
+import * as K_ from './bandar-sukan.js?v=33';
+import * as GD from './bandar-godaan.js?v=33';
+import * as KB from './bandar-kebaikan.js?v=33';
+import * as BS from './bandar-bersama.js?v=33';
+import * as KO from './bandar-kota.js?v=33';
+import * as RK from './mle-kawan.js?v=1';
+import { TABUNG, ciptaSesi, jumTabung, semakTabung } from './bandar-sesi.js?v=33';
+import * as PD from './bandar-panduan.js?v=33';
+import * as BG from './bandar-bahagi.js?v=33';
+import { ciptaMuzik } from './bandar-muzik.js?v=33';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=33';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -613,23 +615,23 @@ function mulaBersama() {
       if (j === 'masuk' && !sibuk) { roti(`${namaKawan(k)} dah masuk main!`, 'baik'); bunyi('syiling'); } if (j === 'keluar' && !sibuk) roti(`${namaKawan(k)} dah berhenti main.`);
       if (j === 'kata') { const a = BS.AYAT[k.kata.i]; if (a) { D.kataKawan(k.id, a); if (k.t !== D.tempat && !sibuk) roti(`${namaKawan(k)}: ${a}`); } }
     };
-  bersama = KO.gabung(BS.ciptaBersama({ FP, uid: pemilik.uid, id: pemilik.id, ambil: keadaanSaya, ubah })); mulaKota(ubah); bersama.khas(s.induk ? KL.siaran(s) : { lapor: s.lapor || [] }); dataBaru = true; mulaTabung = masaMain; segarInduk();
+  bersama = KO.gabung(BS.ciptaBersama({ FP, uid: pemilik.uid, id: pemilik.id, ambil: keadaanSaya, ubah })); mulaKota(ubah); mulaRakan(ubah); bersama.khas(s.induk ? KL.siaran(s) : { lapor: s.lapor || [] }); dataBaru = true; mulaTabung = masaMain; segarInduk();
 }
-function tamatBersama() { if (sesi.S) sesi.tamat(); if (bersama) bersama.tamat(); bersama = ajakan = arahKini = null; kota = { st: 'tiada', no: kota.no + 1 }; D.setKawan([]); for (const q in KL.INDUK) D.setInduk(KL.INDUK[q].i, null, true); $('btnKawan').hidden = true; $('btnKawan').classList.remove('ada'); }
+function tamatBersama() { if (sesi.S) sesi.tamat(); if (rakan.henti) rakan.henti(); rakan = { st: 'tiada', a: [] }; if (bersama) bersama.tamat(); bersama = ajakan = arahKini = null; kota = { st: 'tiada', no: kota.no + 1 }; D.setKawan([]); for (const q in KL.INDUK) D.setInduk(KL.INDUK[q].i, null, true); $('btnKawan').hidden = true; $('btnKawan').classList.remove('ada'); }
 const pakaiKawan = k => { try { return JSON.parse(k.w); } catch (e) { return WATAK_LALAI.L; } };
 function segarKawan() {
   if (!bersama) return; const a = bersama.senarai(); $('btnKawan').classList.toggle('ada', a.length > 0);
   D.setKawan(a.filter(k => !KO.orangKota(k.id) || !dalamRumah(k)).map(k => ({ id: k.id, saya: KO.orangKota(k.id) ? idKotaSaya() : pemilik.id, nama: namaKawan(k), w: pakaiKawan(k), tl: k.tl, t: k.t, x: +k.x || 0, z: +k.z || 0, h: +k.h || 0, g: k.g, po: k.po || null, k: k.k || null, masa: k.masa, sorok: !!((bola && bola.lawan === k.id) || (badm && badm.lawan === k.id)) })));
-  if ($('tjk').dataset.t === HUB && !$('lapis').hidden) { const c = a.map(k => k.id + k.t + k.fs).join() + kota.st; if (c !== segarKawan.c) { segarKawan.c = c; pKawan(); } }
+  if ($('tjk').dataset.t === HUB && !$('lapis').hidden) { const c = a.map(k => k.id + k.t + k.fs).join() + kota.st + rakan.st + rakan.a.map(k => k.id + k.saya + k.dia).join(); if (c !== segarKawan.c) { segarKawan.c = c; pKawan(); } }
 }
 const diMana = k => k.t === 'bandar' ? 'Di luar' : dalamRumah(k) ? 'Di rumah sendiri' : 'Di ' + (NAMA[k.t] || 'bandar');
 const HUB = 'Main Bersama', kadAkt = (a, ikon, nama, nota, mati) => `<button class="akt" data-a="${a}"${mati ? ' disabled' : ''}><span>${ikon}</span><b>${nama}</b><small>${nota}</small></button>`;
 function pKawan() {
   if (!bersama || !sedang || (jeda && $('tjk').dataset.t !== HUB)) return; const hidup = bersama.senarai(), lapar = s.kenyang < 15;
   const akt = kadAkt('sesi:lawan', '🧠', 'Lawan kuiz', 'Siapa paling banyak betul?') + kadAkt('sesi:pasukan', '🤝', 'Kuiz pasukan', 'Capai sasaran sama-sama') + kadAkt('sesi:belajar', '📚', 'Kumpulan belajar', '10 soalan, boleh minta tolong') + kadAkt('sukan:bola', '⚽', 'Lawan bola', lapar ? 'Lapar. Makan dulu' : '5 tendangan seorang', lapar) + kadAkt('sukan:badm', '🏸', 'Badminton', lapar ? 'Lapar. Makan dulu' : '5 mata menang', lapar) + kadAkt('sesi:solat', '🕌', 'Solat berjemaah', 'Sama-sama di masjid') + kadAkt('sesi:gotong', '🧹', 'Gotong-royong', 'Bersihkan bandar') + kadAkt('tabung', '🎁', 'Tabung hadiah', `${rm(jumTabung(s, bersama.semua()) % TABUNG)} / ${rm(TABUNG)}`);
-  panel(HUB, hidup.length ? `${hidup.length} orang sedang main` : 'Tiada orang lain sedang main', kadArahan() + `<div class="akts">${akt}</div><div class="tajuk">Siapa ada</div>` + keluargaLain().map(a => { const k = bersama.kawan(a.id); return `<div class="baris"><span style="flex:1"><b>${esc(k ? namaKawan(k) : String(a.nama).split(' ')[0])}</b><small>${k ? `${esc(diMana(k))} · ${esc(k.fs)}` : 'Belum masuk main'}</small></span>${k && !(k.t === 'rumah' || (k.t === D.tempat && k.t !== 'bandar')) ? btn('pergi:' + a.id, 'Pergi', 'p') : ''}${s.induk && !KL.indukId(a.id) ? btn('arah:' + a.id, 'Beri arahan', 'k') : ''}</div>`; }).join('') + kadKota() +
+  panel(HUB, hidup.length ? `${hidup.length} orang sedang main` : 'Tiada orang lain sedang main', kadArahan() + `<div class="akts">${akt}</div><div class="tajuk">Siapa ada</div>` + keluargaLain().map(a => { const k = bersama.kawan(a.id); return `<div class="baris"><span style="flex:1"><b>${esc(k ? namaKawan(k) : String(a.nama).split(' ')[0])}</b><small>${k ? `${esc(diMana(k))} · ${esc(k.fs)}` : 'Belum masuk main'}</small></span>${k && !(k.t === 'rumah' || (k.t === D.tempat && k.t !== 'bandar')) ? btn('pergi:' + a.id, 'Pergi', 'p') : ''}${s.induk && !KL.indukId(a.id) ? btn('arah:' + a.id, 'Beri arahan', 'k') : ''}</div>`; }).join('') + kadKota() + kadRakan() +
     (bersama.ralat ? '<div class="info awas">Main bersama belum disambung. Beritahu mak ayah.</div>' : hidup.length ? `<div class="tajuk">Cakap sesuatu</div><div class="pil">${(s.induk ? [0, 1, 13, 14, 8, 15, 16, 4, 5, 2] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).map(i => `<button data-a="kata:${i}">${BS.AYAT[i]}</button>`).join('')}</div>` : '<div class="info">Setiap orang buka game di peranti masing-masing dan pilih nama sendiri. Nanti kamu nampak mereka di rumah dan di bandar.</div>'),
-    { sesi: j => sesi.pilih(j), sukan: pilihLawan, tabung: pTabung, pergi: i => { const k = bersama.kawan(i); if (!k) return pKawan(); if (k.t !== 'bandar') return pergi(k.t); tuju = ['kawan', i]; tutup(); roti(`Ikut anak panah ke ${namaKawan(k)}.`); }, kata: i => { bersama.khas({ kata: { i: +i, n: Date.now() + '_' + ++nKata } }); tutup(); D.kataKawan(null, BS.AYAT[i]); bunyi('klik'); }, bandar: pBandar, cuba: () => { mulaKota(kota.ubah, true); pKawan(); }, arah: i => pArahan(i), tolong: pArahanAnak });
+    { sesi: j => sesi.pilih(j), sukan: pilihLawan, tabung: pTabung, pergi: i => { const k = bersama.kawan(i); if (!k) return pKawan(); if (k.t !== 'bandar') return pergi(k.t); tuju = ['kawan', i]; tutup(); roti(`Ikut anak panah ke ${namaKawan(k)}.`); }, kata: i => { bersama.khas({ kata: { i: +i, n: Date.now() + '_' + ++nKata } }); tutup(); D.kataKawan(null, BS.AYAT[i]); bunyi('klik'); }, bandar: pBandar, tambah: pTambahKawan, cuba: () => { mulaKota(kota.ubah, true); pKawan(); }, arah: i => pArahan(i), tolong: pArahanAnak });
 }
 const keHub = () => { segarKawan.c = ''; jeda = false; pKawan(); };
 function pilihLawan(sk) {
@@ -652,7 +654,7 @@ function tikTabung() {
 let lepasSesi = null, kiraSesi = false;
 const TEMPAT_SAMPAH = [[-4.5, 9], [13.5, 2], [-13.4, 24], [27, -12.6], [-25, 13.6], [5, 21.8], [34.4, 24], [-34.4, -4.4], [13.4, 45], [-6, 44.5], [-36, 13.4], [27, 44.4]];
 const sesi = ciptaSesi({
-  panel, btn, esc, rm, roti, bunyi, simpan, segar, pUtama: keHub, SUBJEK: F.SUBJEK, s: () => s, bersama: () => bersama, pemilik: () => pemilik, uni: () => idKotaSaya(), nama: namaKawan, jeda: () => jeda, muka: tunjukMuka,
+  panel, btn, esc, rm, roti, bunyi, simpan, segar, pUtama: keHub, SUBJEK: F.SUBJEK, s: () => s, bersama: () => bersama, pemilik: () => pemilik, uni: () => idKotaSaya(), nama: namaKawan, namaSaya: () => KO.satuNama(s.watak.nama || pemilik.nama), jeda: () => jeda, muka: tunjukMuka,
   tajuk: () => $('lapis').hidden ? '' : $('tjk').dataset.t, sibuk: () => solatKini || senyap || pindahan || bola || badm || ajakan || D.pandu,
   tutupBiasa: tutup, tutup: () => { tutupKhas = null; tutup(); if (lepasSesi) { terlepas(lepasSesi); lepasSesi = null; } }, bawah: () => { $('isi').scrollTop = 1e4; },
   subjekAwal: () => s.fasa === 'sekolah' ? Object.keys(F.SUBJEK).sort((a, b) => s.ilmu[a] - s.ilmu[b])[0] : 'mt', ambil: k => ambil(k, umurAnak()), terima: (x, nota) => E.terima(s, x, 'Hadiah', nota), skor: (k, m) => skor('hidup', 'Kuiz ' + F.SUBJEK[k], m),
@@ -682,6 +684,33 @@ function kadKota() {
   const t = '<div class="tajuk">Keluarga besar</div>', st = bersama.kota && bersama.kota.ralat ? 'ralat' : kota.st === 'tiada' ? 'sambung' : kota.st, nota = { sambung: 'Sedang cari keluarga besar…', sendiri: 'Belum ada ahli keluarga lain yang bersambung dalam myNasab.', ralat: 'Keluarga besar belum dapat disambung.' }[st];
   if (nota) return `${t}<div class="info">${nota}</div>${st === 'sambung' ? '' : btn('cuba', st === 'ralat' ? 'Cuba lagi' : 'Semak semula', 'p penuh')}`; const a = bersama.kota ? bersama.kota.senarai() : [];
   return t + a.map(k => `<div class="baris"><span style="flex:1"><b>${esc(namaKawan(k))}</b><small>${k.kel ? `Keluarga ${esc(k.kel)} · ` : ''}${esc(diMana(k))} · ${esc(k.fs)}</small></span>${dalamRumah(k) || (k.t === D.tempat && k.t !== 'bandar') ? '' : btn('pergi:' + k.id, 'Pergi', 'p')}</div>`).join('') + `<div class="baris"><span><b>Bandar ${kota.bdr}</b><small>${a.length ? `${a.length + 1} daripada ${KO.HAD} orang` : 'Tiada keluarga besar sedang main di sini'}</small></span>${btn('bandar', 'Bandar lain', 'p')}</div>`;
+}
+// ---- Kawan bukan keluarga. Kod 6 huruf, kemudian parents kedua-dua pihak luluskan di myKids. Data: mle-kawan.js ----
+let rakan = { st: 'tiada', a: [] };   // st: tiada (bukan anak) | sambung | ok | ralat
+const CR = () => ({ fs: FP.fs, db: FP.db }), XR = () => ({ uid: pemilik.uid, anak: pemilik.id, nama: s.watak.nama || pemilik.nama, kel: ((FP.nod || []).find(x => x.is_root) || FP.profil || {}).name });
+function mulaRakan(ubah) {
+  if (rakan.henti) rakan.henti(); if (s.induk || pemilik.diri) { rakan = { st: 'tiada', a: [] }; return; } const ini = rakan = { st: 'sambung', a: [] }; let kunci = '', dulu = null;
+  ini.henti = RK.dengar(CR(), pemilik.uid, dok => {
+    if (rakan !== ini || !bersama) return; ini.a = RK.senarai(dok, pemilik.uid, pemilik.id); ini.st = 'ok'; const sah = ini.a.filter(k => k.ok), K = sah.map(k => k.id).sort().join();
+    if (dulu && sedang) for (const k of sah) if (!dulu.has(k.id)) { roti(`${k.nama} dah jadi kawan kamu!`, 'baik'); bunyi('naik'); } dulu = new Set(sah.map(k => k.id));
+    if (K !== kunci) { kunci = K; bersama.rakan = sah.length ? KO.ciptaRakan({ FP, uid: pemilik.uid, id: pemilik.id, rakan: sah, ambil: () => { const { tb, ...x } = keadaanSaya(); return x; }, ubah }) : null; } segarKawan();
+  }, e => { console.warn('Pautan kawan', e.message); if (rakan === ini) { ini.st = 'ralat'; if (bersama) bersama.rakan = null; segarKawan(); } });
+}
+function kadRakan() {
+  if (rakan.st === 'tiada') return ''; const t = '<div class="tajuk">Kawan</div>'; if (rakan.st !== 'ok') return `${t}<div class="info">${rakan.st === 'ralat' ? 'Pautan kawan belum dapat disambung.' : 'Sedang cari kawan…'}</div>`;
+  return t + rakan.a.map(x => { const i = KO.idKota(x.uid, x.anak), k = x.ok && bersama.kawan(i); return `<div class="baris"><span style="flex:1"><b>${esc(x.nama)}</b><small>${k ? `${esc(diMana(k))} · ${esc(k.fs)}` : x.ok ? 'Belum masuk main' : x.saya ? `Tunggu mak ayah ${esc(x.nama)} luluskan` : 'Tunggu mak ayah kamu luluskan'}</small></span>${k && !dalamRumah(k) && (k.t !== D.tempat || k.t === 'bandar') ? btn('pergi:' + i, 'Pergi', 'p') : ''}</div>`; }).join('') + btn('tambah', '+ Tambah kawan', 'p penuh');
+}
+async function pTambahKawan() {
+  const T = 'Tambah kawan', ini = () => !$('lapis').hidden && $('tjk').dataset.t === T, silap = e => { const q = $('silapK'); if (q) q.textContent = e.code ? 'Belum dapat disambung. Cuba lagi.' : e.message; bunyi('salah'); };
+  panel(T, 'Untuk kawan sekolah atau jiran', `<div class="tajuk" style="margin-top:0">Kod kamu</div><div class="kod" id="kodK">······</div><p>Beri kod ini kepada kawan yang kamu kenal sahaja.</p><label class="tajuk" for="isiKod" style="display:block">Kod kawan</label><input id="isiKod" class="kod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="silapK"><p id="silapK" role="alert" style="color:#b3341f;font-weight:700;min-height:22px;margin:6px 0 4px"></p>${btn('cari', 'Cari kawan', 'k penuh')}<div class="dua">${btn('balik', 'Balik', 'p')}${btn('tukar', 'Tukar kod aku', 'p')}</div>`, { balik: keHub,
+    tukar: async b => { b.disabled = true; try { const k = await RK.kodSaya(CR(), XR(), true); if (ini()) { $('kodK').textContent = k; roti('Kod lama tak boleh dipakai lagi.'); } } catch (e) { silap(e); } b.disabled = false; },
+    cari: async b => { b.disabled = true; try { const d = await RK.cari(CR(), XR(), $('isiKod').value); if (ini()) return pSahKawan(d); } catch (e) { silap(e); } b.disabled = false; } });
+  $('isiKod').oninput = e => { e.target.value = RK.bersihKod(e.target.value); $('silapK').textContent = ''; }; $('isiKod').onkeydown = e => { if (e.key === 'Enter') $('isi').querySelector('[data-a=cari]').click(); };
+  try { const k = await RK.kodSaya(CR(), XR()); if (ini()) $('kodK').textContent = k; } catch (e) { silap(e); }
+}
+function pSahKawan(d) {
+  panel(`Ini ${d.nama}?`, d.kel ? `Keluarga ${d.kel}` : '', `<p>Hantar permintaan kalau betul ini kawan yang kamu kenal.</p><div class="info">Mak ayah kamu dan mak ayah ${esc(d.nama)} perlu luluskan dulu dalam Anakku Hartaku, tab Dunia.</div><div class="dua">${btn('balik', 'Bukan', 'p')}${btn('minta', 'Hantar', 'k')}</div>`, { balik: pTambahKawan, minta: async b => {
+    b.disabled = true; try { await RK.minta(CR(), XR(), d, rakan.a); bunyi('naik'); if ($('lapis').hidden) return; panel('Permintaan dihantar', '', `<p>Sekarang beritahu mak ayah kamu:</p><div class="info"><b>Buka Anakku Hartaku, pilih nama kamu, tab Dunia, tekan Luluskan.</b></div><p>Mak ayah ${esc(d.nama)} pun buat benda yang sama. Lepas tu kamu berdua boleh main sama.</p>${btn('ok', 'Faham', 'k penuh')}`, { ok: keHub }); } catch (e) { b.disabled = false; bunyi('salah'); roti(e.code ? 'Belum dapat dihantar. Cuba lagi.' : e.message, 'buruk'); } } });
 }
 async function pBandar() {
   const no = kota.no; panel('Bandar keluarga', `Kamu di Bandar ${kota.bdr}`, '<p>Sedang kira…</p>', {}); let b; try { b = await KO.bacaBandar(FP, kota.g, idKotaSaya()); } catch (e) { b = null; } if (kota.no !== no || $('tjk').dataset.t !== 'Bandar keluarga' || $('lapis').hidden) return;
