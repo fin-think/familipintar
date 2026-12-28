@@ -533,9 +533,8 @@ match /nowsihat_klien/{pid} {
       allow read: if login() && request.auth.uid in resource.data.uids;
       allow create: if login() && kawanSah(id, request.resource.data);
       allow update: if login() && request.auth.uid in resource.data.uids
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lulus', 'chat'])
-        && request.resource.data.lulus.diff(resource.data.lulus).affectedKeys().hasOnly([request.auth.uid])
-        && request.resource.data.get('chat', {}).diff(resource.data.get('chat', {})).affectedKeys().hasOnly([request.auth.uid]);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lulus'])
+        && request.resource.data.lulus.diff(resource.data.lulus).affectedKeys().hasOnly([request.auth.uid]);
       allow delete: if login() && request.auth.uid in resource.data.uids;
     }
     match /mle_rakan/{id} {
@@ -545,14 +544,13 @@ match /nowsihat_klien/{pid} {
       allow delete: if milikSaya();
     }
 
-    // ===== myWay: mesej (live chat). Serumah, keluarga besar, atau kawan yang mesejnya dibenarkan parents kedua-dua pihak =====
+    // ===== myWay: mesej (live chat). Serumah, keluarga besar, atau kawan yang diluluskan parents kedua-dua pihak =====
     function chatHubung(id, d) {
       return d.a.uid == d.b.uid
         || (d.jenis == 'keluarga' && d.kump.matches('.*_keluarga')
             && get(/databases/$(database)/documents/buatapa_kumpulan/$(d.kump)).data.ahli.hasAll([d.a.uid, d.b.uid]))
         || (d.jenis == 'kawan'
-            && get(/databases/$(database)/documents/mle_kawan/$(id)).data.lulus.keys().hasAll([d.a.uid, d.b.uid])
-            && get(/databases/$(database)/documents/mle_kawan/$(id)).data.get('chat', {}).keys().hasAll([d.a.uid, d.b.uid]));
+            && get(/databases/$(database)/documents/mle_kawan/$(id)).data.lulus.keys().hasAll([d.a.uid, d.b.uid]));
     }
     match /mle_chat/{cid} {
       allow read: if login() && request.auth.uid in resource.data.uids;
