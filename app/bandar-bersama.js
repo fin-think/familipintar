@@ -1,7 +1,7 @@
 /* bandar-bersama.js - adik-beradik dalam akaun FP yang sama main serentak di peranti masing-masing.
  * Setiap anak tulis SATU dokumen sahaja: mle_bandar/{uid}_{anak}. Yang lain dengar melalui onSnapshot.
  * Duit, kerja dan hari kekal masing-masing; yang dikongsi hanya tempat berdiri, ayat siap dan pilihan sepakan penalti.
- * Kawan dan keluarga besar: tiada chat bebas, ayat dihantar sebagai nombor dalam senarai AYAT (tambah di hujung sahaja, nombor lama jangan berubah).
+ * Cakap dengan kawan dan keluarga besar: ayat dihantar sebagai nombor dalam senarai AYAT (tambah di hujung sahaja, nombor lama jangan berubah).
  * Serumah sahaja boleh menaip: medan `taip`, tidak pernah dihantar ke saluran lain (PERIBADI dalam bandar-kota.js), dan dipadam selepas beberapa saat.
  */
 export const AYAT = ['Assalamualaikum!', 'Waalaikumussalam!', 'Jom main bola!', 'Jom ke taman!', 'Jom solat!', 'Jom balik rumah!', 'Tunggu saya!', 'Hebatnya!', 'Terima kasih!', 'Maaf ya!', 'Bismillah!', 'Alhamdulillah!', 'Tolong ya!', 'Bagus, teruskan!', 'Bangga dengan kamu!', 'Hati-hati ya!', 'Dah makan belum?',

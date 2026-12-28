@@ -184,7 +184,7 @@ select{padding:9px 10px;font-size:14px;border-width:1.5px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 // Permintaan bantuan anak dari game (kredit FP). Hanya nampak jika anak pernah minta. Kod borang: app/mle-bantuan.js
 async function muatMLE(a) {
@@ -196,8 +196,13 @@ async function muatMLE(a) {
 }
 // Pautan kawan dalam myWay: parents luluskan atau buang. Hanya nampak jika ada permintaan. Kod: app/mle-kawan.js
 async function muatMLK(a) {
-  const masih = () => document.getElementById('mlk') && S.anak[S.i] && S.anak[S.i].id === a.id; let M; try { M = await import('./app/mle-kawan.js?v=1'); } catch (e) { return; } if (!masih()) return;
+  const masih = () => document.getElementById('mlk') && S.anak[S.i] && S.anak[S.i].id === a.id; let M; try { M = await import('./app/mle-kawan.js?v=2'); } catch (e) { return; } if (!masih()) return;
   M.kotakParents(document.getElementById('mlk'), { db, fs: { doc, updateDoc, deleteDoc, collection, query, where, getDocs } }, { uid: S.uid, anak: a.id, nama: a.name }, masih);
+}
+// Mesej dalam myWay: parents baca sahaja, dan boleh sekat. Kod: app/mle-mesej.js
+async function muatMLZ(a) {
+  const masih = () => document.getElementById('mlz') && S.anak[S.i] && S.anak[S.i].id === a.id; let M; try { M = await import('./app/mle-mesej.js?v=1'); } catch (e) { return; } if (!masih()) return;
+  M.kotakMesej(document.getElementById('mlz'), { db, fs: { doc, updateDoc, collection, query, where, orderBy, limit, getDocs } }, { uid: S.uid, anak: a.id, nama: a.name }, masih);
 }
 const URL_UTAMA = "../index.html", URL_MYNASAB = "../index.html";
 const URL_JURNAL = "myjurnal.html?bahagian=utama#anakku"; // Tambahan URL direct ke Timeline Zuriat
@@ -399,8 +404,8 @@ function render() {
   if (S.tab==='solat') { muatSolat(a); muatZikir(a); return; }
   document.getElementById('isiZikir').innerHTML = '';
   const hDunia = S.tab==='dunia' ? dunia(a,u,tp[0]) : '';
-  document.getElementById('isi').innerHTML = S.tab==='dunia' ? hDunia + '<div id="mle"></div><div id="mlk"></div>' : akhirat(u);
-  if (S.tab==='dunia') { muatMLE(a); muatMLK(a); }
+  document.getElementById('isi').innerHTML = S.tab==='dunia' ? hDunia + '<div id="mle"></div><div id="mlk"></div><div id="mlz"></div>' : akhirat(u);
+  if (S.tab==='dunia') { muatMLE(a); muatMLK(a); muatMLZ(a); }
 }
 
 const URL_PERS = "app/mypersonalitikids.html";

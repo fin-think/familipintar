@@ -138,6 +138,7 @@ body.main .fp-kembali,body:has(#lapis:not([hidden])) .fp-kembali{display:none!im
 .akts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0 14px}.akt{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;text-align:left;background:#fff;border-radius:14px;padding:10px 11px 13px;min-height:68px;box-shadow:inset 0 0 0 2px var(--garis),inset 0 -5px 0 var(--garis)}.akt span{grid-row:1/3;font-size:27px;line-height:1}.akt b{font-size:16px;line-height:1.15}.akt small{font-size:13.5px;line-height:1.2;color:var(--lembut)}.akt:active{transform:translateY(2px)}.akt:disabled{opacity:.55;transform:none}
 .kod{display:block;width:100%;box-sizing:border-box;margin:6px 0 8px;padding:8px 6px;min-height:58px;border-radius:14px;background:#f0e6d1;color:inherit;border:0;font:inherit;font-size:32px;font-weight:800;letter-spacing:.22em;text-indent:.22em;text-align:center;line-height:42px}input.kod{background:#fff;border:2px solid var(--garis);text-transform:uppercase}
 #lapis.menaip{align-items:flex-start}#lapis.menaip #panel{border-radius:0 0 22px 22px;max-height:100%;padding-top:max(14px,env(safe-area-inset-top))}
+#btnMesej{position:relative}#btnMesej:not([data-n=''])::after{content:attr(data-n);position:absolute;right:3px;top:3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#d03b2a;color:#fff;font-size:12px;line-height:19px;font-weight:800;box-shadow:0 0 0 2px var(--kertas)}.pilih.orang{display:flex;align-items:center;gap:11px;text-align:left}.orang small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orang:disabled small{white-space:normal}.bulat{flex:none;width:42px;height:42px;border-radius:50%;background:#d8ebe6;color:#0b5a53;font-weight:800;font-size:20px;display:grid;place-items:center;position:relative}.bulat.ada::after{content:'';position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#3f9d49;box-shadow:0 0 0 2px #fff}.belum{flex:none;font-style:normal;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#d03b2a;color:#fff;font-size:15px;line-height:26px;font-weight:800;text-align:center}.mz{height:min(42vh,360px);overflow-y:auto;overscroll-behavior:contain;background:#f0e6d1;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px;margin-bottom:9px}#lapis.menaip .mz{height:min(24vh,220px)}.gel{max-width:80%;padding:7px 12px 6px;border-radius:14px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;line-height:1.3}.gel.saya{align-self:flex-end;background:#cdeee6}.gel small{display:block;font-size:12px;text-align:right;opacity:.7}.mz>.gel:first-child,.mz>p:first-child{margin-top:auto}.hantar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.hantar .b{margin:0}@media(max-height:480px){.mz{height:34vh}}
 .taip{display:block;width:100%;box-sizing:border-box;min-height:54px;padding:8px 14px;font:inherit;font-size:19px;border:2px solid var(--garis);border-radius:14px;background:#fff;color:inherit}.emoji{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0}.emoji .b{font-size:31px;min-height:64px;padding:4px}
 .tbg{height:14px;border-radius:7px;background:#ece2cc;overflow:hidden;margin:6px 0 12px}.tbg i{display:block;height:100%;background:var(--hijau)}
 .pil{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 13px}
@@ -182,7 +183,7 @@ body.pandu .kekunci{display:none}
     <button class="kad" id="masa" aria-label="Menu"><b id="jam">7:00</b><span id="hari">Hari 1</span></button>
   </div>
   <button id="misi" aria-label="Lihat semua misi"><svg id="anak-panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 20 12 16 4 20Z" fill="#ffc93c"/></svg><span id="misiTeks"></span></button>
-  <div id="alat"><button id="btnPeta" aria-label="Buka peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5ZM9 3.5V18M15 6v14.5"/></svg>Peta</button><button id="btnKamera" aria-label="Tukar kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>Kamera</button><button id="btnPet" hidden aria-label="Haiwan peliharaan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5" cy="11" rx="2" ry="2.7"/><ellipse cx="9.4" cy="6.6" rx="2" ry="2.8"/><ellipse cx="14.6" cy="6.6" rx="2" ry="2.8"/><ellipse cx="19" cy="11" rx="2" ry="2.7"/></svg>Haiwan</button><button id="btnKawan" hidden aria-label="Main Bersama"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="3.6"/><circle cx="17" cy="9.5" r="2.8"/><path d="M1.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500ZM16.200 20c0-2.300-.6-4.200-1.700-5.700.8-.5 1.600-.8 2.500-.8 3 0 5.500 2.200 5.500 6.500Z"/></svg>Main Bersama</button><button id="btnKeluar" aria-label="Keluar dari game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Keluar</button></div>
+  <div id="alat"><button id="btnPeta" aria-label="Buka peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5ZM9 3.5V18M15 6v14.5"/></svg>Peta</button><button id="btnKamera" aria-label="Tukar kamera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3Z"/><circle cx="12" cy="13" r="3.6"/></svg>Kamera</button><button id="btnPet" hidden aria-label="Haiwan peliharaan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5" cy="11" rx="2" ry="2.7"/><ellipse cx="9.4" cy="6.6" rx="2" ry="2.8"/><ellipse cx="14.6" cy="6.6" rx="2" ry="2.8"/><ellipse cx="19" cy="11" rx="2" ry="2.7"/></svg>Haiwan</button><button id="btnKawan" hidden aria-label="Main Bersama"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="3.6"/><circle cx="17" cy="9.5" r="2.8"/><path d="M1.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500ZM16.200 20c0-2.300-.6-4.200-1.700-5.700.8-.5 1.600-.8 2.500-.8 3 0 5.500 2.200 5.500 6.500Z"/></svg>Main Bersama</button><button id="btnMesej" hidden aria-label="Mesej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3ZM3 6l9 7 9-7"/></svg>Mesej</button><button id="btnKeluar" aria-label="Keluar dari game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg>Keluar</button></div>
   <div class="kad" id="meter" hidden><div class="bar" id="mM">Minyak<u><i></i></u></div><div class="bar" id="mK">Servis<u><i></i></u></div></div>
   <button id="btnCakap" aria-label="Cakap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4v-4H4Z"/></svg>Cakap</button>
   <div id="kayu" aria-hidden="true"><i></i></div>
@@ -197,26 +198,27 @@ body.pandu .kekunci{display:none}
 <!-- bank soalan myEnglish, mySAINS dan myKAFA (fail sama, tidak diubah) -->
 <script src="soalan-english.js?v=1" async></script><script src="penjelasan-english.js?v=1" async></script><script src="soalan-sains.js?v=1" async></script><script src="penjelasan-sains.js?v=1" async></script><script src="soalan-kafa.js?v=1" async></script><script src="penjelasan-kafa.js?v=1" async></script>
 <script type="module">
-import * as E from './bandar-ekonomi.js?v=34';
-import * as F from './bandar-fasa.js?v=34';
-import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=34';
-import * as H from './bandar-hidup.js?v=34';
-import { kotakBacaan, niat } from './bandar-bacaan.js?v=34';
-import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=34';
-import * as BD from './bandar-badminton.js?v=34';
-import * as KL from './bandar-keluarga.js?v=34';
+import * as E from './bandar-ekonomi.js?v=35';
+import * as F from './bandar-fasa.js?v=35';
+import { ambil, ikutLevel, namaLevel } from './bandar-soalan.js?v=35';
+import * as H from './bandar-hidup.js?v=35';
+import { kotakBacaan, niat } from './bandar-bacaan.js?v=35';
+import { turutan, soalanSolat, QUNUT } from './bandar-solat.js?v=35';
+import * as BD from './bandar-badminton.js?v=35';
+import * as KL from './bandar-keluarga.js?v=35';
 import * as MB from './mle-bantuan.js?v=3';
-import * as K_ from './bandar-sukan.js?v=34';
-import * as GD from './bandar-godaan.js?v=34';
-import * as KB from './bandar-kebaikan.js?v=34';
-import * as BS from './bandar-bersama.js?v=34';
-import * as KO from './bandar-kota.js?v=34';
-import * as RK from './mle-kawan.js?v=1';
-import { TABUNG, ciptaSesi, jumTabung, semakTabung } from './bandar-sesi.js?v=34';
-import * as PD from './bandar-panduan.js?v=34';
-import * as BG from './bandar-bahagi.js?v=34';
-import { ciptaMuzik } from './bandar-muzik.js?v=34';
-import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=34';
+import * as K_ from './bandar-sukan.js?v=35';
+import * as GD from './bandar-godaan.js?v=35';
+import * as KB from './bandar-kebaikan.js?v=35';
+import * as BS from './bandar-bersama.js?v=35';
+import * as KO from './bandar-kota.js?v=35';
+import * as RK from './mle-kawan.js?v=2';
+import * as MZ from './mle-mesej.js?v=1';
+import { TABUNG, ciptaSesi, jumTabung, semakTabung } from './bandar-sesi.js?v=35';
+import * as PD from './bandar-panduan.js?v=35';
+import * as BG from './bandar-bahagi.js?v=35';
+import { ciptaMuzik } from './bandar-muzik.js?v=35';
+import { ciptaDunia, PILIHAN, WATAK_LALAI, NAMA, PETA, WARNA_KERETA } from './bandar-3d.js?v=35';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -629,9 +631,9 @@ function mulaBersama() {
       if (j === 'taip' && !KO.orangKota(k.id)) { const a = BS.bersihTaip(k.taip.s); if (a) { D.kataKawan(k.id, a); if (!sibuk && (jeda || k.t !== D.tempat || a.length > 24)) roti(`${namaKawan(k)}: ${a}`); } }
       if (j === 'kata') { const a = BS.AYAT[k.kata.i]; if (a === 'Assalamualaikum!') salamMasuk = masaMain; if (a) { D.kataKawan(k.id, a); if (k.t !== D.tempat && !sibuk) roti(`${namaKawan(k)}: ${a}`); } }
     };
-  bersama = KO.gabung(BS.ciptaBersama({ FP, uid: pemilik.uid, id: pemilik.id, ambil: keadaanSaya, ubah })); mulaKota(ubah); mulaRakan(ubah); bersama.khas(s.induk ? KL.siaran(s) : { lapor: s.lapor || [] }); dataBaru = true; mulaTabung = masaMain; segarInduk();
+  bersama = KO.gabung(BS.ciptaBersama({ FP, uid: pemilik.uid, id: pemilik.id, ambil: keadaanSaya, ubah })); mulaKota(ubah); mulaRakan(ubah); mulaMesej(); bersama.khas(s.induk ? KL.siaran(s) : { lapor: s.lapor || [] }); dataBaru = true; mulaTabung = masaMain; segarInduk();
 }
-function tamatBersama() { if (sesi.S) sesi.tamat(); if (rakan.henti) rakan.henti(); rakan = { st: 'tiada', a: [] }; if (bersama) bersama.tamat(); bersama = ajakan = arahKini = null; kota = { st: 'tiada', no: kota.no + 1 }; D.setKawan([]); for (const q in KL.INDUK) D.setInduk(KL.INDUK[q].i, null, true); $('btnKawan').hidden = true; $('btnKawan').classList.remove('ada'); }
+function tamatBersama() { if (sesi.S) sesi.tamat(); if (rakan.henti) rakan.henti(); rakan = { st: 'tiada', a: [] }; hentiMesej(); if (bersama) bersama.tamat(); bersama = ajakan = arahKini = null; kota = { st: 'tiada', no: kota.no + 1 }; D.setKawan([]); for (const q in KL.INDUK) D.setInduk(KL.INDUK[q].i, null, true); $('btnKawan').hidden = true; $('btnKawan').classList.remove('ada'); }
 const pakaiKawan = k => { try { return JSON.parse(k.w); } catch (e) { return WATAK_LALAI.L; } };
 function segarKawan() {
   if (!bersama) return; const a = bersama.senarai(); $('btnKawan').classList.toggle('ada', a.length > 0);
@@ -714,6 +716,60 @@ function kadRakan() {
   if (rakan.st === 'tiada') return ''; const t = '<div class="tajuk">Kawan</div>'; if (rakan.st !== 'ok') return `${t}<div class="info">${rakan.st === 'ralat' ? 'Pautan kawan belum dapat disambung.' : 'Sedang cari kawan…'}</div>`;
   return t + rakan.a.map(x => { const i = KO.idKota(x.uid, x.anak), k = x.ok && bersama.kawan(i); return `<div class="baris"><span style="flex:1"><b>${esc(x.nama)}</b><small>${k ? `${esc(diMana(k))} · ${esc(k.fs)}` : x.ok ? 'Belum masuk main' : x.saya ? `Tunggu mak ayah ${esc(x.nama)} luluskan` : 'Tunggu mak ayah kamu luluskan'}</small></span>${k && !dalamRumah(k) && (k.t !== D.tempat || k.t === 'bandar') ? btn('pergi:' + i, 'Pergi', 'p') : ''}</div>`; }).join('') + btn('tambah', '+ Tambah kawan', 'p penuh');
 }
+// ---- Mesej (live chat). Peraturan dan data: mle-mesej.js ----
+let mesej = { st: 'tiada', a: [] }, chat = null, mesejAkhir = 0;
+function hentiMesej() { if (mesej.henti) mesej.henti(); tutupChat(); mesej = { st: 'tiada', a: [] }; $('btnMesej').hidden = true; }
+const tutupChat = () => { if (chat && chat.henti) chat.henti(); chat = null; };
+function mulaMesej() {
+  hentiMesej(); const ini = mesej = { st: 'sambung', a: [] }; let dulu = null;
+  ini.henti = MZ.dengarSenarai(CR(), pemilik.uid, dok => {
+    if (mesej !== ini || !bersama) return; ini.a = MZ.pandang(dok, pemilik.uid, pemilik.id); ini.st = 'ok'; $('btnMesej').hidden = false; const n_ = ini.a.reduce((j, k) => j + (k.sekat ? 0 : k.belum), 0); $('btnMesej').dataset.n = n_ > 9 ? '9+' : n_ || ''; $('btnMesej').setAttribute('aria-label', n_ ? `Mesej, ${n_} belum dibaca` : 'Mesej');
+    for (const k of ini.a) { const at = k.akhir ? k.akhir.at : 0; if (dulu && at > (dulu.get(k.cid) || 0) && k.akhir.dari !== k.sisi && !k.sekat && !(chat && chat.cid === k.cid)) { if (!solatKini && !senyap) { roti(`✉️ ${k.nama}: ${k.akhir.s}`); bunyi('naik'); } } }
+    dulu = new Map(ini.a.map(k => [k.cid, k.akhir ? k.akhir.at : 0])); const t = $('lapis').hidden ? '' : $('tjk').dataset.t; if (t === 'Mesej') pMesej(); else if (chat) segarChat();
+  }, e => { console.warn('Mesej', e.message); if (mesej === ini) { ini.st = 'ralat'; $('btnMesej').hidden = true; } });
+}
+// Siapa boleh dihubungi. Orang dewasa akaun lain (Ayah, Ibu, diri) tak disenaraikan untuk anak
+function kenalan() {
+  const m = new Map(), tambah = (uid, anak, nama, jenis, lagi = {}) => { const cid = RK.pasangan({ uid: pemilik.uid, anak: pemilik.id }, { uid, anak }).id; if (!m.has(cid)) m.set(cid, { cid, uid, anak, nama: String(nama).split(' ')[0].slice(0, 14), jenis, ...lagi }); }, budak = i => !/^(induk|diri)_/.test(i);
+  for (const a of keluargaLain()) if (a.id !== pemilik.id) { const k = bersama.semua().find(x => x.id === a.id); tambah(pemilik.uid, a.id, k ? namaKawan(k) : a.nama, 'rumah'); }
+  if (rakan.st !== 'tiada') {
+    for (const k of bersama.sepupu()) { const x = KO.bacaIdKota(k.id); if (x && budak(x.anak) && kota.g) tambah(x.uid, x.anak, namaKawan(k), 'keluarga', { kump: kota.g }); }
+    for (const k of mesej.a) if (k.jenis === 'keluarga' && budak(k.anak)) tambah(k.uid, k.anak, k.nama, 'keluarga');
+    for (const k of rakan.a) if (k.ok) tambah(k.uid, k.anak, k.nama, 'kawan', { tunggu: !k.chat, saya: k.chatSaya });
+  }
+  return [...m.values()].map(k => { const d = mesej.a.find(x => x.cid === k.cid); return { ...k, d: d || null, ada: bersama.kawan(k.uid === pemilik.uid ? k.anak : KO.idKota(k.uid, k.anak)) }; }).sort((x, y) => ((y.d && y.d.akhir || {}).at || 0) - ((x.d && x.d.akhir || {}).at || 0) || !!y.ada - !!x.ada);
+}
+function pMesej() {
+  if (!bersama || !sedang || pindahan || solatKini || (jeda && !['Mesej', HUB].includes($('tjk').dataset.t) && !chat)) return; tutupChat(); const a = kenalan();
+  panel('Mesej', 'Berbual dengan keluarga dan kawan', (a.map((k, i) => `<button class="pilih orang" data-a="buka:${i}"${k.tunggu ? ' disabled' : ''}><span class="bulat${k.ada ? ' ada' : ''}">${esc(k.nama[0].toUpperCase())}</span><span style="flex:1;min-width:0"><b>${esc(k.nama)}</b><small>${k.tunggu ? (k.saya ? `Tunggu mak ayah ${esc(k.nama)} benarkan mesej` : 'Minta mak ayah benarkan mesej di Anakku Hartaku') : k.d && k.d.sekat ? 'Disekat' : k.d && k.d.akhir ? (k.d.akhir.dari === k.d.sisi ? 'Kamu: ' : '') + esc(k.d.akhir.s) : k.ada ? 'Sedang main' : MZ.JENIS[k.jenis]}</small></span>${k.d && k.d.belum && !k.d.sekat ? `<i class="belum">${k.d.belum > 9 ? '9+' : k.d.belum}</i>` : k.d && k.d.akhir ? `<small>${MZ.jam(k.d.akhir.at)}</small>` : ''}</button>`).join('') || '<p>Belum ada sesiapa untuk dihubungi.</p>') + (rakan.st === 'tiada' ? '' : '<div class="info">Mak ayah boleh baca mesej kamu.</div>'), { buka: i => pChat(a[+i]) });
+}
+function pChat(k) {
+  tutupChat(); const ini = chat = { ...k, m: [], st: 'muat' }; lukisChat();
+  if (k.d) bukaDengar(ini); else ini.st = 'ok'; segarChat(true);
+}
+function bukaDengar(c) { if (c.henti) return; c.henti = MZ.dengarMesej(CR(), c.cid, m => { if (chat !== c) return; const baru = m.length > c.m.length && c.st === 'ok' && m[m.length - 1].dari !== c.d.sisi; c.m = m; c.st = 'ok'; if (baru) bunyi('klik'); segarChat(true); }, e => { console.warn('Mesej', e.message); if (chat === c) { c.st = 'ralat'; segarChat(); } }); }
+const tutupPanelChat = () => { tutupChat(); };
+function lukisChat() {
+  const c = chat, d = c.d, luar_ = c.jenis !== 'rumah'; c.sekatL = !!(d && d.sekat);
+  panel(c.nama, c.ada ? 'Sedang main' : MZ.JENIS[c.jenis], `<div id="mz" class="mz" role="log" aria-live="polite"></div>${c.sekatL ? `<div class="info">Kamu dah sekat ${esc(c.nama)}. Dia tak boleh hantar mesej.</div>${btn('bukasekat', 'Buka sekatan', 'p penuh')}` : `<div class="hantar"><input id="isiMesej" class="taip" maxlength="${MZ.HAD_TEKS}" autocomplete="off" enterkeyhint="send" aria-label="Tulis mesej kepada ${esc(c.nama)}" placeholder="Tulis mesej">${btn('hantar', 'Hantar', 'k')}</div>`}<p id="silapZ" role="alert" style="color:#b3341f;font-weight:700;margin:6px 0 0"></p>${rakan.st === 'tiada' ? '' : '<p style="font-size:14px;margin:6px 0">Mak ayah boleh baca mesej ini.</p>'}<div class="tiga">${btn('balik', 'Balik', 'p')}${luar_ && d && !c.sekatL ? btn('sekat', 'Sekat', 'p') + btn('lapor', 'Lapor', 'p') : ''}</div>`,
+    { balik: () => { tutupKhas = null; jeda = false; pMesej(); }, hantar: hantarMesej, sekat: () => tetapSekat(true), bukasekat: () => tetapSekat(false), lapor: pLapor }, { tutup: tutupPanelChat });
+  const i = $('isiMesej'); if (i) i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); hantarMesej(); } };
+}
+function segarChat(bawah) {
+  const c = chat, e = $('mz'); if (!c || !e) return; const d = mesej.a.find(x => x.cid === c.cid); if (d) { c.d = d; if (!c.henti) bukaDengar(c); if (d.belum) { d.belum = 0; MZ.dahBaca(CR(), d).catch(() => {}); } if (d.sekat !== c.sekatL) { lukisChat(); return segarChat(true); } }
+  const S_ = c.d ? c.d.sisi : 'a', h = c.st === 'ralat' ? '<p>Mesej belum dapat dibuka. Cuba lagi nanti.</p>' : c.st === 'muat' ? '<p>Sedang buka…</p>' : c.m.map(m => `<div class="gel ${m.dari === S_ ? 'saya' : 'dia'}">${esc(m.teks)}<small>${MZ.jam(m.at)}</small></div>`).join('') || `<p>Mula berbual dengan ${esc(c.nama)}.</p>`; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; bawah = true; } if (bawah) e.scrollTop = 1e6;
+}
+async function hantarMesej() {
+  const c = chat, i = $('isiMesej'), q = $('silapZ'); if (!c || !i || c.hantar) return; const x = MZ.bersih(i.value); i.focus(); if (!x || Date.now() - mesejAkhir < 600) return;
+  if (c.jenis === 'kawan' && MZ.peribadi(x)) { q.textContent = 'Jangan kongsi nombor telefon, emel atau pautan. Padam dulu, kemudian hantar.'; return bunyi('salah'); }
+  c.hantar = true; mesejAkhir = Date.now(); q.textContent = ''; i.value = ''; try { await MZ.hantar(CR(), { uid: pemilik.uid, anak: pemilik.id, nama: s.watak.nama || pemilik.nama }, c, c.d, x); bunyi('klik'); } catch (e) { console.warn('Hantar mesej', e.message); if (chat === c && $('isiMesej')) { $('isiMesej').value = x; $('silapZ').textContent = e.code === 'permission-denied' ? `Mesej kepada ${c.nama} tak dapat dihantar.` : 'Belum dapat dihantar. Semak internet dan cuba lagi.'; } } c.hantar = false;
+}
+async function tetapSekat(ya) { const c = chat; if (!c || !c.d) return; try { await MZ.tetapSekat(CR(), c.d, ya); roti(ya ? `${c.nama} disekat. Dia tak boleh hantar mesej lagi.` : `Sekatan ${c.nama} dibuka.`); } catch (e) { roti('Belum berjaya. Cuba lagi.', 'buruk'); } }
+function pLapor() {
+  const c = chat, m = c.m, k = c.d; tutupKhas = null; tutupChat();
+  panel('Lapor ' + c.nama, 'Kenapa kamu nak lapor?', MZ.SEBAB.map((x, i) => btn('sebab:' + i, x, 'p penuh')).join('') + btn('balik', 'Balik', 'p penuh'), { balik: () => pChat(c), sebab: async i => {
+    try { await MZ.lapor(CR(), { uid: pemilik.uid, anak: pemilik.id }, k, MZ.SEBAB[+i], m); panel('Terima kasih, kamu buat benda yang betul', '', `<p>${esc(c.nama)} dah disekat dan laporan dah dihantar.</p><div class="info"><b>Beritahu mak ayah sekarang.</b> Mereka boleh baca mesej ini di Anakku Hartaku.</div>${btn('ok', 'Faham', 'k penuh')}`, { ok: tutup }); } catch (e) { roti('Belum dapat dihantar. Cuba lagi, dan beritahu mak ayah.', 'buruk'); } } });
+}
 async function pTambahKawan() {
   const T = 'Tambah kawan', ini = () => !$('lapis').hidden && $('tjk').dataset.t === T, silap = e => { const q = $('silapK'); if (q) q.textContent = e.code ? 'Belum dapat disambung. Cuba lagi.' : e.message; bunyi('salah'); };
   panel(T, 'Untuk kawan sekolah atau jiran', `<div class="tajuk" style="margin-top:0">Kod kamu</div><div class="kod" id="kodK">······</div><p>Beri kod ini kepada kawan yang kamu kenal sahaja.</p><label class="tajuk" for="isiKod" style="display:block">Kod kawan</label><input id="isiKod" class="kod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="silapK"><p id="silapK" role="alert" style="color:#b3341f;font-weight:700;min-height:22px;margin:6px 0 4px"></p>${btn('cari', 'Cari kawan', 'k penuh')}<div class="dua">${btn('balik', 'Balik', 'p')}${btn('tukar', 'Tukar kod aku', 'p')}</div>`, { balik: keHub,
@@ -723,7 +779,7 @@ async function pTambahKawan() {
   try { const k = await RK.kodSaya(CR(), XR()); if (ini()) $('kodK').textContent = k; } catch (e) { silap(e); }
 }
 function pSahKawan(d) {
-  panel(`Ini ${d.nama}?`, d.kel ? `Keluarga ${d.kel}` : '', `<p>Hantar permintaan kalau betul ini kawan yang kamu kenal.</p><div class="info">Mak ayah kamu dan mak ayah ${esc(d.nama)} perlu luluskan dulu dalam Anakku Hartaku, tab Dunia.</div><div class="dua">${btn('balik', 'Bukan', 'p')}${btn('minta', 'Hantar', 'k')}</div>`, { balik: pTambahKawan, minta: async b => {
+  panel(`Ini ${d.nama}?`, d.kel ? `Keluarga ${d.kel}` : '', `<p>Hantar permintaan kalau betul ini kawan yang kamu kenal.</p><div class="info">Mak ayah kamu dan mak ayah ${esc(d.nama)} perlu luluskan dulu dalam Anakku Hartaku, tab Dunia. Lepas tu kamu boleh main dan berbual.</div><div class="dua">${btn('balik', 'Bukan', 'p')}${btn('minta', 'Hantar', 'k')}</div>`, { balik: pTambahKawan, minta: async b => {
     b.disabled = true; try { await RK.minta(CR(), XR(), d, rakan.a); bunyi('naik'); if ($('lapis').hidden) return; panel('Permintaan dihantar', '', `<p>Sekarang beritahu mak ayah kamu:</p><div class="info"><b>Buka Anakku Hartaku, pilih nama kamu, tab Dunia, tekan Luluskan.</b></div><p>Mak ayah ${esc(d.nama)} pun buat benda yang sama. Lepas tu kamu berdua boleh main sama.</p>${btn('ok', 'Faham', 'k penuh')}`, { ok: keHub }); } catch (e) { b.disabled = false; bunyi('salah'); roti(e.code ? 'Belum dapat dihantar. Cuba lagi.' : e.message, 'buruk'); } } });
 }
 async function pBandar() {
@@ -1344,7 +1400,7 @@ function sahkanInduk(p, terus) {
   $('laluan').onkeydown = e => { if (e.key === 'Enter') $('isi').querySelector('[data-a=masuk]').click(); }; $('laluan').focus();
 }
 $('btnSemula').onclick = () => { const p = calon.p; if (confirm(`Mula semula dari ${{ sekolah: 'Form 5', uni: 'alam uni', kerja: 'alam pekerjaan' }[F.peringkatUmur(p && p.umur)]}? Permainan sekarang akan diganti.`)) p && p.diri ? sahkanInduk(p, () => watakBaru(p)) : watakBaru(p); };
-$('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = () => s.induk ? pArahan() : pMisi(); $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('btnKeluar').onclick = pKeluar; $('btnCakap').onclick = pCakap; $('btnKawan').onclick = () => { segarKawan.c = ''; pKawan(); }; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
+$('duit').onclick = () => pDompet(); $('masa').onclick = pMenu; $('misi').onclick = () => s.induk ? pArahan() : pMisi(); $('btnPeta').onclick = pPeta; $('btnPet').onclick = pPet; $('btnKamera').onclick = kameraSeterusnya; $('btnKeluar').onclick = pKeluar; $('btnMesej').onclick = pMesej; $('btnCakap').onclick = pCakap; $('btnKawan').onclick = () => { segarKawan.c = ''; pKawan(); }; $('waktu').addEventListener('click', e => { if (e.target.closest('button')) pWaktuSolat(); });
 
 function misi(senyap) {
   const M = s.induk ? [] : F.senaraiMisi(s), siap = s.induk ? [] : E.semakMisi(s, M); if (siap.length && !senyap) { bunyi('naik'); roti('Misi siap: ' + siap[siap.length - 1].nama, 'baik'); simpan(); }

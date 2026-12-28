@@ -5,12 +5,13 @@
  * Automatik untuk semua ahli: jemputan dan Salam Paut myNasab ialah tapisannya.
  * Arahan, laporan dan upah tidak pernah dihantar ke saluran ini.
  */
-import { ciptaBersama } from './bandar-bersama.js?v=34';
+import { ciptaBersama } from './bandar-bersama.js?v=35';
 export const HAD = 8, SEGAR = 90000, SIMPAN = 12 * 36e5, SENDIRI = 36e5, AWAL = 'k~';
 const PERIBADI = ['arah', 'balas', 'lapor', 'buat', 'taip'];
 export const satuNama = t => String(t || '').trim().split(/\s+/)[0].slice(0, 14);
 export const idKota = (uid, anak) => AWAL + uid + '_' + anak;
 export const orangKota = i => String(i).startsWith(AWAL);
+export const bacaIdKota = i => { const t = String(i).slice(AWAL.length), n = t.indexOf('_'); return orangKota(i) && n > 0 ? { uid: t.slice(0, n), anak: t.slice(n + 1) } : null; };
 
 export async function cariKumpulan(uid, panggil, { kini = Date.now(), stor = globalThis.localStorage, paksa = false } = {}) {
   const K = 'mle_kump_' + uid; if (!paksa) try { const d = JSON.parse(stor.getItem(K)); if (d && d.id && kini - d.t < (d.bil > 1 ? SIMPAN : SENDIRI)) return d; } catch (e) { /* tiada simpanan */ }
@@ -45,7 +46,7 @@ export function gabung(rumah) {
   return {
     set kota(k) { if (kota) kota.tamat(); kota = k; }, get kota() { return kota; }, get ralat() { return rumah.ralat; },
     set rakan(k) { if (rakan) rakan.tamat(); rakan = k; }, get rakan() { return rakan; },
-    senarai: () => { const a = rumah.senarai().concat(kota ? kota.senarai() : []); return rakan ? a.concat(rakan.senarai().filter(k => !a.some(x => x.id === k.id))) : a; }, serumah: () => rumah.senarai(), semua: () => rumah.semua(),
+    senarai: () => { const a = rumah.senarai().concat(kota ? kota.senarai() : []); return rakan ? a.concat(rakan.senarai().filter(k => !a.some(x => x.id === k.id))) : a; }, serumah: () => rumah.senarai(), semua: () => rumah.semua(), sepupu: () => kota ? kota.semua() : [],
     kawan: i => { const c = pilih(i); return c ? c.kawan(i) : null; },
     khas(o, ke) {   // ke = id kawan: hantar ke saluran dia sahaja
       if (ke) { const c = pilih(ke); if (c) c.khas(o); return; } rumah.khas(o); if (!luar().length) return; const p = Object.fromEntries(Object.entries(o).filter(([k]) => !PERIBADI.includes(k))); if (Object.keys(p).length) luar().forEach(c => c.khas(p));

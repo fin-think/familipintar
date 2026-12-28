@@ -5,7 +5,7 @@
  *   p = hasil setiap langkah ('101'), d = 1 bila siap, t = minta pembayang, b = jawapan bantuan, k = bantuan yang betul.
  * uni = id seluruh keluarga (KO.idKota), sebab adik-beradik dan sepupu dilihat dengan id berlainan. Tiada teks bebas dihantar.
  */
-import * as KO from './bandar-kota.js?v=34';
+import * as KO from './bandar-kota.js?v=35';
 export const AKTIVITI = {
   lawan:   { ikon: '🧠', nama: 'Lawan kuiz', nota: '5 soalan ikut umur sendiri. Siapa paling banyak betul?', kuiz: 5, ajak: 'lawan kuiz' },
   pasukan: { ikon: '🤝', nama: 'Kuiz pasukan', nota: 'Kumpul jawapan betul sama-sama untuk capai sasaran.', kuiz: 5, tolong: 1, ajak: 'jawab kuiz satu pasukan' },
