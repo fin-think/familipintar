@@ -1506,8 +1506,9 @@ try {
   await Promise.race([document.fonts.load('800 40px "Baloo 2"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
   D = ciptaDunia(kv); D.setMod('mula'); sedia = true; calon = { p: null, s: bacaT(null) }; lukisMula(); requestAnimationFrame(t => { akhir = t; gelung(t); });
 } catch (e) { console.error(e); $('btnMain').textContent = 'Peranti ini tidak menyokong 3D'; $('nota').textContent = 'Cuba buka dengan Chrome atau Safari versi terbaru.'; }
-// Pemain: anak, owner dan pasangan (hidup sendiri, id diri_), kemudian watak Ayah/Ibu jika ada anak
+// Pemain: anak dengan watak Ayah/Ibu jika ada anak; owner dan pasangan (hidup sendiri, id diri_) jika belum ada anak. Simpanan diri_ yang lama tidak dipadam
 function orangDewasa() {
+  if (FP.anakBawah().length) return [];   // ada anak: parents main sebagai Ayah atau Ibu sahaja. Nama sendiri untuk yang belum ada anak
   const h = x => String(x.relationship || '').trim().toLowerCase(), N = (FP.nod || []).filter(x => x.status !== 'meninggal'), a = N.find(x => x.is_root) || N.find(x => h(x) === 'diri sendiri'), b = N.find(x => /^(suami|isteri)$/.test(h(x)));   // tiada nod: akaun baru, guna profil pendaftaran
   return [['diri_induk', a || (FP.user && !N.length ? FP.profil || {} : null), 'Saya'], ['diri_pasangan', b, 'Pasangan']].filter(x => x[1]).map(([id, x, nm]) => { const u = FP.umur(x.dob); return { id, nama: x.name || nm, jantina: x.gender || '', dob: u ? x.dob : '', umur: u || 30, nota: 'Hidup kamu sendiri dalam game, berasingan daripada watak Ayah atau Ibu.' }; });
 }
