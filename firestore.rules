@@ -704,11 +704,10 @@ match /nowsihat_klien/{pid} {
       allow delete: if false;
     }
    
+    // Cari Waris dibuang (31/12/2026): tiada bacaan atau tulisan, pemilik hanya boleh padam indeks lamanya
     match /mynasab_carian/{uid} {
-    allow read: if login();
-    allow create, update: if login() && request.auth.uid == uid
-    && request.resource.data.uid == uid;
-    allow delete: if login() && request.auth.uid == uid;
+      allow read, create, update: if false;
+      allow delete: if login() && request.auth.uid == uid;
     }
     
     match /mynasab_waris/{id} {

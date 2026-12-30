@@ -607,7 +607,7 @@
                 <strong style="color: #2c3e50;">2. Kembangkan Cabang:</strong> Tambah keturunan ke bawah (Anak, Menantu, Cucu) melalui butang '+ Tambah Ahli'. Untuk belah pasangan, tambah Isteri/Suami dahulu, kemudian Bapa/Ibu Mertua dan adik-beradik pasangan.
             </p>
             <p style="margin-bottom: 0; font-size: 14px; color: #34495e; line-height: 1.5;">
-                <strong style="color: #2c3e50;">3. Gabung Keluarga Besar:</strong> Tambah adik beradik atau gunakan fungsi 'Jemput Keluarga' untuk memautkan akaun adik-beradik anda menjadi satu pokok besar. Saudara lain yang sudah ada akaun boleh dicari melalui 'Cari Waris'.
+                <strong style="color: #2c3e50;">3. Gabung Keluarga Besar:</strong> Tambah adik beradik atau gunakan fungsi 'Jemput Keluarga' untuk memautkan akaun adik-beradik anda menjadi satu pokok besar.
             </p>
         </div>
 
@@ -1148,9 +1148,9 @@
         <span id="lencanaMenunggu" class="hidden" style="background:#e74c3c; color:#fff; border-radius:10px; padding:1px 8px; font-size:12px; margin-left:6px;">0</span>
     </button>  
       
-    <!-- KOD BARU: Butang Carian Nasab -->
-    <button class="btn-action" style="background:#3498db; color:white; display:flex; justify-content:center; align-items:center; gap:8px;" onclick="window.bukaCarianNasab()">
-        <i class="fa-solid fa-magnifying-glass"></i> Cari Waris 
+    <!-- Muncul hanya jika ada waris berpaut (semakButangWaris dalam app.js) -->
+    <button id="btnWarisBerpaut" class="btn-action" style="background:#3498db; color:white; display:none; justify-content:center; align-items:center; gap:8px;" onclick="window.bukaWarisBerpaut()">
+        <i class="fa-solid fa-link"></i> Waris Berpaut
     </button>
         
 <button class="btn-action" style="background:#8e44ad; color:white; display:flex; justify-content:center; align-items:center; gap:8px; margin-top:8px; position:relative;" onclick="window.bukaPetiMesej()">
@@ -1199,7 +1199,6 @@
                 </li>
                 <li><b>Panggilan:</b> dalam borang ahli ada dua kotak, <b>Belah Saya</b> dan <b>Belah Pasangan</b> (cth anak saudara belah anda panggil &quot;Pak Long&quot;, belah isteri panggil &quot;Pak Lang&quot;). Isi bila perlu sahaja.</li>
                 <li><b>Lihat pokok:</b> <b>Keluarga Saya</b> untuk keturunan anda; <b>Keluarga Besar</b> untuk Belah Saya, Belah Pasangan dan Nasab.</li>
-                <li><b>Cari saudara yang sudah ada akaun:</b> butang <b>Cari Waris</b>. Hidupkan <b>&quot;Benarkan waris menjumpai saya&quot;</b> supaya anda boleh dijumpai (percuma, boleh dimatikan). Cari guna nama anda atau nama datuk/moyang, sapa mereka, kemudian <b>Mohon Pautan</b>. Bila mereka terima dan pilih hubungan (cth Sepupu), nama mereka masuk senarai <b>Waris Berpaut</b> di bawah pokok Keluarga Besar. Klik nama untuk melihat keluarga mereka (baca sahaja). Mana-mana pihak boleh tekan <b>Putus</b> bila-bila masa dan pihak lagi satu dimaklumkan.</li>
                 <li><b>Kemas Kini Pokok:</b> akaun yang dijemput tekan <b>🔄 Kemas Kini Pokok</b> dalam Keluarga Besar bila pengundang mengemas kini data. Jika anda dijemput oleh orang yang juga dijemput (cth adik anda yang dijemput oleh pak cik), minta dia tekan <b>Kemas Kini Pokok</b> dahulu, kemudian barulah anda tekan, supaya anda dapat data terkini.</li>
             </ol>
         </div>
@@ -1248,7 +1247,6 @@
                         </li>
                         <li><b>Panggilan:</b> dalam borang ahli ada dua kotak, <b>Belah Saya</b> dan <b>Belah Pasangan</b> (cth anak saudara belah anda panggil &quot;Pak Long&quot;, belah isteri panggil &quot;Pak Lang&quot;). Isi bila perlu sahaja.</li>
                         <li><b>Lihat pokok:</b> <b>Keluarga Saya</b> untuk keturunan anda; <b>Keluarga Besar</b> untuk Belah Saya, Belah Pasangan dan Nasab.</li>
-                        <li><b>Cari saudara yang sudah ada akaun:</b> butang <b>Cari Waris</b>. Hidupkan <b>&quot;Benarkan waris menjumpai saya&quot;</b> supaya anda boleh dijumpai (percuma, boleh dimatikan). Cari guna nama anda atau nama datuk/moyang, sapa mereka, kemudian <b>Mohon Pautan</b>. Bila mereka terima dan pilih hubungan (cth Sepupu), nama mereka masuk senarai <b>Waris Berpaut</b> di bawah pokok Keluarga Besar. Klik nama untuk melihat keluarga mereka (baca sahaja). Mana-mana pihak boleh tekan <b>Putus</b> bila-bila masa dan pihak lagi satu dimaklumkan.</li>
                         <li><b>Kemas Kini Pokok:</b> akaun yang dijemput tekan <b>🔄 Kemas Kini Pokok</b> dalam Keluarga Besar bila pengundang mengemas kini data. Jika anda dijemput oleh orang yang juga dijemput (cth adik anda yang dijemput oleh pak cik), minta dia tekan <b>Kemas Kini Pokok</b> dahulu, kemudian barulah anda tekan, supaya anda dapat data terkini.</li>
                     </ol>
                 </div>
@@ -1304,7 +1302,7 @@
     </div> <!-- Ini penutup dashboardUtama -->
 
     <!-- Muatkan app.js -->
-    <script type="module" src="app.js?v=75"></script>
+    <script type="module" src="app.js?v=76"></script>
     
     <!-- Skrip UI Mudah -->
     <script>
@@ -1474,53 +1472,10 @@ formTambah.onsubmit = function (e) {
     }
 };
 </script>
-<!-- --- FUNGSI UI CARIAN NASAB & MESEJ --- -->
-<script>
-// Buka Modal Carian
-window.bukaCarianNasab = () => {
-    document.getElementById('modalCarianNasab').style.display = 'flex';
-    if (window.mulaCarianNasab) window.mulaCarianNasab();
-};
-
-// Tutup Modal Carian
-window.tutupCarianNasab = () => {
-    document.getElementById('modalCarianNasab').style.display = 'none';
-    tutupMesejNasab(); // Reset kotak mesej
-};
-
-// Fungsi olok-olok (Mock-up)
-// Buka Kotak Tulis Mesej
-// Buka Kotak Tulis Mesej
-window.bukaMesejNasab = (uidPenerima, namaPenerima) => {
-    // 1. Simpan terus dalam memori browser (Sangat Kebal)
-    window.uidPenerimaSemasa = uidPenerima; 
-    
-    // 2. Papar UI
-    document.getElementById('namaPenerimaMesej').innerText = namaPenerima;
-    document.getElementById('ruangMesejNasab').style.display = 'block';
-};
-
-// Tutup Kotak Tulis Mesej
-window.tutupMesejNasab = () => {
-    document.getElementById('ruangMesejNasab').style.display = 'none';
-    document.getElementById('teksMesejNasab').value = ''; 
-};
-
-// Hantar Mesej
-window.hantarMesejUjian = () => {
-    const teks = document.getElementById('teksMesejNasab').value;
-    if(!teks.trim()) {
-        alert("Sila taip sesuatu mesej sebelum hantar.");
-        return;
-    }
-    alert("Mesej anda telah berjaya dihantar ke Peti Mesej waris!");
-    tutupMesejNasab();
-};
-</script>
 
 <!-- CSS KHAS UNTUK MODAL MYNASAB -->
 <style>
-    #modalCarianNasab {
+    #modalWarisBerpaut {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
         background: rgba(15, 23, 42, 0.8); z-index: 2000;
         display: none; align-items: center; justify-content: center;
@@ -1538,102 +1493,24 @@ window.hantarMesejUjian = () => {
     }
     .carian-body { padding: 20px; overflow-y: auto; background: #f8fafc; }
     .carian-filter { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
-    .carian-input-group { margin-bottom: 15px; }
     .carian-label { display: block; font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; margin-bottom: 5px; }
-    .carian-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; box-sizing: border-box; font-family: inherit;}
-    .carian-input:focus { border-color: #3b82f6; }
-    .carian-btn { width: 100%; background: #2563eb; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size:15px; }
-    .carian-btn:hover { background: #1d4ed8; }
-    .hasil-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .btn-sapa { background: #d1fae5; color: #047857; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .waris-senarai { display:flex; flex-wrap:wrap; gap:8px; }
     .waris-baris { display:inline-flex; align-items:stretch; border:1px solid #bfdbfe; border-radius:10px; overflow:hidden; background:#eff6ff; }
     .waris-lihat { background:none; border:none; padding:8px 12px; cursor:pointer; color:#1e3a8a; font-size:13px; text-align:left; }
     .waris-lihat small { color:#64748b; margin-left:4px; }
     .waris-putus { background:#fff; border:none; border-left:1px solid #bfdbfe; color:#dc2626; padding:0 10px; cursor:pointer; font-size:12px; font-weight:bold; }
-    .ruang-mesej { background: #ecfdf5; padding: 20px; border-radius: 12px; border: 1px solid #a7f3d0; margin-top: 20px; display: none; }
 </style>
 
-<!-- MODAL CARIAN NASAB & MESEJ (GLOBAL) -->
-<div id="modalCarianNasab">
+<!-- MODAL WARIS BERPAUT -->
+<div id="modalWarisBerpaut">
     <div class="carian-modal-box">
         <div class="carian-header">
-            <h3 style="margin:0; font-size:18px; color:#1e3a8a; font-weight:bold;">
-                <i class="fa-solid fa-magnifying-glass"></i> Carian Nasab Global
-            </h3>
-            <button onclick="tutupCarianNasab()" style="background:none; border:none; font-size:22px; color:#94a3b8; cursor:pointer;">&times;</button>
+            <h3 style="margin:0; font-size:18px; color:#1e3a8a; font-weight:bold;"><i class="fa-solid fa-link"></i> Waris Berpaut</h3>
+            <button onclick="window.tutupWarisBerpaut()" aria-label="Tutup" style="background:none; border:none; font-size:22px; color:#64748b; cursor:pointer;">&times;</button>
         </div>
-        
         <div class="carian-body">
-            <!-- Boleh dicari + Waris Berpaut -->
-            <div class="carian-filter" style="background:#f0fdf4; border-color:#bbf7d0;">
-                <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
-                    <input type="checkbox" id="chkBolehDicari" onchange="window.tukarBolehDicari(this)" style="margin-top:3px; width:18px; height:18px;">
-                    <span style="font-size:13px; color:#166534; line-height:1.45;"><b>Benarkan waris menjumpai saya</b><br>
-                    Dalam carian hanya dipaparkan nama, negeri/daerah, tahun lahir, nasab bapa &amp; ibu, nama pasangan, nama anak dan nama ahli keluarga lain dalam pokok anda (supaya waris boleh mencari mereka). Pokok penuh (tarikh, gambar, ahli lain) tidak boleh dilihat sehingga anda sendiri menerima pautan. Boleh dimatikan bila-bila masa.</span>
-                </label>
-            </div>
             <div class="carian-filter">
-                <div class="carian-label">Waris Berpaut Saya</div>
                 <div id="senaraiWarisModal"></div>
-            </div>
-            <!-- Penapis -->
-            <div class="carian-filter">
-                <div class="carian-input-group">
-                    <label class="carian-label">Nama Dicari</label>
-                    <input type="text" id="inputCarianNama" class="carian-input" placeholder="Cth: nama anda, atau nama datuk / moyang">
-                </div>
-                <div style="display:flex; gap:15px; flex-wrap:wrap;">
-                    <div class="carian-input-group" style="flex:1; min-width:120px;">
-                        <label class="carian-label">Negeri</label>
-                        <select id="inputCarianNegeri" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; outline:none; font-family:inherit;">
-    <option value="">Semua Negeri</option>
-    <option value="Johor">Johor</option>
-    <option value="Kedah">Kedah</option>
-    <option value="Kelantan">Kelantan</option>
-    <option value="Melaka">Melaka</option>
-    <option value="Negeri Sembilan">Negeri Sembilan</option>
-    <option value="Pahang">Pahang</option>
-    <option value="Perak">Perak</option>
-    <option value="Perlis">Perlis</option>
-    <option value="Pulau Pinang">Pulau Pinang</option>
-    <option value="Sabah">Sabah</option>
-    <option value="Sarawak">Sarawak</option>
-    <option value="Selangor">Selangor</option>
-    <option value="Terengganu">Terengganu</option>
-    <option value="W.P. Kuala Lumpur">W.P. Kuala Lumpur</option>
-    <option value="W.P. Labuan">W.P. Labuan</option>
-    <option value="W.P. Putrajaya">W.P. Putrajaya</option>
-</select>
-                    </div>
-                    <div class="carian-input-group" style="flex:2; min-width:150px;">
-                        <label class="carian-label">Bandar / Daerah</label>
-                        <input type="text" id="inputCarianBandar" class="carian-input" placeholder="Cth: Kota Bharu">
-                    </div>
-                </div>
-                <button onclick="ujiCarianNasab()" class="carian-btn">
-                    <i class="fa-solid fa-search"></i> Cari Waris
-                </button>
-            </div>
-
-            <!-- Hasil -->
-            <div id="hasilCarianNasab"></div>
-
-           <!-- Mesej -->
-            <div id="ruangMesejNasab" class="ruang-mesej">
-                <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-                    <h4 style="margin:0; color:#065f46; font-size:14px;">Mesej ke: <span id="namaPenerimaMesej" style="font-weight:bold;"></span></h4>
-                    <button onclick="window.tutupMesejNasab()" style="background:none; border:none; color:#ef4444; cursor:pointer; font-weight:bold; font-size:12px;">Batal X</button>
-                </div>
-                <!-- TAMBAH PILIHAN JENIS MESEJ DI SINI -->
-                <select id="jenisMesejNasab" style="margin-bottom:10px; width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none; font-weight:bold; color:#065f46;">
-                    <option value="biasa">Mesej Sapaan (Biasa)</option>
-                    <option value="pautan">Mohon Cantum Pokok (Salaman)</option>
-                </select>
-                <textarea id="teksMesejNasab" rows="3" class="carian-input" placeholder="Assalamualaikum..."></textarea>
-                <button onclick="window.hantarMesejSebenar()" class="carian-btn" style="background:#059669; margin-top:12px;">
-                    <i class="fa-solid fa-paper-plane"></i> Hantar
-                </button>
             </div>
         </div>
     </div>

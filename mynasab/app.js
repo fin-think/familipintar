@@ -118,7 +118,8 @@ onAuthStateChanged(auth, async (user) => {
             document.getElementById('treeNameDisplay').innerText = dataPengguna.name;
             semakPokokTerkini();
             bawaDataLama();
-            if (dataPengguna.boleh_dicari) kemasIndeksCarian().catch(() => {});
+            if (dataPengguna.boleh_dicari) buangIndeksCarian().catch((e) => console.warn('buangIndeksCarian', e.message));
+            semakButangWaris().catch(() => {});
             
             // --- LOGIK PAUTAN AUTOMATIK (JEMPUTAN) ---
             if (window.__sedangDaftar) {
@@ -2850,7 +2851,7 @@ window.bukaPreviewBesar = async (mod = 'semua', opsyen = {}) => {
         }
 
         // Waris cantuman yang BUKAN adik-beradik: pokok berasingan
-        // Dimatikan: waris berpaut (Cari Waris) hanya disenaraikan di bahagian "Waris Berpaut", tidak dilukis dalam pokok ini.
+        // Dimatikan: waris berpaut hanya disenaraikan di bahagian "Waris Berpaut", tidak dilukis dalam pokok ini.
         if (false && (mod === 'saya' || mod === 'semua')) {
             cantumLain.forEach(c => {
                 if (sembunyi.includes(c.uid)) { hiddenList.push({ uid: c.uid, nama: c.k.diri.name }); return; }
@@ -3393,342 +3394,6 @@ window.renderFaraidHtml = (results) => {
     box.innerHTML = html;
 };
 
-// =========================================================
-// ENJIN CARIAN NASAB GLOBAL & MESEJ (VERSI PUSAT FOKUS DINAMIK)
-// =========================================================
-
-window.ujiCarianNasabLama_TIDAK_DIGUNA = async () => {
-    const hasilContainer = document.getElementById('hasilCarianNasab');
-    const carianAsal = document.getElementById('inputCarianNama').value.trim();
-    const namaCari = carianAsal.toLowerCase();
-    
-    const negeriCari = document.getElementById('inputCarianNegeri').value;
-    const bandarCari = document.getElementById('inputCarianBandar').value.trim().toLowerCase();
-
-    if (!namaCari) {
-        alert("Sila taip sekurang-kurangnya nama untuk mula mencari.");
-        return;
-    }
-
-    hasilContainer.innerHTML = '<p style="text-align:center; color:#64748b; padding:20px;">Memeriksa salasilah seluruh negara... <i class="fa-solid fa-spinner fa-spin"></i></p>';
-
-    try {
-        // 1. Tarik semua data dari database (Sekali Sahaja)
-        const nodesRef = collection(db, "mynasab_nodes");
-        const snapNodes = await getDocs(query(nodesRef));
-        
-        let semuaNodesGlobal = [];
-        snapNodes.forEach(doc => {
-            semuaNodesGlobal.push({ ...doc.data(), id: doc.id });
-        });
-
-        const myUid = window.penggunaSemasa ? window.penggunaSemasa.uid : "tiada_uid";
-        
-        // 2. Tapis dan cari Node individu yang namanya sepadan
-        let senaraiMatch = [];
-        semuaNodesGlobal.forEach(node => {
-            const namaNode = (node.name || '').toLowerCase();
-            // Halang carian diri sendiri dan pastikan nama padan
-            if (node.owner_uid !== myUid && namaNode.includes(namaCari)) {
-                senaraiMatch.push(node);
-            }
-        });
-
-        if (senaraiMatch.length === 0) {
-            hasilContainer.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px; font-weight:bold;">Tiada rekod waris ditemui yang sepadan dengan carian ini.</p>';
-            return;
-        }
-
-        let htmlHasil = '';
-        let jumlahJumpa = 0;
-
-        // 3. Proses setiap ahli yang dijumpai (Fokus Node)
-        for (const focusNode of senaraiMatch) {
-            const ownerUid = focusNode.owner_uid;
-            
-            // Dapatkan akaun tuan rumah yang pegang data ini
-            const userRef = doc(db, "mynasab_users", ownerUid);
-            const userSnap = await getDoc(userRef);
-            
-            if (userSnap.exists()) {
-                const userData = userSnap.data();
-                const namaAkaunKhas = userData.name || 'Akaun Tanpa Nama';
-
-                // Asingkan senarai ahli khusus untuk keluarga akaun ini sahaja
-                const senaraiKeluargaIni = semuaNodesGlobal.filter(n => n.owner_uid === ownerUid);
-                const rootNode = senaraiKeluargaIni.find(n => n.is_root === true || n.relationship === "Diri Sendiri (Induk)");
-                
-                let namaIndividu = rootNode ? rootNode.name : "";
-                
-                // Paparan Nama Akaun (Cth: Dahanis Famili (Hasnawi Bin Che Harun))
-                let paparanAkaun = namaAkaunKhas;
-                if (namaIndividu && namaIndividu.toLowerCase() !== namaAkaunKhas.toLowerCase()) {
-                    paparanAkaun = `${namaAkaunKhas} (${namaIndividu})`;
-                }
-
-                const padanNegeri = negeriCari === "" || (userData.negeri === negeriCari);
-                const padanBandar = bandarCari === "" || (userData.bandar || '').toLowerCase().includes(bandarCari);
-
-                if (padanNegeri && padanBandar) {
-                    
-                    // Panggil fungsi penjana Nasab berpusatkan ahli yang dicari (focusNode)
-                    const kotakNasabPenuh = binaRantaianNasabFokus(focusNode, senaraiKeluargaIni, rootNode);
-                    
-                    htmlHasil += `
-                        <div class="hasil-card" style="background:#fff; border:1px solid #e2e8f0; padding:15px; border-radius:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
-                            <div style="flex:1; padding-right:10px;">
-                                <h4 style="margin:0 0 5px 0; color:#334155; font-size:14px; line-height:1.4;">
-                                    Akaun myNasab: <strong style="color:#8e44ad;">${paparanAkaun}</strong><br>
-                                    Individu Dijumpai: <strong style="font-size:16px; color:#0f172a;">${focusNode.name}</strong>
-                                </h4>
-                                
-                                ${kotakNasabPenuh}
-                                
-                                <small style="color:#64748b;"><i class="fa-solid fa-location-dot" style="color:#f87171;"></i> ${userData.bandar || 'Tidak dinyatakan'}, ${userData.negeri || 'Tidak dinyatakan'}</small>
-                            </div>
-                            <button onclick="bukaMesejNasab('${ownerUid}', '${paparanAkaun.replace(/'/g, "\\'")}')" class="btn-action" style="background:#3b82f6; color:white; padding:8px 15px; font-size:12px; border-radius:6px; cursor:pointer; border:none; display:flex; gap:5px; align-items:center; white-space:nowrap; height:fit-content;">
-                                <i class="fa-regular fa-paper-plane"></i> Hantar Mesej
-                            </button>
-                        </div>
-                    `;
-                    jumlahJumpa++;
-                }
-            }
-        }
-
-        if (jumlahJumpa === 0) {
-            hasilContainer.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px; font-weight:bold;">Terdapat padanan nama, tetapi tidak melepasi tapisan negeri/daerah.</p>';
-        } else {
-            hasilContainer.innerHTML = htmlHasil;
-        }
-
-    } catch (error) {
-        console.error("Ralat Carian:", error);
-        hasilContainer.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px;">Gagal menarik data. Sila semak sambungan internet anda.</p>';
-    }
-};
-
-// =========================================================
-// 2. Fungsi Pembantu: Jejak Nasab Berpusatkan Individu Dicari
-// =========================================================
-const binaRantaianNasabFokus = (focusNode, senaraiNodes, rootNode, mentah) => {
-    try {
-        if (!focusNode) return "Tiada Maklumat";
-
-        // Tentukan jantina individu yang dicari secara pintar
-        const cekLelaki = (n) => {
-            if (n.gender === "L" || n.gender === "Lelaki") return true;
-            if (n.gender === "P" || n.gender === "Perempuan") return false;
-            const rel = (n.relationship || "").toLowerCase();
-            if (rel.match(/ayah|suami|bapa|datuk|moyang|buyut|cakawari|cilawagi|abang/)) return true;
-            if (rel.match(/ibu|isteri|emak|nenek|kakak/)) return false;
-            return null; // Tidak diketahui
-        };
-
-        const isLelaki = cekLelaki(focusNode);
-        const gelaranIbuBapa = (isLelaki === false) ? "Ibu" : "Ayah";
-
-       // Fungsi cari Ibu & Bapa kepada sebarang Node
-        const cariIbuBapaNode = (cNode) => {
-            const rel = (cNode.relationship || "").toLowerCase();
-            let bapa, ibu;
-            
-            if (cNode.is_root || rel.includes("diri sendiri")) {
-                bapa = senaraiNodes.find(n => {
-                    const r = (n.relationship || "").toLowerCase();
-                    return (r === "ayah" || r === "bapa") && (n.ref_id === cNode.id || !n.ref_id || n.ref_id === "");
-                });
-                ibu = senaraiNodes.find(n => {
-                    const r = (n.relationship || "").toLowerCase();
-                    return (r === "ibu" || r === "emak") && (n.ref_id === cNode.id || !n.ref_id || n.ref_id === "");
-                });
-            
-            } else if (rel === "isteri" || rel === "suami") {
-                bapa = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "bapa mertua" && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-                ibu = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "ibu mertua" && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-            
-            } else if (rel === "ayah" || rel === "bapa" || rel === "ibu" || rel === "emak") {
-                // DILONGGARKAN: Cari Datuk/Nenek walaupun ref_id terikat pada Induk atau kosong
-                bapa = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "datuk" && cekLelaki(n) === true && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-                ibu = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "nenek" && cekLelaki(n) === false && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-            
-            } else if (rel === "datuk" || rel === "nenek") {
-                // DILONGGARKAN: Cari Moyang walaupun ref_id terikat pada Induk atau kosong
-                bapa = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "moyang" && cekLelaki(n) === true && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-                ibu = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "moyang" && cekLelaki(n) === false && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-            
-            } else if (rel === "moyang") {
-                bapa = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "buyut" && cekLelaki(n) === true && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-                ibu = senaraiNodes.find(n => (n.relationship || "").toLowerCase() === "buyut" && cekLelaki(n) === false && (n.ref_id === cNode.id || (rootNode && n.ref_id === rootNode.id) || !n.ref_id || n.ref_id === ""));
-            
-            } else if (rel === "anak") {
-                let parent1 = senaraiNodes.find(n => n.id === cNode.ref_id);
-                if (!parent1 && rootNode) parent1 = rootNode; 
-                
-                if (parent1) {
-                    if (cekLelaki(parent1) === true) bapa = parent1;
-                    else ibu = parent1;
-                    
-                    let spouse = senaraiNodes.find(n => {
-                        const r = (n.relationship || "").toLowerCase();
-                        return (r === "isteri" || r === "suami") && (n.ref_id === parent1.id || parent1.ref_id === n.id || n.is_root || parent1.is_root);
-                    });
-                    if (spouse) {
-                        if (cekLelaki(spouse) === true) bapa = spouse;
-                        else ibu = spouse;
-                    }
-                }
-            }
-            return { bapa, ibu };
-        };
-        
-        // Fungsi Jejak Susur Galur ke Atas
-        const traceNasab = (isBelahIbu) => {
-            let rantaian = focusNode.name;
-            let currentChild = focusNode;
-            
-            let parents = cariIbuBapaNode(currentChild);
-            let parent1 = isBelahIbu ? parents.ibu : parents.bapa;
-
-            if (parent1 && parent1.name) {
-                let statusLelaki = cekLelaki(currentChild);
-                let connector1 = (statusLelaki === true) ? " bin " : ((statusLelaki === false) ? " binti " : " bin/binti ");
-                rantaian += connector1 + parent1.name;
-                
-                currentChild = parent1;
-                
-                let failsafe = 0;
-                while(currentChild && failsafe < 5) {
-                    failsafe++;
-                    let nextParents = cariIbuBapaNode(currentChild);
-                    let bapaSeterusnya = nextParents.bapa; 
-                    
-                    if (bapaSeterusnya && bapaSeterusnya.name) {
-                        let statNext = cekLelaki(currentChild);
-                        let connectorNext = (statNext === true) ? " bin " : ((statNext === false) ? " binti " : " bin/binti ");
-                        rantaian += connectorNext + bapaSeterusnya.name;
-                        currentChild = bapaSeterusnya;
-                    } else {
-                        break;
-                    }
-                }
-            } else {
-                rantaian += " (Tiada Maklumat)";
-            }
-            return rantaian;
-        };
-
-        let nasabBapa = traceNasab(false);
-        let nasabIbu = traceNasab(true);
-
-        // Cari Pasangan kepada Fokus Node
-        const cariPasanganNode = (cNode) => {
-            const rel = (cNode.relationship || "").toLowerCase();
-            if (cNode.is_root || rel.includes("diri sendiri")) {
-                return senaraiNodes.filter(n => n.relationship === "Isteri" || n.relationship === "Suami");
-            } else if (rel === "isteri" || rel === "suami") {
-                return senaraiNodes.filter(n => n.is_root || (n.relationship || "").toLowerCase().includes("diri sendiri"));
-            } else if (rel === "ayah" || rel === "bapa") {
-                return senaraiNodes.filter(n => n.relationship === "Ibu" || n.relationship === "Emak");
-            } else if (rel === "ibu" || rel === "emak") {
-                return senaraiNodes.filter(n => n.relationship === "Ayah" || n.relationship === "Bapa");
-            } else if (rel.includes("datuk")) {
-                return senaraiNodes.filter(n => n.relationship === "Nenek" && n.ref_id === cNode.ref_id);
-            } else if (rel.includes("nenek")) {
-                return senaraiNodes.filter(n => n.relationship === "Datuk" && n.ref_id === cNode.ref_id);
-            } else if (rel === "anak") {
-                return senaraiNodes.filter(n => n.relationship === "Menantu" && n.ref_id === cNode.id);
-            }
-            return [];
-        };
-
-        const pasangan = cariPasanganNode(focusNode);
-        let teksPasangan = "Tiada Maklumat";
-        if (pasangan.length > 0) {
-            teksPasangan = pasangan.map(p => p.name).join(', ');
-        }
-
-        // Cari Anak-anak kepada Fokus Node
-        const cariAnakNode = (cNode) => {
-            const rel = (cNode.relationship || "").toLowerCase();
-            if (cNode.is_root || rel.includes("diri sendiri")) {
-                return senaraiNodes.filter(n => n.relationship === "Anak");
-            } else if (rel === "isteri" || rel === "suami") {
-                return senaraiNodes.filter(n => n.relationship === "Anak" && (n.ref_id === cNode.id || n.ref_id === (rootNode?rootNode.id:"") || !n.ref_id));
-            } else if (rel === "ayah" || rel === "ibu" || rel === "bapa" || rel === "emak") {
-                return senaraiNodes.filter(n => n.is_root || (n.relationship || "").toLowerCase().includes("diri sendiri") || n.relationship === "Adik-beradik" || n.relationship === "Abang" || n.relationship === "Kakak" || n.relationship === "Adik");
-            } else if (rel.includes("datuk") || rel.includes("nenek")) {
-                return senaraiNodes.filter(n => n.relationship === "Ayah" || n.relationship === "Ibu" || n.relationship === "Bapa Saudara" || n.relationship === "Ibu Saudara"); 
-            } else if (rel === "anak") {
-                return senaraiNodes.filter(n => n.relationship === "Cucu" && n.ref_id === cNode.id);
-            }
-            return [];
-        };
-
-        const anakAnak = cariAnakNode(focusNode);
-        let teksAnak = "Tiada Maklumat";
-        if (anakAnak.length > 0) {
-            teksAnak = anakAnak.map(a => a.name).join(', ');
-        }
-
-        if (mentah) return { nb: nasabBapa, ni: nasabIbu, ps: teksPasangan, ak: teksAnak, gl: gelaranIbuBapa };
-        return `
-            <div style="margin:10px 0; font-size:12px; color:#064e3b; background:#ecfdf5; padding:12px; border-radius:8px; border:1px solid #a7f3d0; line-height:1.7;">
-                <div style="margin-bottom:2px;"><strong style="color:#047857;">1. Nasab Bapa:</strong> ${nasabBapa}</div>
-                <div style="margin-bottom:2px;"><strong style="color:#047857;">2. Nasab Ibu:</strong> ${nasabIbu}</div>
-                <div style="margin-bottom:2px;"><strong style="color:#047857;">3. Pasangan:</strong> ${teksPasangan}</div>
-                <div><strong style="color:#047857;">4. ${gelaranIbuBapa} Kepada:</strong> ${teksAnak}</div>
-            </div>
-        `;
-    } catch (e) {
-        console.error("Ralat bina nasab fokus", e);
-        return `<div style="color:red; font-size:12px;">Gagal memuatkan profil keluarga</div>`; 
-    }
-};
-
-// 3. Simpan UID Penerima ke Memori
-window.bukaMesejNasab = (uidPenerima, namaPenerima) => {
-    window.uidPenerimaSemasa = uidPenerima; 
-    document.getElementById('namaPenerimaMesej').innerText = namaPenerima;
-    document.getElementById('ruangMesejNasab').style.display = 'block';
-    document.getElementById('ruangMesejNasab').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-};
-
-// 4. Hantar Mesej ke Firebase
-window.hantarMesejUjian = async () => {
-    const teks = document.getElementById('teksMesejNasab').value;
-    const penerimaUid = window.uidPenerimaSemasa; 
-    
-    if(!teks.trim()) {
-        alert("Sila taip sesuatu mesej sebelum hantar.");
-        return;
-    }
-
-    // Guna auth.currentUser dari Firebase (Cara paling selamat)
-    const userAktif = auth.currentUser;
-
-    if (!userAktif) {
-        alert("Ralat: Sistem gagal mengesan sesi log masuk anda. Sila log masuk semula.");
-        return;
-    }
-
-    try {
-        await addDoc(collection(db, "mynasab_messages"), {
-            penghantar_uid: userAktif.uid,
-            penghantar_nama: userAktif.email.split('@')[0], 
-            penerima_uid: penerimaUid,
-            mesej: teks,
-            tarikh: new Date().toISOString(),
-            status_baca: false
-        });
-
-        alert("Mesej anda telah berjaya dihantar ke Peti Mesej waris!");
-        window.tutupMesejNasab();
-    } catch (error) {
-        console.error("Ralat Hantar Mesej:", error);
-        alert("Gagal: " + error.message);
-    }
-};
 
 // =========================================================
 // ENJIN PETI MESEJ (INBOX) & BALASAN
@@ -3939,46 +3604,6 @@ window.pantauMesejBaru = (uid) => {
 
 // Pastikan arrayUnion diimport di bahagian atas fail app.js bos jika belum ada:
 // import { arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-// --- FUNGSI 1: HANTAR MESEJ (BIASA & PAUTAN) ---
-window.hantarMesejSebenar = async () => {
-    const teks = document.getElementById('teksMesejNasab').value;
-    const jenis = document.getElementById('jenisMesejNasab').value;
-    const uidPenerima = window.uidPenerimaSemasa; // Tarik dari memori
-
-    if (!uidPenerima || uidPenerima === 'undefined') return alert("Ralat: ID waris tidak dijumpai di pangkalan data.");
-    if (!teks.trim()) return alert("Sila taip sesuatu mesej.");
-    
-    try {
-        const btn = event.currentTarget;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menghantar...`;
-        btn.disabled = true;
-
-        await addDoc(collection(db, "mynasab_requests"), {
-            pemohon_uid: penggunaSemasa.uid,
-            penghantar_nama: (penggunaSemasa.email || '').split('@')[0], 
-            penerima_uid: uidPenerima,
-            mesej: teks,
-            jenis: jenis, // Tanda sebagai "biasa" atau "pautan"
-            status: jenis === "pautan" ? "menunggu" : "belum_baca", 
-            tarikh: new Date().toISOString()
-        });
-        
-        alert(jenis === "pautan" ? "Salaman dihulur! Permohonan pautan dihantar." : "Mesej berjaya dihantar ke Peti Mesej waris!");
-        window.tutupMesejNasab();
-        
-        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Hantar`;
-        btn.disabled = false;
-    } catch (e) {
-        console.error("Gagal hantar mesej:", e);
-        alert("Gagal menghantar. Sila cuba lagi.");
-    }
-};
-
-window.tutupMesejNasab = () => {
-    document.getElementById('ruangMesejNasab').style.display = 'none';
-    document.getElementById('teksMesejNasab').value = ''; 
-};
 
 // --- FUNGSI 2: BACA PETI MESEJ PINTAR ---
 window.bukaPetiMesej = async () => {
@@ -4265,133 +3890,21 @@ alert(bilangan + " pautan dibaiki. Buka semula Preview.");
 
 
 // =========================================================
-// CARI WARIS (BERINDEKS, PILIH-MASUK) + PAUTAN WARIS DUA HALA
-// - mynasab_carian/{uid}: indeks ringkas, wujud HANYA jika pengguna hidupkan "Boleh dicari"
+// PAUTAN WARIS DUA HALA (Salam Paut)
+// Cari Waris (indeks mynasab_carian) dibuang 31/12/2026 demi privasi. Kod asal ada dalam git: commit 63da743.
 // - mynasab_waris/{uidA_uidB}: rekod pautan dua hala (hubungan, status aktif/putus)
 // =========================================================
-const normNama = (t) => String(t || '').toLowerCase()
-    .replace(/\b(bin|binti|bte|bt|b|@)\b\.?/g, ' ')
-    .replace(/[^a-z0-9À-ɏ ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const tokenNama = (t) => normNama(t).split(' ').filter(x => x.length >= 2);
 const pairId = (a, b) => [a, b].sort().join('_');
 const HUBUNGAN_WARIS = {
     'Adik-beradik': 'Adik-beradik', 'Sepupu': 'Sepupu', 'Bapa/Mak Saudara': 'Anak Saudara',
     'Anak Saudara': 'Bapa/Mak Saudara', 'Datuk/Nenek': 'Cucu', 'Cucu': 'Datuk/Nenek', 'Saudara Jauh': 'Saudara Jauh'
 };
-const RANTAI_LABEL = [
-    [/mertua|mentua/, null], [/^(ayah|bapa)$/, 'Ayah'], [/^ibu$/, 'Ibu'], [/datuk|nenek|tok /, 'Datuk/Nenek'],
-    [/moyang/, 'Moyang'], [/buyut/, 'Buyut'], [/cakawari/, 'Cakawari'], [/cilawagi/, 'Cilawagi']
-];
-const labelRantai = (rel) => {
-    const h = String(rel || '').toLowerCase().trim();
-    for (const [re, lb] of RANTAI_LABEL) if (re.test(h)) return lb;
-    return null;
-};
-
-async function ambilNodSaya() {
-    const s = await getDocs(query(collection(db, "mynasab_nodes"), where("owner_uid", "==", penggunaSemasa.uid)));
-    return s.docs.map(d => ({ ...d.data(), id: d.id }));
-}
-
-// Ringkasan profil (nasab bapa, nasab ibu, pasangan, anak) untuk dipaparkan dalam hasil carian; sama seperti carian adik-beradik dahulu
-function profilCarian(akar, nod) {
-    try {
-        const p = binaRantaianNasabFokus(akar, nod, akar, true);
-        if (!p || typeof p !== 'object') return null;
-        // Buang nama berganda (nama pokok mungkin sudah ada "bin ...") dan tukar "(Tiada Maklumat)" kepada teks bersih
-        const kemas = (t) => {
-            t = String(t || '');
-            if (/\(Tiada Maklumat\)/.test(t)) return 'Tiada Maklumat';
-            const bahagian = t.split(/\s+(bin\/binti|binti|bin)\s+/i);
-            const out = [];
-            for (let i = 0; i < bahagian.length; i += 2) {
-                const nama = bahagian[i].trim();
-                if (!out.length || out[out.length - 1].nama.toLowerCase() !== nama.toLowerCase()) out.push({ nama, sambung: bahagian[i + 1] || '' });
-                else if (bahagian[i + 1]) out[out.length - 1].sambung = bahagian[i + 1];
-            }
-            return out.map((o, i) => o.nama + (i < out.length - 1 ? ' ' + o.sambung + ' ' : '')).join('');
-        };
-        const potong = (t) => kemas(t).slice(0, 300);
-        return { nb: potong(p.nb), ni: potong(p.ni), ps: potong(p.ps), ak: potong(p.ak), gl: p.gl === 'Ibu' ? 'Ibu' : 'Ayah' };
-    } catch (e) { return null; }
-}
-
-// Bina / kemas kini indeks carian untuk pengguna semasa (hanya jika "Boleh dicari" hidup)
-async function kemasIndeksCarian() {
-    if (!penggunaSemasa) return;
+// Buang indeks carian lama milik pengguna ini (daripada masa "Boleh dicari" masih ada)
+async function buangIndeksCarian() {
     const uid = penggunaSemasa.uid;
-    const [nod, su] = await Promise.all([ambilNodSaya(), getDoc(doc(db, "mynasab_users", uid))]);
-    const akar = nod.find(n => n.is_root);
-    if (!akar) return;
-    const ud = su.exists() ? su.data() : {};
-    const rantai = [];
-    nod.forEach(n => {
-        if (n.is_root) return;
-        const lb = labelRantai(n.relationship);
-        if (lb && n.name) rantai.push({ h: lb, n: String(n.name).trim().slice(0, 80) });
-    });
-    // Rantai nasab sebelah bapa: nama sendiri bin ayah bin datuk bin moyang ...
-    const PANGKAT_N = { 'ayah': 1, 'bapa': 1, 'datuk': 2, 'moyang': 3, 'buyut': 4, 'cakawari': 5, 'cilawagi': 6 };
-    const rel = n => String(n.relationship || '').toLowerCase().trim();
-    const lelakiAtas = nod.filter(n => !n.is_root && n.name && PANGKAT_N[rel(n)] && n.gender !== 'P');
-    const rantaiBin = []; let semasa = akar.id, aras = 0;
-    while (aras < 6) {
-        aras++;
-        let c = lelakiAtas.find(n => n.ref_id === semasa && PANGKAT_N[rel(n)] === aras);
-        if (!c) c = lelakiAtas.filter(n => PANGKAT_N[rel(n)] === aras)[0];
-        if (!c) break;
-        rantaiBin.push(String(c.name).trim()); semasa = c.id;
-    }
-    const sambung = akar.gender === 'P' ? 'binti' : (akar.gender === 'L' ? 'bin' : 'bin/binti');
-    // Nama dalam pokok mungkin sudah ada "bin ..."; ambil nama peribadi sahaja supaya tidak berulang
-    const peribadi = (n) => String(n || '').split(/\s+(?:bin|binti|bte|b\.|bt\.)\s+/i)[0].trim();
-    const nasab = rantaiBin.length ? [peribadi(akar.name), ...rantaiBin.map((n, i) => i === rantaiBin.length - 1 ? n : peribadi(n))].join(' ' + sambung + ' ').slice(0, 300) : '';
-    const kata = new Set(tokenNama(akar.name));
-    rantai.forEach(r => tokenNama(r.n).forEach(t => kata.add(t)));
-    // Semua ahli lain dalam pokok (abang, kakak, adik, anak, pasangan...) turut boleh dicari; hasil papar akaun pemilik
-    const ahli = [];
-    nod.forEach(n => {
-        if (n.is_root || !n.name) return;
-        tokenNama(n.name).forEach(t => kata.add(t));
-        if (ahli.length < 80) ahli.push({ n: String(n.name).trim().slice(0, 70), h: String(n.relationship || '').trim().slice(0, 30) });
-    });
-    const th = akar.dob ? parseInt(String(akar.dob).slice(0, 4), 10) : null;
-    await setDoc(doc(db, "mynasab_carian", uid), {
-        uid, nama: String(akar.name || ud.name || '').trim().slice(0, 80),
-        kata: [...kata].slice(0, 250), rantai: rantai.slice(0, 20), nasab, ahli,
-        profil: profilCarian(akar, nod),
-        negeri: ud.negeri || akar.state || '', daerah: ud.bandar || akar.city || '',
-        tahun: Number.isFinite(th) ? th : null, kemas: Date.now()
-    });
+    await deleteDoc(doc(db, "mynasab_carian", uid));
+    await updateDoc(doc(db, "mynasab_users", uid), { boleh_dicari: false });
 }
-
-window.tukarBolehDicari = async (chk) => {
-    try {
-        const uid = penggunaSemasa.uid;
-        if (chk.checked) {
-            await updateDoc(doc(db, "mynasab_users", uid), { boleh_dicari: true });
-            await kemasIndeksCarian();
-        } else {
-            await updateDoc(doc(db, "mynasab_users", uid), { boleh_dicari: false });
-            await deleteDoc(doc(db, "mynasab_carian", uid)).catch(() => {});
-        }
-    } catch (e) {
-        chk.checked = !chk.checked;
-        alert("Gagal menukar tetapan: " + e.message);
-    }
-};
-
-// Dipanggil bila modal Cari Waris dibuka
-window.mulaCarianNasab = async () => {
-    try {
-        const su = await getDoc(doc(db, "mynasab_users", penggunaSemasa.uid));
-        const chk = document.getElementById('chkBolehDicari');
-        const hidup = !!(su.exists() && su.data().boleh_dicari);
-        if (chk) chk.checked = hidup;
-        if (hidup) kemasIndeksCarian().catch(() => {});
-    } catch (e) { console.warn('mulaCarianNasab', e.message); }
-    window.muatSenaraiWaris('senaraiWarisModal');
-};
 
 async function senaraiUidBerpaut() {
     const uid = penggunaSemasa.uid;
@@ -4407,72 +3920,16 @@ async function senaraiUidBerpaut() {
     return set;
 }
 
-window.ujiCarianNasab = async () => {
-    const hasil = document.getElementById('hasilCarianNasab');
-    const token = tokenNama(document.getElementById('inputCarianNama').value);
-    const negeri = document.getElementById('inputCarianNegeri').value;
-    const bandar = document.getElementById('inputCarianBandar').value.trim().toLowerCase();
-    if (!token.length) { alert("Sila taip nama (atau nama datuk / moyang) untuk mula mencari."); return; }
-    hasil.innerHTML = '<p style="text-align:center; color:#64748b; padding:20px;">Mencari... <i class="fa-solid fa-spinner fa-spin"></i></p>';
-    try {
-        const utama = [...token].sort((a, b) => b.length - a.length)[0];
-        const [snap, berpaut] = await Promise.all([
-            getDocs(query(collection(db, "mynasab_carian"), where("kata", "array-contains", utama), limit(80))),
-            senaraiUidBerpaut()
-        ]);
-        const saya = penggunaSemasa.uid;
-        const baris = [];
-        snap.forEach(d => {
-            const x = d.data();
-            if (x.uid === saya) return;
-            const kata = new Set(x.kata || []);
-            if (!token.every(t => kata.has(t))) return;
-            if (negeri && x.negeri !== negeri) return;
-            if (bandar && !String(x.daerah || '').toLowerCase().includes(bandar)) return;
-            const dijumpai = (x.ahli || []).filter(r => { const tk = new Set(tokenNama(r.n)); return token.every(t => tk.has(t)); }).slice(0, 3);
-            const padan = (x.rantai || []).filter(r => { const tk = new Set(tokenNama(r.n)); return token.some(t => tk.has(t)); });
-            baris.push({ x, padan, dijumpai, sendiri: token.every(t => tokenNama(x.nama).includes(t)) });
-        });
-        if (!baris.length) {
-            hasil.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px; font-weight:bold;">Tiada waris ditemui. Hanya pengguna yang menghidupkan "Boleh dicari" akan muncul.</p>';
-            return;
-        }
-        hasil.innerHTML = baris.slice(0, 30).map(({ x, padan, dijumpai, sendiri }) => {
-            const lokasi = [x.daerah, x.negeri].filter(Boolean).join(', ') || 'Lokasi tidak dinyatakan';
-            const hiaskan = (t) => { const tk = new Set(token); return esc(t).split(' ').map(w => tk.has(normNama(w)) ? `<b style="color:#047857">${w}</b>` : w).join(' '); };
-            const sebabPadan = x.nasab ? `<span style="color:#334155">${hiaskan(x.nasab)}</span>` : padan.length ? padan.slice(0, 2).map(r => `${esc(r.h)}: ${esc(r.n)}`).join(' &bull; ') : (sendiri ? 'Nama sendiri sepadan' : '');
-            const sudah = berpaut.has(x.uid);
-            const n = esc(x.nama).replace(/'/g, "\\'");
-            return `<div class="hasil-card">
-                <div style="flex:1; min-width:180px;">
-                    <h4 style="margin:0 0 4px 0; color:#1e293b; font-size:16px;">${esc(x.nama)}${x.tahun ? ` <small style="color:#94a3b8; font-weight:normal;">(${esc(x.tahun)})</small>` : ''}</h4>
-                    <small style="color:#64748b;"><i class="fa-solid fa-location-dot" style="color:#f87171;"></i> ${esc(lokasi)}</small>
-                    ${dijumpai.length ? `<div style="margin-top:5px; font-size:13px; color:#7c3aed;"><i class="fa-solid fa-user-check"></i> Dijumpai dalam keluarga ini: ${dijumpai.map(r => `<b>${esc(r.n)}</b>${r.h ? ' (' + esc(r.h) + ')' : ''}`).join(', ')}</div>` : ''}
-                    ${x.profil ? `<div style="margin:8px 0 4px; font-size:12px; color:#064e3b; background:#ecfdf5; padding:10px 12px; border-radius:8px; border:1px solid #a7f3d0; line-height:1.7;">
-                        <div><strong style="color:#047857;">1. Nasab Bapa:</strong> ${hiaskan(x.profil.nb)}</div>
-                        <div><strong style="color:#047857;">2. Nasab Ibu:</strong> ${hiaskan(x.profil.ni)}</div>
-                        <div><strong style="color:#047857;">3. Pasangan:</strong> ${esc(x.profil.ps)}</div>
-                        <div><strong style="color:#047857;">4. ${esc(x.profil.gl)} Kepada:</strong> ${esc(x.profil.ak)}</div></div>`
-                      : (sebabPadan ? `<div style="margin-top:4px; font-size:12px; color:#047857;"><i class="fa-solid fa-sitemap"></i> ${x.nasab ? 'Nasab' : 'Padanan'}: ${sebabPadan}</div>` : '')}
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${sudah ? '<span style="background:#dcfce7; color:#166534; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:13px;">✓ Berpaut</span>' : `
-                    <button onclick="bukaMesejNasab('${esc(x.uid)}', '${n}')" class="btn-sapa"><i class="fa-regular fa-paper-plane"></i> Mesej</button>
-                    <button onclick="window.mohonPautanWaris('${esc(x.uid)}', '${n}')" class="btn-sapa" style="background:#dbeafe; color:#1d4ed8;"><i class="fa-solid fa-link"></i> Mohon Pautan</button>`}
-                </div>
-            </div>`;
-        }).join('');
-    } catch (e) {
-        console.error('Ralat carian', e);
-        hasil.innerHTML = '<p style="text-align:center; color:#ef4444; padding:20px;">Gagal membuat carian: ' + esc(e.message) + '</p>';
-    }
+// Butang "Waris Berpaut" hanya muncul jika pengguna sudah ada pautan
+async function semakButangWaris() {
+    const b = document.getElementById('btnWarisBerpaut');
+    if (b) b.style.display = (await senaraiUidBerpaut()).size ? 'flex' : 'none';
+}
+window.bukaWarisBerpaut = () => {
+    document.getElementById('modalWarisBerpaut').style.display = 'flex';
+    window.muatSenaraiWaris('senaraiWarisModal');
 };
-
-window.mohonPautanWaris = (uid, nama) => {
-    window.bukaMesejNasab(uid, nama);
-    const j = document.getElementById('jenisMesejNasab'); if (j) j.value = 'pautan';
-    const t = document.getElementById('teksMesejNasab'); if (t && !t.value) t.value = 'Assalamualaikum, saya difikirkan waris sepupu/saudara. Boleh kita pautkan pokok keluarga?';
-};
+window.tutupWarisBerpaut = () => { document.getElementById('modalWarisBerpaut').style.display = 'none'; };
 
 // ---- Terima pautan: pilih hubungan dahulu ----
 window.terimaPautan = async (requestDocId, pemohonUid) => {
@@ -4513,6 +3970,7 @@ window.sahkanTerimaPautan = async () => {
             jenis: 'notis', status: 'belum_baca', tarikh: new Date().toISOString()
         });
         window.tutupHubunganPautan();
+        semakButangWaris().catch(() => {});
         alert("Berjaya! Pautan waris dibuat. Nama mereka kini ada dalam senarai Waris Berpaut.");
         window.bukaPetiMesej();
     } catch (e) {
@@ -4539,6 +3997,7 @@ window.putusWaris = async (lain, nama) => {
         });
         window.muatSenaraiWaris('senaraiWarisModal');
         window.muatSenaraiWaris('senaraiWarisBesar');
+        semakButangWaris().catch(() => {});
         const m = document.getElementById('modalPreview');
         if (m && !m.classList.contains('hidden') && window.__sebagai) { m.classList.add('hidden'); window.__sebagai = null; }
     } catch (e) { alert("Gagal memutuskan pautan: " + e.message); }
@@ -4579,7 +4038,7 @@ window.muatSenaraiWaris = async (idBekas) => {
             if (!baris.length) { el.innerHTML = ''; return; }
         }
         if (!baris.length) {
-            el.innerHTML = '<p style="color:#94a3b8; font-size:13px; margin:0;">Belum ada waris berpaut. Gunakan Cari Waris untuk mula.</p>';
+            el.innerHTML = '<p style="color:#94a3b8; font-size:13px; margin:0;">Belum ada waris berpaut.</p>';
             return;
         }
         baris.sort((a, b) => a.hub.localeCompare(b.hub) || a.nama.localeCompare(b.nama));
@@ -4602,7 +4061,7 @@ window.tapisSenaraiWaris = (inp) => {
 };
 
 window.lihatWaris = (uid, nama) => {
-    const m = document.getElementById('modalCarianNasab'); if (m) m.style.display = 'none';
+    window.tutupWarisBerpaut();
     window.bukaPreviewBesar('saya', { sebagai: uid, nama });
 };
 
